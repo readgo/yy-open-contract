@@ -1125,11 +1125,7 @@ components:
       required: [code, message]
       properties:
         code:
-          type: string
-          description: >
-            Uppercase snake case constant. This is the only field application
-            code may branch on.
-          pattern: '^[A-Z][A-Z0-9_]*$'
+          $ref: '#/components/schemas/ErrorCode'
         message:
           type: string
           description: English developer diagnostic. Never rendered to end users.
@@ -1137,6 +1133,120 @@ components:
           type: object
           additionalProperties:
             type: string
+
+    ErrorCode:
+      type: string
+      pattern: '^[A-Z][A-Z0-9_]*$'
+      description: >
+        Every code this API answers with. The list is a vocabulary, not a mapping from
+        status to outcome: one code can be produced by several endpoints, and two codes
+        can share a status. Branch on the value, never on the number next to it.
+      enum:
+        - ACCOUNT_DISABLED
+        - ACCOUNT_GROUP_DISABLED
+        - ACCOUNT_GROUP_REQUIRED
+        - ACCOUNT_LAST_ADMIN
+        - ACCOUNT_NOT_FOUND
+        - ACCOUNT_PASSWORD_TOO_WEAK
+        - ACCOUNT_SELF_DELETE
+        - ACCOUNT_SELF_DISABLE
+        - ACCOUNT_TIMEZONE_INVALID
+        - ACCOUNT_USERNAME_DUPLICATED
+        - AUTH_CURRENT_PASSWORD_INVALID
+        - AUTH_INVALID_CREDENTIALS
+        - AUTH_REQUIRED
+        - AUTH_TOKEN_EXPIRED
+        - AUTH_TOKEN_INVALID
+        - DEVICE_ALREADY_BOUND
+        - DEVICE_AUTH_INVALID
+        - DEVICE_AUTH_MALFORMED
+        - DEVICE_BOUND_CANNOT_DELETE
+        - DEVICE_DISABLED
+        - DEVICE_NOT_BOUND
+        - DEVICE_NOT_FOUND
+        - DEVICE_SN_IN_USE
+        - DEVICE_SN_MISSING
+        - DEVICE_UNBIND_REASON_INVALID
+        - GROUP_CODE_ALREADY_USED
+        - GROUP_CODE_INVALID
+        - GROUP_HAS_ACCOUNTS
+        - GROUP_HAS_CHILDREN
+        - GROUP_HAS_DEVICES
+        - GROUP_MAX_DEPTH_EXCEEDED
+        - GROUP_MOVE_INTO_DESCENDANT
+        - GROUP_NOT_FOUND
+        - GROUP_REORDER_UNAVAILABLE
+        - GROUP_ROOT_IMMUTABLE
+        - GROUP_SIBLING_LIMIT_EXCEEDED
+        - GROUP_SIBLING_NAME_DUPLICATED
+        - GROUP_TREE_UNAVAILABLE
+        - INTERNAL_ERROR
+        - METHOD_NOT_ALLOWED
+        - PERMISSION_DENIED
+        - PERMISSION_EXCEEDED
+        - PERMISSION_UNKNOWN
+        - ROLE_BUILTIN_PROTECTED
+        - ROLE_CODE_DUPLICATED
+        - ROLE_IN_USE
+        - ROLE_NOT_FOUND
+        - ROLE_SYSTEM_PROTECTED
+        - ROUTE_NOT_FOUND
+        - SERVICE_NOT_READY
+        - UPLINK_NOT_READY
+        - VALIDATION_FAILED
+      x-enum-descriptions:
+        ACCOUNT_DISABLED: The account is disabled or locked and cannot sign in.
+        ACCOUNT_GROUP_DISABLED: A group above the account is disabled, so the account cannot sign in either.
+        ACCOUNT_GROUP_REQUIRED: The request omits the group the account belongs to.
+        ACCOUNT_LAST_ADMIN: The change would leave the group without an administrator.
+        ACCOUNT_NOT_FOUND: No account with that id, or it is outside the caller's scope.
+        ACCOUNT_PASSWORD_TOO_WEAK: Shorter than the minimum length the installation requires.
+        ACCOUNT_SELF_DELETE: The caller tried to delete their own account.
+        ACCOUNT_SELF_DISABLE: The caller tried to disable their own account.
+        ACCOUNT_TIMEZONE_INVALID: The time zone is not a name the server knows.
+        ACCOUNT_USERNAME_DUPLICATED: Another live account already uses that username, case included.
+        AUTH_CURRENT_PASSWORD_INVALID: The current password supplied with a change does not match.
+        AUTH_INVALID_CREDENTIALS: Wrong username or password. Deliberately does not say which.
+        AUTH_REQUIRED: The request carries no Authorization header.
+        AUTH_TOKEN_EXPIRED: The access token is past its lifetime; sign in again.
+        AUTH_TOKEN_INVALID: The token is malformed, revoked, or belongs to an account that no longer exists.
+        DEVICE_ALREADY_BOUND: The machine already holds a credential; release the binding before claiming again.
+        DEVICE_AUTH_INVALID: The device envelope failed authentication. Deliberately does not say which check.
+        DEVICE_AUTH_MALFORMED: The device envelope could not be parsed at all.
+        DEVICE_BOUND_CANNOT_DELETE: A bound machine must be released before it can be deleted.
+        DEVICE_DISABLED: The machine is disabled or retired.
+        DEVICE_NOT_BOUND: The machine holds no binding.
+        DEVICE_NOT_FOUND: No machine with that id or number, or it is outside the caller's scope.
+        DEVICE_SN_IN_USE: Another live machine already uses that serial number.
+        DEVICE_SN_MISSING: The request carries no serial number.
+        DEVICE_UNBIND_REASON_INVALID: The release reason is not one of the accepted values.
+        GROUP_CODE_ALREADY_USED: The code is taken by another group.
+        GROUP_CODE_INVALID: The code does not match the numbering rule of its level.
+        GROUP_HAS_ACCOUNTS: The group still holds accounts and cannot be deleted.
+        GROUP_HAS_CHILDREN: The group still has subgroups and cannot be deleted.
+        GROUP_HAS_DEVICES: The group still holds machines and cannot be deleted or disabled.
+        GROUP_MAX_DEPTH_EXCEEDED: Creating this group would pass the maximum depth.
+        GROUP_MOVE_INTO_DESCENDANT: The destination is the group itself or one of its descendants.
+        GROUP_NOT_FOUND: No group with that id, or it is outside the caller's scope.
+        GROUP_REORDER_UNAVAILABLE: The group cannot be reordered because its siblings are not all visible.
+        GROUP_ROOT_IMMUTABLE: The root group cannot be renamed, moved or disabled.
+        GROUP_SIBLING_LIMIT_EXCEEDED: The parent already has the maximum number of direct children.
+        GROUP_SIBLING_NAME_DUPLICATED: A sibling already uses that name.
+        GROUP_TREE_UNAVAILABLE: The organisation tree is too large to return in one response.
+        INTERNAL_ERROR: An unexpected failure. Details are in the log, keyed by traceId.
+        METHOD_NOT_ALLOWED: The path exists but does not accept this HTTP method.
+        PERMISSION_DENIED: The caller is authenticated but holds no permission point for this action.
+        PERMISSION_EXCEEDED: A role change would grant a point the caller does not hold.
+        PERMISSION_UNKNOWN: The permission point does not exist in the catalogue.
+        ROLE_BUILTIN_PROTECTED: A built-in role's name or code cannot be changed.
+        ROLE_CODE_DUPLICATED: Another role in the same group already uses that code.
+        ROLE_IN_USE: The role is still assigned to at least one account.
+        ROLE_NOT_FOUND: No role with that id, or it is outside the caller's scope.
+        ROLE_SYSTEM_PROTECTED: A system role can only be changed by an administrator of the root group.
+        ROUTE_NOT_FOUND: No route matches this path.
+        SERVICE_NOT_READY: The process is up but cannot reach the database.
+        UPLINK_NOT_READY: The process is up but its heartbeat subscription is not active.
+        VALIDATION_FAILED: A field is missing, malformed, or outside its allowed range.
 
     ErrorEnvelope:
       allOf:

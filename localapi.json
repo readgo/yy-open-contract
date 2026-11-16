@@ -1,0 +1,710 @@
+{
+  "transport": {
+    "link": "loopback HTTP",
+    "invokePath": "/invoke",
+    "adminPath": "/admin/invoke",
+    "eventsPath": "/events",
+    "healthPath": "/healthz",
+    "auth": {
+      "header": "Authorization",
+      "alias": "X-YY-Token",
+      "scheme": "Bearer",
+      "note": "Two tokens, two surfaces. The invoke token cannot rewrite configuration; the admin token cannot call a business method. Send the token as `Authorization: Bearer \u003ctoken\u003e` or, where a header is awkward, as `X-YY-Token: \u003ctoken\u003e`.",
+      "origins": "CORS answers loopback origins only (localhost, 127.0.0.1, ::1 on any port, and `null` for file://). Any other origin gets no CORS headers."
+    },
+    "request": {
+      "shape": "{method, args?, id?}",
+      "fields": [
+        {
+          "path": "method",
+          "type": "string",
+          "required": true,
+          "description": "Method name, e.g. state.get."
+        },
+        {
+          "path": "args",
+          "type": "object",
+          "required": false,
+          "description": "Method arguments. Shape is per method, listed below."
+        },
+        {
+          "path": "id",
+          "type": "string · uuid",
+          "required": false,
+          "description": "Idempotency id. Required by methods marked required; a repeat with the same id returns the first answer."
+        }
+      ]
+    },
+    "success": {
+      "shape": "{ok: true, data, traceId}",
+      "fields": [
+        {
+          "path": "ok",
+          "type": "boolean",
+          "required": true,
+          "description": "Always true on this shape."
+        },
+        {
+          "path": "data",
+          "type": "object",
+          "required": true,
+          "description": "Method result. Shape is per method, listed below."
+        },
+        {
+          "path": "traceId",
+          "type": "string",
+          "required": true,
+          "description": "Echoed from X-Request-Id when supplied, minted otherwise."
+        }
+      ]
+    },
+    "failure": {
+      "shape": "{ok: false, error, traceId}",
+      "fields": [
+        {
+          "path": "ok",
+          "type": "boolean",
+          "required": true,
+          "description": "Always false on this shape."
+        },
+        {
+          "path": "error.code",
+          "type": "string",
+          "required": true,
+          "description": "Stable code. Branch on this, not on the HTTP status."
+        },
+        {
+          "path": "error.message",
+          "type": "string",
+          "required": true,
+          "description": "English developer diagnostic. Never shown to a person."
+        },
+        {
+          "path": "error.details",
+          "type": "object (free-form)",
+          "required": false,
+          "description": "Field-level explanation, keyed by field name."
+        },
+        {
+          "path": "traceId",
+          "type": "string",
+          "required": true,
+          "description": "Same value as on a success response."
+        }
+      ]
+    },
+    "idempotency": "Send an `id` with a retry and get the first answer back instead of doing the work twice. Methods marked required reject a call without one.",
+    "eventsProtocol": "Server-sent events. Frames carry `id:`, `event:` and `data:`; resume with the `Last-Event-ID` header. EventSource cannot send an Authorization header, so read the stream with fetch and parse the frames."
+  },
+  "methods": [
+    {
+      "name": "device.deprovision",
+      "surface": "invoke",
+      "summary": "Release the server-side binding, then clear the local credential.",
+      "idempotency": "optional",
+      "args": [
+        {
+          "path": "reason",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "result": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "alreadyUnbound",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "device.info",
+      "surface": "invoke",
+      "summary": "Identity, version and capabilities of this machine.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "sn",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "bound",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "firmware",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "startedAt",
+          "type": "string · date-time",
+          "required": true
+        },
+        {
+          "path": "uptimeSeconds",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "path": "capabilities",
+          "type": "array\u003cstring\u003e",
+          "required": true
+        }
+      ],
+      "freeFormArgs": true
+    },
+    {
+      "name": "device.provision",
+      "surface": "invoke",
+      "summary": "Claim this machine's number and store the credential it receives.",
+      "idempotency": "optional",
+      "args": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "result": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "sn",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "bound",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "serverTime",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "uplink",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "state.get",
+      "surface": "invoke",
+      "summary": "Full state a UI takes before subscribing to /events.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "device",
+          "type": "object (DeviceInfo)",
+          "required": true,
+          "description": "Identity, version and capabilities."
+        },
+        {
+          "path": "device.code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.sn",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.bound",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "device.version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.firmware",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "device.startedAt",
+          "type": "string · date-time",
+          "required": true
+        },
+        {
+          "path": "device.uptimeSeconds",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "path": "device.capabilities",
+          "type": "array\u003cstring\u003e",
+          "required": true
+        },
+        {
+          "path": "mqtt",
+          "type": "object (MQTT)",
+          "required": true,
+          "description": "Broker link state."
+        },
+        {
+          "path": "mqtt.connected",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "mqtt.lastBeat",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "mqtt.lastError",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud",
+          "type": "object (Cloud)",
+          "required": true,
+          "description": "HTTP link state."
+        },
+        {
+          "path": "cloud.lastPing",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.lastError",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.serverTime",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.deviceCode",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.downlinkLag",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "lastEventId",
+          "type": "integer",
+          "required": true,
+          "description": "Last event sequence published on /events. Pass it as Last-Event-ID to resume."
+        },
+        {
+          "path": "serverTime",
+          "type": "string",
+          "required": true,
+          "description": "Last server time received; empty until the first heartbeat answer."
+        },
+        {
+          "path": "commandCursor",
+          "type": "integer",
+          "required": true,
+          "description": "Highest command sequence executed."
+        },
+        {
+          "path": "firmware",
+          "type": "string",
+          "required": true,
+          "description": "Firmware version, as configured."
+        },
+        {
+          "path": "heartbeatSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Uplink heartbeat period."
+        }
+      ],
+      "freeFormArgs": true
+    },
+    {
+      "name": "admin.config.get",
+      "surface": "admin",
+      "summary": "Current configuration, with secrets reported as set or not set.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "device",
+          "type": "object (configDeviceView)",
+          "required": true
+        },
+        {
+          "path": "device.sn",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.bound",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "device.programKey",
+          "type": "object (secretView)",
+          "required": true
+        },
+        {
+          "path": "device.programKey.set",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "device.credential",
+          "type": "object (secretView)",
+          "required": true
+        },
+        {
+          "path": "device.credential.set",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "net",
+          "type": "object (configNetView)",
+          "required": true
+        },
+        {
+          "path": "net.serverBaseUrl",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "net.mqttUrl",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "net.mqttUsername",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "net.mqttPassword",
+          "type": "object (secretView)",
+          "required": true
+        },
+        {
+          "path": "net.mqttPassword.set",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "net.mqttCaFile",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "runtime",
+          "type": "object (configRuntimeView)",
+          "required": true
+        },
+        {
+          "path": "runtime.heartbeatSeconds",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "path": "runtime.firmware",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "log",
+          "type": "object (configLogView)",
+          "required": true
+        },
+        {
+          "path": "log.level",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "local",
+          "type": "object (configLocalView)",
+          "required": true
+        },
+        {
+          "path": "local.addr",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "freeFormArgs": true
+    },
+    {
+      "name": "admin.config.set",
+      "surface": "admin",
+      "summary": "Apply a partial configuration update and report what needs a restart.",
+      "idempotency": "optional",
+      "args": [
+        {
+          "path": "device",
+          "type": "object | null",
+          "required": false
+        },
+        {
+          "path": "device.sn",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "device.programKey",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "net",
+          "type": "object | null",
+          "required": false
+        },
+        {
+          "path": "net.serverBaseUrl",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "net.mqttUrl",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "net.mqttUsername",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "net.mqttPassword",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "net.mqttCaFile",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "runtime",
+          "type": "object | null",
+          "required": false
+        },
+        {
+          "path": "runtime.heartbeatSeconds",
+          "type": "integer | null",
+          "required": false
+        },
+        {
+          "path": "runtime.firmware",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "log",
+          "type": "object | null",
+          "required": false
+        },
+        {
+          "path": "log.level",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "result": [
+        {
+          "path": "saved",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "applied",
+          "type": "array\u003cstring\u003e",
+          "required": true
+        },
+        {
+          "path": "restartRequired",
+          "type": "array\u003cstring\u003e",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "device.online",
+      "summary": "The uplink heartbeat was acknowledged.",
+      "payloadKeys": "at"
+    },
+    {
+      "name": "device.offline",
+      "summary": "The uplink went quiet for longer than the stale window.",
+      "payloadKeys": "at"
+    },
+    {
+      "name": "device.provisioned",
+      "summary": "A claim succeeded and the credential was stored.",
+      "payloadKeys": "code, sn, at"
+    },
+    {
+      "name": "device.unprovisioned",
+      "summary": "The local credential was cleared.",
+      "payloadKeys": "sn"
+    },
+    {
+      "name": "device.revoked",
+      "summary": "The server no longer recognises this machine; credentials were cleared.",
+      "payloadKeys": "reason, at"
+    },
+    {
+      "name": "device.unbound",
+      "summary": "The binding was released, locally or by the server.",
+      "payloadKeys": "reason, at"
+    },
+    {
+      "name": "command.pending",
+      "summary": "A command is waiting to be executed.",
+      "payloadKeys": "seq, kind"
+    }
+  ],
+  "errors": [
+    {
+      "code": "INVALID_ARGUMENT",
+      "surface": "invoke",
+      "meaning": "The args object is missing a field or holds a value the method refuses."
+    },
+    {
+      "code": "UNAUTHORIZED",
+      "surface": "invoke",
+      "meaning": "The token is missing or wrong for this surface."
+    },
+    {
+      "code": "METHOD_NOT_FOUND",
+      "surface": "invoke",
+      "meaning": "No method with that name is registered on this surface."
+    },
+    {
+      "code": "MALFORMED_REQUEST",
+      "surface": "invoke",
+      "meaning": "The request body is not the {method, args, id} envelope."
+    },
+    {
+      "code": "REQUEST_TOO_LARGE",
+      "surface": "invoke",
+      "meaning": "The body is larger than the 1 MiB limit."
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "surface": "invoke",
+      "meaning": "An unexpected failure. Details are in the core log, keyed by traceId."
+    },
+    {
+      "code": "ID_REUSED",
+      "surface": "invoke",
+      "meaning": "The id was already used for a different request. The first answer is not returned."
+    },
+    {
+      "code": "REQUEST_IN_PROGRESS",
+      "surface": "invoke",
+      "meaning": "A request with that id is still running. Retry after it finishes."
+    },
+    {
+      "code": "DEVICE_ALREADY_BOUND",
+      "surface": "invoke",
+      "meaning": "This machine already holds a credential; release the binding before claiming again."
+    },
+    {
+      "code": "DEVICE_NOT_PROVISIONED",
+      "surface": "invoke",
+      "meaning": "This machine holds no credential to release."
+    },
+    {
+      "code": "DEVICE_NOT_FOUND",
+      "surface": "server",
+      "meaning": "The number is not in the ledger, or it is outside the account's scope."
+    },
+    {
+      "code": "DEVICE_ALREADY_BOUND",
+      "surface": "server",
+      "meaning": "The number was claimed by another machine."
+    },
+    {
+      "code": "DEVICE_SN_IN_USE",
+      "surface": "server",
+      "meaning": "Another live machine already uses this serial number."
+    },
+    {
+      "code": "DEVICE_SN_MISSING",
+      "surface": "server",
+      "meaning": "The request carried no serial number."
+    },
+    {
+      "code": "DEVICE_DISABLED",
+      "surface": "server",
+      "meaning": "The machine is disabled or retired."
+    },
+    {
+      "code": "DEVICE_NOT_BOUND",
+      "surface": "server",
+      "meaning": "The machine holds no binding on the server."
+    },
+    {
+      "code": "DEVICE_AUTH_INVALID",
+      "surface": "server",
+      "meaning": "The device envelope failed authentication. Deliberately does not say which check."
+    },
+    {
+      "code": "DEVICE_AUTH_MALFORMED",
+      "surface": "server",
+      "meaning": "The device envelope could not be parsed."
+    },
+    {
+      "code": "GROUP_TREE_UNAVAILABLE",
+      "surface": "server",
+      "meaning": "The organisation tree is too large to return."
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "surface": "server",
+      "meaning": "A field is missing, malformed, or outside its range."
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "surface": "server",
+      "meaning": "An unexpected failure on the server."
+    }
+  ]
+}

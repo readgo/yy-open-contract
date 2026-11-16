@@ -98,6 +98,174 @@ func (e DeviceLifecycle) Valid() bool {
 	}
 }
 
+// Defines values for ErrorCode.
+const (
+	ACCOUNTDISABLED            ErrorCode = "ACCOUNT_DISABLED"
+	ACCOUNTGROUPDISABLED       ErrorCode = "ACCOUNT_GROUP_DISABLED"
+	ACCOUNTGROUPREQUIRED       ErrorCode = "ACCOUNT_GROUP_REQUIRED"
+	ACCOUNTLASTADMIN           ErrorCode = "ACCOUNT_LAST_ADMIN"
+	ACCOUNTNOTFOUND            ErrorCode = "ACCOUNT_NOT_FOUND"
+	ACCOUNTPASSWORDTOOWEAK     ErrorCode = "ACCOUNT_PASSWORD_TOO_WEAK"
+	ACCOUNTSELFDELETE          ErrorCode = "ACCOUNT_SELF_DELETE"
+	ACCOUNTSELFDISABLE         ErrorCode = "ACCOUNT_SELF_DISABLE"
+	ACCOUNTTIMEZONEINVALID     ErrorCode = "ACCOUNT_TIMEZONE_INVALID"
+	ACCOUNTUSERNAMEDUPLICATED  ErrorCode = "ACCOUNT_USERNAME_DUPLICATED"
+	AUTHCURRENTPASSWORDINVALID ErrorCode = "AUTH_CURRENT_PASSWORD_INVALID"
+	AUTHINVALIDCREDENTIALS     ErrorCode = "AUTH_INVALID_CREDENTIALS"
+	AUTHREQUIRED               ErrorCode = "AUTH_REQUIRED"
+	AUTHTOKENEXPIRED           ErrorCode = "AUTH_TOKEN_EXPIRED"
+	AUTHTOKENINVALID           ErrorCode = "AUTH_TOKEN_INVALID"
+	DEVICEALREADYBOUND         ErrorCode = "DEVICE_ALREADY_BOUND"
+	DEVICEAUTHINVALID          ErrorCode = "DEVICE_AUTH_INVALID"
+	DEVICEAUTHMALFORMED        ErrorCode = "DEVICE_AUTH_MALFORMED"
+	DEVICEBOUNDCANNOTDELETE    ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
+	DEVICEDISABLED             ErrorCode = "DEVICE_DISABLED"
+	DEVICENOTBOUND             ErrorCode = "DEVICE_NOT_BOUND"
+	DEVICENOTFOUND             ErrorCode = "DEVICE_NOT_FOUND"
+	DEVICESNINUSE              ErrorCode = "DEVICE_SN_IN_USE"
+	DEVICESNMISSING            ErrorCode = "DEVICE_SN_MISSING"
+	DEVICEUNBINDREASONINVALID  ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
+	GROUPCODEALREADYUSED       ErrorCode = "GROUP_CODE_ALREADY_USED"
+	GROUPCODEINVALID           ErrorCode = "GROUP_CODE_INVALID"
+	GROUPHASACCOUNTS           ErrorCode = "GROUP_HAS_ACCOUNTS"
+	GROUPHASCHILDREN           ErrorCode = "GROUP_HAS_CHILDREN"
+	GROUPHASDEVICES            ErrorCode = "GROUP_HAS_DEVICES"
+	GROUPMAXDEPTHEXCEEDED      ErrorCode = "GROUP_MAX_DEPTH_EXCEEDED"
+	GROUPMOVEINTODESCENDANT    ErrorCode = "GROUP_MOVE_INTO_DESCENDANT"
+	GROUPNOTFOUND              ErrorCode = "GROUP_NOT_FOUND"
+	GROUPREORDERUNAVAILABLE    ErrorCode = "GROUP_REORDER_UNAVAILABLE"
+	GROUPROOTIMMUTABLE         ErrorCode = "GROUP_ROOT_IMMUTABLE"
+	GROUPSIBLINGLIMITEXCEEDED  ErrorCode = "GROUP_SIBLING_LIMIT_EXCEEDED"
+	GROUPSIBLINGNAMEDUPLICATED ErrorCode = "GROUP_SIBLING_NAME_DUPLICATED"
+	GROUPTREEUNAVAILABLE       ErrorCode = "GROUP_TREE_UNAVAILABLE"
+	INTERNALERROR              ErrorCode = "INTERNAL_ERROR"
+	METHODNOTALLOWED           ErrorCode = "METHOD_NOT_ALLOWED"
+	PERMISSIONDENIED           ErrorCode = "PERMISSION_DENIED"
+	PERMISSIONEXCEEDED         ErrorCode = "PERMISSION_EXCEEDED"
+	PERMISSIONUNKNOWN          ErrorCode = "PERMISSION_UNKNOWN"
+	ROLEBUILTINPROTECTED       ErrorCode = "ROLE_BUILTIN_PROTECTED"
+	ROLECODEDUPLICATED         ErrorCode = "ROLE_CODE_DUPLICATED"
+	ROLEINUSE                  ErrorCode = "ROLE_IN_USE"
+	ROLENOTFOUND               ErrorCode = "ROLE_NOT_FOUND"
+	ROLESYSTEMPROTECTED        ErrorCode = "ROLE_SYSTEM_PROTECTED"
+	ROUTENOTFOUND              ErrorCode = "ROUTE_NOT_FOUND"
+	SERVICENOTREADY            ErrorCode = "SERVICE_NOT_READY"
+	UPLINKNOTREADY             ErrorCode = "UPLINK_NOT_READY"
+	VALIDATIONFAILED           ErrorCode = "VALIDATION_FAILED"
+)
+
+// Valid indicates whether the value is a known member of the ErrorCode enum.
+func (e ErrorCode) Valid() bool {
+	switch e {
+	case ACCOUNTDISABLED:
+		return true
+	case ACCOUNTGROUPDISABLED:
+		return true
+	case ACCOUNTGROUPREQUIRED:
+		return true
+	case ACCOUNTLASTADMIN:
+		return true
+	case ACCOUNTNOTFOUND:
+		return true
+	case ACCOUNTPASSWORDTOOWEAK:
+		return true
+	case ACCOUNTSELFDELETE:
+		return true
+	case ACCOUNTSELFDISABLE:
+		return true
+	case ACCOUNTTIMEZONEINVALID:
+		return true
+	case ACCOUNTUSERNAMEDUPLICATED:
+		return true
+	case AUTHCURRENTPASSWORDINVALID:
+		return true
+	case AUTHINVALIDCREDENTIALS:
+		return true
+	case AUTHREQUIRED:
+		return true
+	case AUTHTOKENEXPIRED:
+		return true
+	case AUTHTOKENINVALID:
+		return true
+	case DEVICEALREADYBOUND:
+		return true
+	case DEVICEAUTHINVALID:
+		return true
+	case DEVICEAUTHMALFORMED:
+		return true
+	case DEVICEBOUNDCANNOTDELETE:
+		return true
+	case DEVICEDISABLED:
+		return true
+	case DEVICENOTBOUND:
+		return true
+	case DEVICENOTFOUND:
+		return true
+	case DEVICESNINUSE:
+		return true
+	case DEVICESNMISSING:
+		return true
+	case DEVICEUNBINDREASONINVALID:
+		return true
+	case GROUPCODEALREADYUSED:
+		return true
+	case GROUPCODEINVALID:
+		return true
+	case GROUPHASACCOUNTS:
+		return true
+	case GROUPHASCHILDREN:
+		return true
+	case GROUPHASDEVICES:
+		return true
+	case GROUPMAXDEPTHEXCEEDED:
+		return true
+	case GROUPMOVEINTODESCENDANT:
+		return true
+	case GROUPNOTFOUND:
+		return true
+	case GROUPREORDERUNAVAILABLE:
+		return true
+	case GROUPROOTIMMUTABLE:
+		return true
+	case GROUPSIBLINGLIMITEXCEEDED:
+		return true
+	case GROUPSIBLINGNAMEDUPLICATED:
+		return true
+	case GROUPTREEUNAVAILABLE:
+		return true
+	case INTERNALERROR:
+		return true
+	case METHODNOTALLOWED:
+		return true
+	case PERMISSIONDENIED:
+		return true
+	case PERMISSIONEXCEEDED:
+		return true
+	case PERMISSIONUNKNOWN:
+		return true
+	case ROLEBUILTINPROTECTED:
+		return true
+	case ROLECODEDUPLICATED:
+		return true
+	case ROLEINUSE:
+		return true
+	case ROLENOTFOUND:
+		return true
+	case ROLESYSTEMPROTECTED:
+		return true
+	case ROUTENOTFOUND:
+		return true
+	case SERVICENOTREADY:
+		return true
+	case UPLINKNOTREADY:
+		return true
+	case VALIDATIONFAILED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GroupDirection.
 const (
 	DOWN GroupDirection = "DOWN"
@@ -478,13 +646,16 @@ type EnvelopeBase struct {
 
 // ErrorBody defines model for ErrorBody.
 type ErrorBody struct {
-	// Code Uppercase snake case constant. This is the only field application code may branch on.
-	Code    string             `json:"code"`
+	// Code Every code this API answers with. The list is a vocabulary, not a mapping from status to outcome: one code can be produced by several endpoints, and two codes can share a status. Branch on the value, never on the number next to it.
+	Code    ErrorCode          `json:"code"`
 	Details *map[string]string `json:"details,omitempty"`
 
 	// Message English developer diagnostic. Never rendered to end users.
 	Message string `json:"message"`
 }
+
+// ErrorCode Every code this API answers with. The list is a vocabulary, not a mapping from status to outcome: one code can be produced by several endpoints, and two codes can share a status. Branch on the value, never on the number next to it.
+type ErrorCode string
 
 // ErrorEnvelope defines model for ErrorEnvelope.
 type ErrorEnvelope struct {
