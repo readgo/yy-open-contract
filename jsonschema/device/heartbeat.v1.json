@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yy-open.invalid/jsonschema/device/heartbeat.v1.json",
+  "title": "Uplink heartbeat",
+  "description": "The only message a machine publishes. Topic: v1/<deviceSn>/up/heartbeat, QoS 1. The payload carries nothing but the version and the sealed envelope: every heartbeat field lives inside the ciphertext, so there is no cleartext copy for the two to disagree about.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "auth"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "auth": {
+      "type": "string",
+      "description": "Byte-identical to the X-API-Auth header of an HTTP request: 'v1 <deviceNumber> <base64url>'.",
+      "pattern": "^v1 [0-9]{12,32} [A-Za-z0-9_-]+$"
+    }
+  },
+  "$defs": {
+    "envelope": {
+      "title": "Sealed heartbeat envelope",
+      "description": "AES-256-GCM plaintext, encrypted with the device credential. nonce(12) || ciphertext || tag, base64url without padding.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "t", "code", "sn"],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "t": {
+          "const": "h",
+          "description": "Envelope type. 'h' is a heartbeat; 'r' is a request and 'b' a claim. A heartbeat must not be accepted on the request path, and vice versa, or a signed POST could be replayed as a heartbeat."
+        },
+        "code": {
+          "type": "string",
+          "description": "Device number, the same value that appears in clear in the auth string."
+        },
+        "sn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Serial number, normalised to upper case. Must equal the serial the ledger recorded at claim time."
+        },
+        "ts": {
+          "type": "integer",
+          "description": "Device clock, Unix seconds. Used only to report clock skew; never used for ordering or liveness."
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The highest command seq the machine has executed. The server compares it with the highest seq it has issued to decide whether the reply is a bare probe or a command hint."
+        },
+        "outboxPending": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Queued uplink items on the machine. A value that never returns to zero is the signal that the uplink is backing up."
+        },
+        "firmware": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastServerTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The serverTime of the most recent notify this machine received, echoed back verbatim. Opaque: store the string, send it back unparsed. This is the only evidence the server has that the downlink reaches the machine - a machine that can publish but not receive is otherwise indistinguishable from a healthy one. Omitted on the first beat after a boot."
+        }
+      }
+    }
+  }
+}

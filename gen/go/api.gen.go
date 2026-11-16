@@ -41,6 +41,42 @@ func (e AccountStatus) Valid() bool {
 	}
 }
 
+// Defines values for DeviceBindingEventAction.
+const (
+	BIND   DeviceBindingEventAction = "BIND"
+	UNBIND DeviceBindingEventAction = "UNBIND"
+)
+
+// Valid indicates whether the value is a known member of the DeviceBindingEventAction enum.
+func (e DeviceBindingEventAction) Valid() bool {
+	switch e {
+	case BIND:
+		return true
+	case UNBIND:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeviceBindingEventActorType.
+const (
+	DEVICE   DeviceBindingEventActorType = "DEVICE"
+	OPERATOR DeviceBindingEventActorType = "OPERATOR"
+)
+
+// Valid indicates whether the value is a known member of the DeviceBindingEventActorType enum.
+func (e DeviceBindingEventActorType) Valid() bool {
+	switch e {
+	case DEVICE:
+		return true
+	case OPERATOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DeviceLifecycle.
 const (
 	DeviceLifecycleDISABLED DeviceLifecycle = "DISABLED"
@@ -156,7 +192,7 @@ type AccountEnvelope struct {
 	Data Account `json:"data"`
 	Ok   bool    `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -179,7 +215,7 @@ type AccountPageEnvelope struct {
 	Data AccountPage `json:"data"`
 	Ok   bool        `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -191,7 +227,7 @@ type BindDeviceEnvelope struct {
 	Data BindDeviceResult `json:"data"`
 	Ok   bool             `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -277,7 +313,7 @@ type CurrentUserEnvelope struct {
 	Data CurrentUser `json:"data"`
 	Ok   bool        `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -299,6 +335,9 @@ type Device struct {
 	Id          openapi_types.UUID `json:"id"`
 	LastResetAt *time.Time         `json:"lastResetAt,omitempty"`
 
+	// LastSeenAt When the most recent accepted MQTT heartbeat arrived, by the server's clock. Only the heartbeat moves it: telemetry, commands and ordinary API calls are absent from this value on purpose, so it answers "is the machine still talking to the broker" and nothing else. The column is written at most once a minute per device, so it can trail the newest beat by that much - treat anything under ninety seconds old as alive. Null means no heartbeat has ever been accepted, which is the normal state of a record whose machine has not been installed yet.
+	LastSeenAt *time.Time `json:"lastSeenAt,omitempty"`
+
 	// Lifecycle ENABLED serves requests. DISABLED and RETIRED both refuse every device-side request alike; RETIRED additionally says the machine is out of service, and it is the only state a bound device can reach instead of being deleted.
 	Lifecycle DeviceLifecycle `json:"lifecycle"`
 	Model     string          `json:"model"`
@@ -309,12 +348,54 @@ type Device struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
+// DeviceBindingEvent defines model for DeviceBindingEvent.
+type DeviceBindingEvent struct {
+	Action DeviceBindingEventAction `json:"action"`
+
+	// ActorName The account name for an operator action; empty when the machine released itself, because nobody was signed in for that.
+	ActorName *string                     `json:"actorName,omitempty"`
+	ActorType DeviceBindingEventActorType `json:"actorType"`
+	At        time.Time                   `json:"at"`
+
+	// Code The number as it was at the time. A snapshot, not a join: the ledger row can be deleted and the history still has to say which machine it was about.
+	Code     string              `json:"code"`
+	DeviceId openapi_types.UUID  `json:"deviceId"`
+	GroupId  *openapi_types.UUID `json:"groupId,omitempty"`
+
+	// GroupName The owning group at the time of the event. Snapshotted because groups move and rename, and "who had it then" is the question the log answers.
+	GroupName *string            `json:"groupName,omitempty"`
+	Id        openapi_types.UUID `json:"id"`
+	Ip        *string            `json:"ip,omitempty"`
+	Reason    *string            `json:"reason,omitempty"`
+	Sn        *string            `json:"sn,omitempty"`
+}
+
+// DeviceBindingEventAction defines model for DeviceBindingEvent.Action.
+type DeviceBindingEventAction string
+
+// DeviceBindingEventActorType defines model for DeviceBindingEvent.ActorType.
+type DeviceBindingEventActorType string
+
+// DeviceBindingEventPage defines model for DeviceBindingEventPage.
+type DeviceBindingEventPage struct {
+	Items []DeviceBindingEvent `json:"items"`
+}
+
+// DeviceBindingEventPageEnvelope defines model for DeviceBindingEventPageEnvelope.
+type DeviceBindingEventPageEnvelope struct {
+	Data DeviceBindingEventPage `json:"data"`
+	Ok   bool                   `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // DeviceEnvelope defines model for DeviceEnvelope.
 type DeviceEnvelope struct {
 	Data Device `json:"data"`
 	Ok   bool   `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -334,7 +415,7 @@ type DevicePageEnvelope struct {
 	Data DevicePage `json:"data"`
 	Ok   bool       `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -343,7 +424,7 @@ type DevicePingEnvelope struct {
 	Data DevicePingResult `json:"data"`
 	Ok   bool             `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -354,12 +435,36 @@ type DevicePingResult struct {
 	ServerTime time.Time          `json:"serverTime"`
 }
 
+// DeviceUnbindEnvelope defines model for DeviceUnbindEnvelope.
+type DeviceUnbindEnvelope struct {
+	Data DeviceUnbindResult `json:"data"`
+	Ok   bool               `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// DeviceUnbindRequest defines model for DeviceUnbindRequest.
+type DeviceUnbindRequest struct {
+	// Reason Free text for the audit trail. "transfer" is the common one; the console sends what the operator selected. The server stores it verbatim and never interprets it - a reason vocabulary that the server polices is a vocabulary that has to be deployed before a new case can be recorded.
+	Reason *string `json:"reason,omitempty"`
+}
+
+// DeviceUnbindResult defines model for DeviceUnbindResult.
+type DeviceUnbindResult struct {
+	// AlreadyUnbound True when there was nothing to release: the machine was already unbound, or this is a retry of a call that succeeded but whose answer was lost on the way back.
+	AlreadyUnbound bool               `json:"alreadyUnbound"`
+	Code           string             `json:"code"`
+	DeviceId       openapi_types.UUID `json:"deviceId"`
+	ServerTime     time.Time          `json:"serverTime"`
+}
+
 // EmptyEnvelope defines model for EmptyEnvelope.
 type EmptyEnvelope struct {
 	Data map[string]interface{} `json:"data"`
 	Ok   bool                   `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -367,7 +472,7 @@ type EmptyEnvelope struct {
 type EnvelopeBase struct {
 	Ok bool `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -386,7 +491,7 @@ type ErrorEnvelope struct {
 	Error ErrorBody `json:"error"`
 	Ok    bool      `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -403,7 +508,7 @@ type GroupChildrenEnvelope struct {
 	Data GroupChildren `json:"data"`
 	Ok   bool          `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -437,7 +542,7 @@ type GroupNodeEnvelope struct {
 	Data GroupNode `json:"data"`
 	Ok   bool      `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -446,19 +551,34 @@ type GroupNodeListEnvelope struct {
 	Data []GroupNode `json:"data"`
 	Ok   bool        `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
 // GroupStatus A disabled group rejects login for every account inside it.
 type GroupStatus string
 
+// IntegrationInfo defines model for IntegrationInfo.
+type IntegrationInfo struct {
+	// ProgramKey Base64 of the 32 bytes a device build uses to seal its first claim request (`t: "b"`). It is a build-time constant, not a per-machine secret: the same value ships in every image we produce, which is why publishing it to an integrator removes no protection that the ledger does not already provide.
+	ProgramKey string `json:"programKey"`
+}
+
+// IntegrationInfoEnvelope defines model for IntegrationInfoEnvelope.
+type IntegrationInfoEnvelope struct {
+	Data IntegrationInfo `json:"data"`
+	Ok   bool            `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // LoginEnvelope defines model for LoginEnvelope.
 type LoginEnvelope struct {
 	Data LoginResult `json:"data"`
 	Ok   bool        `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -503,7 +623,7 @@ type PermissionListEnvelope struct {
 	Data []Permission `json:"data"`
 	Ok   bool         `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -551,7 +671,7 @@ type RoleEnvelope struct {
 	Data Role `json:"data"`
 	Ok   bool `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -560,7 +680,7 @@ type RoleListEnvelope struct {
 	Data []Role `json:"data"`
 	Ok   bool   `json:"ok"`
 
-	// TraceId Correlation id, always present, echoed from the X-Request-Id header when supplied.
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
 
@@ -692,6 +812,11 @@ type ListDevicesParams struct {
 	Limit  *int  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListDeviceBindingsParams defines parameters for ListDeviceBindings.
+type ListDeviceBindingsParams struct {
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
 type CreateAccountJSONRequestBody = CreateAccountRequest
 
@@ -712,6 +837,9 @@ type UpdateProfileJSONRequestBody = UpdateProfileRequest
 
 // ChangeOwnPasswordJSONRequestBody defines body for ChangeOwnPassword for application/json ContentType.
 type ChangeOwnPasswordJSONRequestBody = ChangePasswordRequest
+
+// UnbindDeviceJSONRequestBody defines body for UnbindDevice for application/json ContentType.
+type UnbindDeviceJSONRequestBody = DeviceUnbindRequest
 
 // CreateDeviceJSONRequestBody defines body for CreateDevice for application/json ContentType.
 type CreateDeviceJSONRequestBody = CreateDeviceRequest
@@ -1000,6 +1128,50 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/device-api/ping (the `PingDevice` operationId).
 	PingDevice(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// UnbindDeviceWithBody Release this machine's own binding
+	//
+	// A machine releasing the number it holds so it can be claimed somewhere else.
+	//
+	// This exists because a device changes hands. It was registered in group A, then
+	// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+	// press Release. Without a device-initiated path the machine is bricked for its new
+	// owner, who has no way to prove anything about a number that is not theirs.
+	//
+	// Authorised by the device credential itself. Holding it is the same authority as
+	// standing in front of the machine: a caller without it cannot unpick a binding,
+	// and a caller with it could already impersonate the machine.
+	//
+	// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+	// error, because a machine retrying after a lost response cannot tell "I already
+	// released it" from "somebody else did", and both mean the same thing to it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+	UnbindDeviceWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnbindDevice Release this machine's own binding
+	//
+	// A machine releasing the number it holds so it can be claimed somewhere else.
+	//
+	// This exists because a device changes hands. It was registered in group A, then
+	// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+	// press Release. Without a device-initiated path the machine is bricked for its new
+	// owner, who has no way to prove anything about a number that is not theirs.
+	//
+	// Authorised by the device credential itself. Holding it is the same authority as
+	// standing in front of the machine: a caller without it cannot unpick a binding,
+	// and a caller with it could already impersonate the machine.
+	//
+	// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+	// error, because a machine retrying after a lost response cannot tell "I already
+	// released it" from "somebody else did", and both mean the same thing to it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+	UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListDevices List devices inside the visible subtree
 	//
 	// Corresponds with GET /api/v1/devices (the `ListDevices` operationId).
@@ -1060,6 +1232,19 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 	UpdateDevice(ctx context.Context, deviceId DeviceId, body UpdateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDeviceBindings Every bind and release this machine has been through
+	//
+	// Newest first. Covers three things a single `boundAt` column cannot: a machine
+	// that has been transferred between groups, one that released itself from the
+	// console, and the audit question of which account touched it.
+	//
+	// Kept as an append-only log rather than derived from the device row, because the
+	// row is the current state and the log is the history - a release followed by a
+	// re-claim must leave both events visible, not one.
+	//
+	// Corresponds with GET /api/v1/devices/{deviceId}/bindings (the `ListDeviceBindings` operationId).
+	ListDeviceBindings(ctx context.Context, deviceId DeviceId, params *ListDeviceBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	//
@@ -1163,6 +1348,23 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/groups/{groupId}/reorder (the `ReorderGroup` operationId).
 	ReorderGroup(ctx context.Context, groupId GroupId, body ReorderGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIntegrationInfo What an integrator needs before writing device code
+	//
+	// The claim key a device build carries. Exists so an integrator does not have to ask
+	// an administrator to paste it out of a deployment file - which is exactly how keys
+	// end up in chat logs and shared drives.
+	//
+	// Gated on `device:read` rather than a permission of its own: an account that can
+	// create numbers and read serials can already claim machines, so withholding the key
+	// from it would remove convenience without removing capability.
+	//
+	// What the key does and does not do: it proves a caller runs our software. It does
+	// not identify a machine. A claim still needs a number that exists in the ledger, so
+	// a leaked key alone can never bind anything.
+	//
+	// Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
+	GetIntegrationInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListPermissions List every permission point this build enforces
 	//
@@ -1633,6 +1835,70 @@ func (c *Client) PingDevice(ctx context.Context, reqEditors ...RequestEditorFn) 
 	return c.Client.Do(req)
 }
 
+// UnbindDeviceWithBody Release this machine's own binding
+//
+// A machine releasing the number it holds so it can be claimed somewhere else.
+//
+// This exists because a device changes hands. It was registered in group A, then
+// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+// press Release. Without a device-initiated path the machine is bricked for its new
+// owner, who has no way to prove anything about a number that is not theirs.
+//
+// Authorised by the device credential itself. Holding it is the same authority as
+// standing in front of the machine: a caller without it cannot unpick a binding,
+// and a caller with it could already impersonate the machine.
+//
+// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+// error, because a machine retrying after a lost response cannot tell "I already
+// released it" from "somebody else did", and both mean the same thing to it.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+func (c *Client) UnbindDeviceWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnbindDeviceRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UnbindDevice Release this machine's own binding
+//
+// A machine releasing the number it holds so it can be claimed somewhere else.
+//
+// This exists because a device changes hands. It was registered in group A, then
+// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+// press Release. Without a device-initiated path the machine is bricked for its new
+// owner, who has no way to prove anything about a number that is not theirs.
+//
+// Authorised by the device credential itself. Holding it is the same authority as
+// standing in front of the machine: a caller without it cannot unpick a binding,
+// and a caller with it could already impersonate the machine.
+//
+// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+// error, because a machine retrying after a lost response cannot tell "I already
+// released it" from "somebody else did", and both mean the same thing to it.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+func (c *Client) UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnbindDeviceRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListDevices List devices inside the visible subtree
 //
 // Corresponds with GET /api/v1/devices (the `ListDevices` operationId).
@@ -1754,6 +2020,29 @@ func (c *Client) UpdateDeviceWithBody(ctx context.Context, deviceId DeviceId, co
 // Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 func (c *Client) UpdateDevice(ctx context.Context, deviceId DeviceId, body UpdateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateDeviceRequest(c.Server, deviceId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListDeviceBindings Every bind and release this machine has been through
+//
+// Newest first. Covers three things a single `boundAt` column cannot: a machine
+// that has been transferred between groups, one that released itself from the
+// console, and the audit question of which account touched it.
+//
+// Kept as an append-only log rather than derived from the device row, because the
+// row is the current state and the log is the history - a release followed by a
+// re-claim must leave both events visible, not one.
+//
+// Corresponds with GET /api/v1/devices/{deviceId}/bindings (the `ListDeviceBindings` operationId).
+func (c *Client) ListDeviceBindings(ctx context.Context, deviceId DeviceId, params *ListDeviceBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDeviceBindingsRequest(c.Server, deviceId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1977,6 +2266,33 @@ func (c *Client) ReorderGroupWithBody(ctx context.Context, groupId GroupId, cont
 // Corresponds with POST /api/v1/groups/{groupId}/reorder (the `ReorderGroup` operationId).
 func (c *Client) ReorderGroup(ctx context.Context, groupId GroupId, body ReorderGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewReorderGroupRequest(c.Server, groupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIntegrationInfo What an integrator needs before writing device code
+//
+// The claim key a device build carries. Exists so an integrator does not have to ask
+// an administrator to paste it out of a deployment file - which is exactly how keys
+// end up in chat logs and shared drives.
+//
+// Gated on `device:read` rather than a permission of its own: an account that can
+// create numbers and read serials can already claim machines, so withholding the key
+// from it would remove convenience without removing capability.
+//
+// What the key does and does not do: it proves a caller runs our software. It does
+// not identify a machine. A claim still needs a number that exists in the ledger, so
+// a leaked key alone can never bind anything.
+//
+// Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
+func (c *Client) GetIntegrationInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIntegrationInfoRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -2676,6 +2992,46 @@ func NewPingDeviceRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewUnbindDeviceRequest calls the generic UnbindDevice builder with application/json body
+func NewUnbindDeviceRequest(server string, body UnbindDeviceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUnbindDeviceRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewUnbindDeviceRequestWithBody constructs an http.Request for the UnbindDevice method, with any body, and a specified content type
+func NewUnbindDeviceRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-api/unbind")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListDevicesRequest constructs an http.Request for the ListDevices method
 func NewListDevicesRequest(server string, params *ListDevicesParams) (*http.Request, error) {
 	var err error
@@ -2953,6 +3309,67 @@ func NewUpdateDeviceRequestWithBody(server string, deviceId DeviceId, contentTyp
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListDeviceBindingsRequest constructs an http.Request for the ListDeviceBindings method
+func NewListDeviceBindingsRequest(server string, deviceId DeviceId, params *ListDeviceBindingsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/bindings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -3263,6 +3680,33 @@ func NewReorderGroupRequestWithBody(server string, groupId GroupId, contentType 
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetIntegrationInfoRequest constructs an http.Request for the GetIntegrationInfo method
+func NewGetIntegrationInfoRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/integration")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -3685,6 +4129,50 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/device-api/ping (the `PingDevice` operationId).
 	PingDeviceWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PingDeviceResponse, error)
 
+	// UnbindDeviceWithBodyWithResponse Release this machine's own binding
+	//
+	// A machine releasing the number it holds so it can be claimed somewhere else.
+	//
+	// This exists because a device changes hands. It was registered in group A, then
+	// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+	// press Release. Without a device-initiated path the machine is bricked for its new
+	// owner, who has no way to prove anything about a number that is not theirs.
+	//
+	// Authorised by the device credential itself. Holding it is the same authority as
+	// standing in front of the machine: a caller without it cannot unpick a binding,
+	// and a caller with it could already impersonate the machine.
+	//
+	// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+	// error, because a machine retrying after a lost response cannot tell "I already
+	// released it" from "somebody else did", and both mean the same thing to it.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+	UnbindDeviceWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error)
+
+	// UnbindDeviceWithResponse Release this machine's own binding
+	//
+	// A machine releasing the number it holds so it can be claimed somewhere else.
+	//
+	// This exists because a device changes hands. It was registered in group A, then
+	// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+	// press Release. Without a device-initiated path the machine is bricked for its new
+	// owner, who has no way to prove anything about a number that is not theirs.
+	//
+	// Authorised by the device credential itself. Holding it is the same authority as
+	// standing in front of the machine: a caller without it cannot unpick a binding,
+	// and a caller with it could already impersonate the machine.
+	//
+	// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+	// error, because a machine retrying after a lost response cannot tell "I already
+	// released it" from "somebody else did", and both mean the same thing to it.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+	UnbindDeviceWithResponse(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error)
+
 	// ListDevicesWithResponse List devices inside the visible subtree
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -3751,6 +4239,21 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 	UpdateDeviceWithResponse(ctx context.Context, deviceId DeviceId, body UpdateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceResponse, error)
+
+	// ListDeviceBindingsWithResponse Every bind and release this machine has been through
+	//
+	// Newest first. Covers three things a single `boundAt` column cannot: a machine
+	// that has been transferred between groups, one that released itself from the
+	// console, and the audit question of which account touched it.
+	//
+	// Kept as an append-only log rather than derived from the device row, because the
+	// row is the current state and the log is the history - a release followed by a
+	// re-claim must leave both events visible, not one.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/devices/{deviceId}/bindings (the `ListDeviceBindings` operationId).
+	ListDeviceBindingsWithResponse(ctx context.Context, deviceId DeviceId, params *ListDeviceBindingsParams, reqEditors ...RequestEditorFn) (*ListDeviceBindingsResponse, error)
 
 	// ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
 	//
@@ -3862,6 +4365,25 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/groups/{groupId}/reorder (the `ReorderGroup` operationId).
 	ReorderGroupWithResponse(ctx context.Context, groupId GroupId, body ReorderGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*ReorderGroupResponse, error)
+
+	// GetIntegrationInfoWithResponse What an integrator needs before writing device code
+	//
+	// The claim key a device build carries. Exists so an integrator does not have to ask
+	// an administrator to paste it out of a deployment file - which is exactly how keys
+	// end up in chat logs and shared drives.
+	//
+	// Gated on `device:read` rather than a permission of its own: an account that can
+	// create numbers and read serials can already claim machines, so withholding the key
+	// from it would remove convenience without removing capability.
+	//
+	// What the key does and does not do: it proves a caller runs our software. It does
+	// not identify a machine. A claim still needs a number that exists in the ledger, so
+	// a leaked key alone can never bind anything.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
+	GetIntegrationInfoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetIntegrationInfoResponse, error)
 
 	// ListPermissionsWithResponse List every permission point this build enforces
 	//
@@ -4535,6 +5057,54 @@ func (r PingDeviceResponse) ContentType() string {
 	return ""
 }
 
+type UnbindDeviceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceUnbindEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UnbindDeviceResponse) GetJSON200() *DeviceUnbindEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UnbindDeviceResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UnbindDeviceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnbindDeviceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnbindDeviceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnbindDeviceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListDevicesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4769,6 +5339,54 @@ func (r UpdateDeviceResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateDeviceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListDeviceBindingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceBindingEventPageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDeviceBindingsResponse) GetJSON200() *DeviceBindingEventPageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListDeviceBindingsResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDeviceBindingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDeviceBindingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDeviceBindingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDeviceBindingsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -5153,6 +5771,54 @@ func (r ReorderGroupResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ReorderGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIntegrationInfoResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IntegrationInfoEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIntegrationInfoResponse) GetJSON200() *IntegrationInfoEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetIntegrationInfoResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIntegrationInfoResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIntegrationInfoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIntegrationInfoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIntegrationInfoResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -5712,6 +6378,62 @@ func (c *ClientWithResponses) PingDeviceWithResponse(ctx context.Context, reqEdi
 	return ParsePingDeviceResponse(rsp)
 }
 
+// UnbindDeviceWithBodyWithResponse Release this machine's own binding
+//
+// A machine releasing the number it holds so it can be claimed somewhere else.
+//
+// This exists because a device changes hands. It was registered in group A, then
+// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+// press Release. Without a device-initiated path the machine is bricked for its new
+// owner, who has no way to prove anything about a number that is not theirs.
+//
+// Authorised by the device credential itself. Holding it is the same authority as
+// standing in front of the machine: a caller without it cannot unpick a binding,
+// and a caller with it could already impersonate the machine.
+//
+// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+// error, because a machine retrying after a lost response cannot tell "I already
+// released it" from "somebody else did", and both mean the same thing to it.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+func (c *ClientWithResponses) UnbindDeviceWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error) {
+	rsp, err := c.UnbindDeviceWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnbindDeviceResponse(rsp)
+}
+
+// UnbindDeviceWithResponse Release this machine's own binding
+//
+// A machine releasing the number it holds so it can be claimed somewhere else.
+//
+// This exists because a device changes hands. It was registered in group A, then
+// sold or transferred to somebody in group B - and nobody in B can sign in to A to
+// press Release. Without a device-initiated path the machine is bricked for its new
+// owner, who has no way to prove anything about a number that is not theirs.
+//
+// Authorised by the device credential itself. Holding it is the same authority as
+// standing in front of the machine: a caller without it cannot unpick a binding,
+// and a caller with it could already impersonate the machine.
+//
+// Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+// error, because a machine retrying after a lost response cannot tell "I already
+// released it" from "somebody else did", and both mean the same thing to it.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
+func (c *ClientWithResponses) UnbindDeviceWithResponse(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error) {
+	rsp, err := c.UnbindDevice(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnbindDeviceResponse(rsp)
+}
+
 // ListDevicesWithResponse List devices inside the visible subtree
 //
 // Returns a wrapper object for the known response body format(s).
@@ -5819,6 +6541,27 @@ func (c *ClientWithResponses) UpdateDeviceWithResponse(ctx context.Context, devi
 		return nil, err
 	}
 	return ParseUpdateDeviceResponse(rsp)
+}
+
+// ListDeviceBindingsWithResponse Every bind and release this machine has been through
+//
+// Newest first. Covers three things a single `boundAt` column cannot: a machine
+// that has been transferred between groups, one that released itself from the
+// console, and the audit question of which account touched it.
+//
+// Kept as an append-only log rather than derived from the device row, because the
+// row is the current state and the log is the history - a release followed by a
+// re-claim must leave both events visible, not one.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/devices/{deviceId}/bindings (the `ListDeviceBindings` operationId).
+func (c *ClientWithResponses) ListDeviceBindingsWithResponse(ctx context.Context, deviceId DeviceId, params *ListDeviceBindingsParams, reqEditors ...RequestEditorFn) (*ListDeviceBindingsResponse, error) {
+	rsp, err := c.ListDeviceBindings(ctx, deviceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDeviceBindingsResponse(rsp)
 }
 
 // ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
@@ -6002,6 +6745,31 @@ func (c *ClientWithResponses) ReorderGroupWithResponse(ctx context.Context, grou
 		return nil, err
 	}
 	return ParseReorderGroupResponse(rsp)
+}
+
+// GetIntegrationInfoWithResponse What an integrator needs before writing device code
+//
+// The claim key a device build carries. Exists so an integrator does not have to ask
+// an administrator to paste it out of a deployment file - which is exactly how keys
+// end up in chat logs and shared drives.
+//
+// Gated on `device:read` rather than a permission of its own: an account that can
+// create numbers and read serials can already claim machines, so withholding the key
+// from it would remove convenience without removing capability.
+//
+// What the key does and does not do: it proves a caller runs our software. It does
+// not identify a machine. A claim still needs a number that exists in the ledger, so
+// a leaked key alone can never bind anything.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
+func (c *ClientWithResponses) GetIntegrationInfoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetIntegrationInfoResponse, error) {
+	rsp, err := c.GetIntegrationInfo(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIntegrationInfoResponse(rsp)
 }
 
 // ListPermissionsWithResponse List every permission point this build enforces
@@ -6537,6 +7305,39 @@ func ParsePingDeviceResponse(rsp *http.Response) (*PingDeviceResponse, error) {
 	return response, nil
 }
 
+// ParseUnbindDeviceResponse parses an HTTP response from a UnbindDeviceWithResponse call
+func ParseUnbindDeviceResponse(rsp *http.Response) (*UnbindDeviceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnbindDeviceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceUnbindEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListDevicesResponse parses an HTTP response from a ListDevicesWithResponse call
 func ParseListDevicesResponse(rsp *http.Response) (*ListDevicesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -6685,6 +7486,39 @@ func ParseUpdateDeviceResponse(rsp *http.Response) (*UpdateDeviceResponse, error
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DeviceEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListDeviceBindingsResponse parses an HTTP response from a ListDeviceBindingsWithResponse call
+func ParseListDeviceBindingsResponse(rsp *http.Response) (*ListDeviceBindingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDeviceBindingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceBindingEventPageEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -6966,6 +7800,39 @@ func ParseReorderGroupResponse(rsp *http.Response) (*ReorderGroupResponse, error
 	return response, nil
 }
 
+// ParseGetIntegrationInfoResponse parses an HTTP response from a GetIntegrationInfoWithResponse call
+func ParseGetIntegrationInfoResponse(rsp *http.Response) (*GetIntegrationInfoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIntegrationInfoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationInfoEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListPermissionsResponse parses an HTTP response from a ListPermissionsWithResponse call
 func ParseListPermissionsResponse(rsp *http.Response) (*ListPermissionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -7169,6 +8036,9 @@ type ServerInterface interface {
 	// PingDevice Prove that a bound device can authenticate
 	// (GET /api/v1/device-api/ping)
 	PingDevice(w http.ResponseWriter, r *http.Request)
+	// UnbindDevice Release this machine's own binding
+	// (POST /api/v1/device-api/unbind)
+	UnbindDevice(w http.ResponseWriter, r *http.Request)
 	// ListDevices List devices inside the visible subtree
 	// (GET /api/v1/devices)
 	ListDevices(w http.ResponseWriter, r *http.Request, params ListDevicesParams)
@@ -7184,6 +8054,9 @@ type ServerInterface interface {
 	// UpdateDevice Update name, model, group or lifecycle
 	// (PATCH /api/v1/devices/{deviceId})
 	UpdateDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// ListDeviceBindings Every bind and release this machine has been through
+	// (GET /api/v1/devices/{deviceId}/bindings)
+	ListDeviceBindings(w http.ResponseWriter, r *http.Request, deviceId DeviceId, params ListDeviceBindingsParams)
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	// (POST /api/v1/devices/{deviceId}/reset-binding)
 	ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
@@ -7208,6 +8081,9 @@ type ServerInterface interface {
 	// ReorderGroup Swap a group with the sibling above or below it
 	// (POST /api/v1/groups/{groupId}/reorder)
 	ReorderGroup(w http.ResponseWriter, r *http.Request, groupId GroupId)
+	// GetIntegrationInfo What an integrator needs before writing device code
+	// (GET /api/v1/integration)
+	GetIntegrationInfo(w http.ResponseWriter, r *http.Request)
 	// ListPermissions List every permission point this build enforces
 	// (GET /api/v1/permissions)
 	ListPermissions(w http.ResponseWriter, r *http.Request)
@@ -7301,6 +8177,12 @@ func (_ Unimplemented) PingDevice(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// UnbindDevice Release this machine's own binding
+// (POST /api/v1/device-api/unbind)
+func (_ Unimplemented) UnbindDevice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // ListDevices List devices inside the visible subtree
 // (GET /api/v1/devices)
 func (_ Unimplemented) ListDevices(w http.ResponseWriter, r *http.Request, params ListDevicesParams) {
@@ -7328,6 +8210,12 @@ func (_ Unimplemented) GetDevice(w http.ResponseWriter, r *http.Request, deviceI
 // UpdateDevice Update name, model, group or lifecycle
 // (PATCH /api/v1/devices/{deviceId})
 func (_ Unimplemented) UpdateDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListDeviceBindings Every bind and release this machine has been through
+// (GET /api/v1/devices/{deviceId}/bindings)
+func (_ Unimplemented) ListDeviceBindings(w http.ResponseWriter, r *http.Request, deviceId DeviceId, params ListDeviceBindingsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -7376,6 +8264,12 @@ func (_ Unimplemented) MoveGroup(w http.ResponseWriter, r *http.Request, groupId
 // ReorderGroup Swap a group with the sibling above or below it
 // (POST /api/v1/groups/{groupId}/reorder)
 func (_ Unimplemented) ReorderGroup(w http.ResponseWriter, r *http.Request, groupId GroupId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetIntegrationInfo What an integrator needs before writing device code
+// (GET /api/v1/integration)
+func (_ Unimplemented) GetIntegrationInfo(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -7718,6 +8612,20 @@ func (siw *ServerInterfaceWrapper) PingDevice(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// UnbindDevice operation middleware
+func (siw *ServerInterfaceWrapper) UnbindDevice(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnbindDevice(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListDevices operation middleware
 func (siw *ServerInterfaceWrapper) ListDevices(w http.ResponseWriter, r *http.Request) {
 
@@ -7921,6 +8829,48 @@ func (siw *ServerInterfaceWrapper) UpdateDevice(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListDeviceBindings operation middleware
+func (siw *ServerInterfaceWrapper) ListDeviceBindings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDeviceBindingsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDeviceBindings(w, r, deviceId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ResetDeviceBinding operation middleware
 func (siw *ServerInterfaceWrapper) ResetDeviceBinding(w http.ResponseWriter, r *http.Request) {
 
@@ -8096,6 +9046,20 @@ func (siw *ServerInterfaceWrapper) ReorderGroup(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReorderGroup(w, r, groupId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIntegrationInfo operation middleware
+func (siw *ServerInterfaceWrapper) GetIntegrationInfo(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIntegrationInfo(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -8386,6 +9350,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/device-api/ping", wrapper.PingDevice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/device-api/unbind", wrapper.UnbindDevice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/devices/{deviceId}/bindings", wrapper.ListDeviceBindings)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/integration", wrapper.GetIntegrationInfo)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/permissions", wrapper.ListPermissions)

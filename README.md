@@ -9,12 +9,18 @@ growing into a fourth language project.
 ## Layout
 
 ```
-openapi.yaml               single source of truth for the HTTP API
-codegen.yaml               oapi-codegen settings
-gen/go/                    generated Go types, chi server interface and client
-scripts/gen.sh             regenerate gen/go from openapi.yaml
-scripts/check-whitelist.sh reject changes outside the allowed file set
+openapi.yaml                    single source of truth for the HTTP API
+codegen.yaml                    oapi-codegen settings
+jsonschema/device/
+  heartbeat.v1.json             MQTT uplink: the only message a machine publishes
+  notify.v1.json                MQTT downlink: the only message the server publishes
+gen/go/                         generated Go types, chi server interface and client
+scripts/check-whitelist.sh      reject changes outside the allowed file set
 ```
+
+MQTT carries two messages and no business data. Readings, events, acknowledgements and
+command bodies all travel over HTTP, so there are no schemas for them here: a contract
+nobody uses is worse than no contract, because it makes the real one hard to identify.
 
 ## Consumers
 

@@ -34,6 +34,40 @@ info:
     `data` holds the payload; on failure `error` holds `code`, `message` and
     optional `details`.
 
+    **Two identifiers, two jobs.** `traceId` correlates, `id` identifies.
+
+    - `traceId` is the chain. It is created once at the origin of a business flow -
+      by the device, the console or the server, whichever starts it - travels in the
+      `X-Trace-Id` header on every hop, and comes back in the envelope and in that
+      same header. It is what you group by to reconstruct what happened, and the
+      server never mints a new one in the middle of a flow. It is not an idempotency
+      key: a chain spans requests that mean different things, and de-duplicating on
+      it would treat "fetch" and "ack" as the same operation. The header is read and
+      written by middleware, which is why it is not repeated as a parameter on every
+      operation below.
+    - `id` is the row, or the one call. The caller generates it, and for a creation
+      endpoint it is the primary key of the row about to exist, which makes it the
+      idempotency key. Resending the same `id` with the same body returns the stored
+      result (200). The same `id` with a different body, or an `id` that belongs to
+      someone else, answers 409 `ID_REUSED` with no content at all - the two cases
+      deliberately share one code, otherwise the endpoint becomes a free oracle for
+      which ids exist. A duplicate that arrives while the first attempt is still
+      running answers 409 `REQUEST_IN_PROGRESS` with `Retry-After`.
+
+    The names are the same in every layer - `id` in SQL and in JSON, `<table>_id` when
+    one row references another, camelCase in JSON and in log fields - so a value found
+    in a log, a response and a row is recognisable without a translation table. Every
+    identifier is a UUIDv7; a value that is not is rejected rather than stored.
+
+    **Not everything is HTTP.** A machine publishes exactly one MQTT message, the
+    heartbeat, and receives exactly one, the notification. Neither carries business
+    data: readings, events, acknowledgements and command bodies all travel over this
+    API, so that there is one write path with one set of idempotency rules. The two
+    payloads are described in `jsonschema/device/heartbeat.v1.json` and
+    `jsonschema/device/notify.v1.json` in this repository, because MQTT has no
+    generated client that could keep a second copy honest. A heartbeat is answered
+    unconditionally: the reply is how the machine learns that its downlink works.
+
     **Branch on `error.code`, not the HTTP status.** Status is emitted with its
     usual meaning for proxies and logs, but client logic must decide on the code.
     `error.message` is an English diagnostic for developers and is never shown to
@@ -737,6 +771,104 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/device-api/unbind:
+    post:
+      operationId: unbindDevice
+      summary: Release this machine's own binding
+      description: |
+        A machine releasing the number it holds so it can be claimed somewhere else.
+
+        This exists because a device changes hands. It was registered in group A, then
+        sold or transferred to somebody in group B - and nobody in B can sign in to A to
+        press Release. Without a device-initiated path the machine is bricked for its new
+        owner, who has no way to prove anything about a number that is not theirs.
+
+        Authorised by the device credential itself. Holding it is the same authority as
+        standing in front of the machine: a caller without it cannot unpick a binding,
+        and a caller with it could already impersonate the machine.
+
+        Idempotent. A second call answers 200 with `alreadyUnbound: true` instead of an
+        error, because a machine retrying after a lost response cannot tell "I already
+        released it" from "somebody else did", and both mean the same thing to it.
+      tags: [deviceApi]
+      security:
+        - deviceAuth: []
+          deviceSN: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceUnbindRequest'
+      responses:
+        '200':
+          description: Released, or already unbound
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceUnbindEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/devices/{deviceId}/bindings:
+    get:
+      operationId: listDeviceBindings
+      summary: Every bind and release this machine has been through
+      description: |
+        Newest first. Covers three things a single `boundAt` column cannot: a machine
+        that has been transferred between groups, one that released itself from the
+        console, and the audit question of which account touched it.
+
+        Kept as an append-only log rather than derived from the device row, because the
+        row is the current state and the log is the history - a release followed by a
+        re-claim must leave both events visible, not one.
+      tags: [devices]
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: Newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceBindingEventPageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/integration:
+    get:
+      operationId: getIntegrationInfo
+      summary: What an integrator needs before writing device code
+      description: |
+        The claim key a device build carries. Exists so an integrator does not have to ask
+        an administrator to paste it out of a deployment file - which is exactly how keys
+        end up in chat logs and shared drives.
+
+        Gated on `device:read` rather than a permission of its own: an account that can
+        create numbers and read serials can already claim machines, so withholding the key
+        from it would remove convenience without removing capability.
+
+        What the key does and does not do: it proves a caller runs our software. It does
+        not identify a machine. A claim still needs a number that exists in the ledger, so
+        a leaked key alone can never bind anything.
+      tags: [integration]
+      responses:
+        '200':
+          description: Integration parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationInfoEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
   /api/v1/permissions:
     get:
       operationId: listPermissions
@@ -891,9 +1023,24 @@ components:
 
         The timestamp is recorded but not validated: a machine that has just been
         powered on usually has no correct clock, and a time gate would lock it out
-        permanently instead of failing safe. Replay is absorbed by business
-        endpoints through the device's monotonic `seq`, which is why replaying one of
-        these envelopes changes nothing.
+        permanently instead of failing safe.
+
+        Replay is absorbed by the endpoints, not by this header. A fresh random nonce
+        makes two ciphertexts of the same request differ, but it does not stop an
+        attacker from resending a captured header verbatim - decryption succeeds
+        either way. So every device write endpoint takes a client-generated `id`
+        (a UUIDv7) in the body, backed by a unique index: for a creation endpoint that
+        `id` is the primary key of the row being created, so a resend collides with
+        the first attempt and the stored result is read back and returned instead of
+        the write running twice. The header deliberately carries no sequence number,
+        because a machine that was reset or reflashed would restart its counter and
+        every later request would collide with an old one and be silently discarded
+        as a duplicate.
+
+        Flow correlation is a different field: pass `X-Trace-Id` through untouched and
+        the same value comes back in the envelope. A machine that starts the flow mints
+        the value; otherwise the server mints one. It is never the idempotency key -
+        see the overview.
 
     deviceSN:
       type: apiKey
@@ -959,7 +1106,10 @@ components:
           type: boolean
         traceId:
           type: string
-          description: Correlation id, always present, echoed from the X-Request-Id header when supplied.
+          description: >-
+            Chain id, always present, echoed from the X-Trace-Id header when supplied
+            and minted by the server otherwise. Correlates every step of one business
+            flow; never an idempotency key - that is the `id` the caller generates.
 
     ErrorBody:
       type: object
@@ -1538,6 +1688,19 @@ components:
           type: string
           format: date-time
           nullable: true
+        lastSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            When the most recent accepted MQTT heartbeat arrived, by the server's clock.
+            Only the heartbeat moves it: telemetry, commands and ordinary API calls are
+            absent from this value on purpose, so it answers "is the machine still
+            talking to the broker" and nothing else. The column is written at most once
+            a minute per device, so it can trail the newest beat by that much - treat
+            anything under ninety seconds old as alive. Null means no heartbeat has ever
+            been accepted, which is the normal state of a record whose machine has not
+            been installed yet.
         createdAt:
           type: string
           format: date-time
@@ -1662,6 +1825,131 @@ components:
           properties:
             data:
               $ref: '#/components/schemas/DevicePingResult'
+
+    DeviceUnbindRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+          description: >
+            Free text for the audit trail. "transfer" is the common one; the console
+            sends what the operator selected. The server stores it verbatim and never
+            interprets it - a reason vocabulary that the server polices is a vocabulary
+            that has to be deployed before a new case can be recorded.
+
+    DeviceUnbindResult:
+      type: object
+      required: [deviceId, code, serverTime, alreadyUnbound]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        code:
+          type: string
+        serverTime:
+          type: string
+          format: date-time
+        alreadyUnbound:
+          type: boolean
+          description: >
+            True when there was nothing to release: the machine was already unbound, or
+            this is a retry of a call that succeeded but whose answer was lost on the way
+            back.
+
+    DeviceUnbindEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DeviceUnbindResult'
+
+    DeviceBindingEvent:
+      type: object
+      required: [id, deviceId, code, action, actorType, at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        deviceId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: >
+            The number as it was at the time. A snapshot, not a join: the ledger row can
+            be deleted and the history still has to say which machine it was about.
+        groupId:
+          type: string
+          format: uuid
+        groupName:
+          type: string
+          description: >
+            The owning group at the time of the event. Snapshotted because groups move
+            and rename, and "who had it then" is the question the log answers.
+        action:
+          type: string
+          enum: [BIND, UNBIND]
+        actorType:
+          type: string
+          enum: [DEVICE, OPERATOR]
+        actorName:
+          type: string
+          description: >
+            The account name for an operator action; empty when the machine released
+            itself, because nobody was signed in for that.
+        sn:
+          type: string
+        reason:
+          type: string
+        ip:
+          type: string
+        at:
+          type: string
+          format: date-time
+
+    DeviceBindingEventPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceBindingEvent'
+
+    DeviceBindingEventPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DeviceBindingEventPage'
+
+    # --- integration ----------------------------------------------------
+
+    IntegrationInfo:
+      type: object
+      required: [programKey]
+      properties:
+        programKey:
+          type: string
+          description: >
+            Base64 of the 32 bytes a device build uses to seal its first claim request
+            (`t: "b"`). It is a build-time constant, not a per-machine secret: the same
+            value ships in every image we produce, which is why publishing it to an
+            integrator removes no protection that the ledger does not already provide.
+
+    IntegrationInfoEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/IntegrationInfo'
 
     # --- auth -----------------------------------------------------------
     LoginRequest:

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yy-open.invalid/jsonschema/device/notify.v1.json",
+  "title": "Downlink notification",
+  "description": "The only message the server publishes to a machine. Topic: v1/<deviceSn>/down/notify, QoS 1. It is a doorbell, not a delivery: it carries no business data, and a machine that loses one learns the same thing from its next heartbeat. The machine must keep serverTime and echo it back as lastServerTime on its next heartbeat: that echo is the only way the server learns whether this message arrived.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "deviceSn",
+    "cursor",
+    "reason",
+    "serverTime"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "deviceSn": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The serial this message was addressed to. Present so a machine subscribed to a wildcard cannot mistake another machine's notification for its own."
+    },
+    "cursor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Highest command seq issued to this machine. The machine pulls only when its own cursor is lower, which is why a repeated or late notification is harmless."
+    },
+    "reason": {
+      "enum": [
+        "probe",
+        "command",
+        "config",
+        "both"
+      ],
+      "description": "probe: an answer to a heartbeat, with nothing new. command: at least one command is newer than the machine's cursor. config: configuration moved. both: command and config."
+    },
+    "serverTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Server clock in RFC 3339 UTC. The machine uses it to correct drift; device clocks are never trusted for ordering. Store it and send it back verbatim as lastServerTime on the next heartbeat; the server treats an echo older than three heartbeat intervals as a broken downlink."
+    }
+  }
+}
