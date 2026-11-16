@@ -1526,9 +1526,11 @@ type ClientInterface interface {
 	// terminal service does not have to ask an administrator to paste it out of a
 	// deployment file - which is exactly how keys end up in chat logs and shared drives.
 	//
-	// Gated on `device:read` rather than a permission of its own: an account that can
-	// create numbers and read serials can already claim machines, so withholding the key
-	// from it would remove convenience without removing capability.
+	// Gated on `doc:read`, the same point that opens the reference page this key is shown
+	// on. An account that only writes code against this system needs the documents and
+	// not the ledger; an operator reading the ledger does not need the key. Riding on
+	// `device:read` made those one decision, and left an integrator account either
+	// over-privileged or staring at a page that could not finish loading.
 	//
 	// What the key does and does not do: it proves a caller runs our software. It does
 	// not identify a machine. A claim still needs a number that exists in the ledger, so
@@ -2453,9 +2455,11 @@ func (c *Client) ReorderGroup(ctx context.Context, groupId GroupId, body Reorder
 // terminal service does not have to ask an administrator to paste it out of a
 // deployment file - which is exactly how keys end up in chat logs and shared drives.
 //
-// Gated on `device:read` rather than a permission of its own: an account that can
-// create numbers and read serials can already claim machines, so withholding the key
-// from it would remove convenience without removing capability.
+// Gated on `doc:read`, the same point that opens the reference page this key is shown
+// on. An account that only writes code against this system needs the documents and
+// not the ledger; an operator reading the ledger does not need the key. Riding on
+// `device:read` made those one decision, and left an integrator account either
+// over-privileged or staring at a page that could not finish loading.
 //
 // What the key does and does not do: it proves a caller runs our software. It does
 // not identify a machine. A claim still needs a number that exists in the ledger, so
@@ -4543,9 +4547,11 @@ type ClientWithResponsesInterface interface {
 	// terminal service does not have to ask an administrator to paste it out of a
 	// deployment file - which is exactly how keys end up in chat logs and shared drives.
 	//
-	// Gated on `device:read` rather than a permission of its own: an account that can
-	// create numbers and read serials can already claim machines, so withholding the key
-	// from it would remove convenience without removing capability.
+	// Gated on `doc:read`, the same point that opens the reference page this key is shown
+	// on. An account that only writes code against this system needs the documents and
+	// not the ledger; an operator reading the ledger does not need the key. Riding on
+	// `device:read` made those one decision, and left an integrator account either
+	// over-privileged or staring at a page that could not finish loading.
 	//
 	// What the key does and does not do: it proves a caller runs our software. It does
 	// not identify a machine. A claim still needs a number that exists in the ledger, so
@@ -6924,9 +6930,11 @@ func (c *ClientWithResponses) ReorderGroupWithResponse(ctx context.Context, grou
 // terminal service does not have to ask an administrator to paste it out of a
 // deployment file - which is exactly how keys end up in chat logs and shared drives.
 //
-// Gated on `device:read` rather than a permission of its own: an account that can
-// create numbers and read serials can already claim machines, so withholding the key
-// from it would remove convenience without removing capability.
+// Gated on `doc:read`, the same point that opens the reference page this key is shown
+// on. An account that only writes code against this system needs the documents and
+// not the ledger; an operator reading the ledger does not need the key. Riding on
+// `device:read` made those one decision, and left an integrator account either
+// over-privileged or staring at a page that could not finish loading.
 //
 // What the key does and does not do: it proves a caller runs our software. It does
 // not identify a machine. A claim still needs a number that exists in the ledger, so
