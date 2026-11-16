@@ -806,7 +806,7 @@ type ListDevicesParams struct {
 	Keyword   *string          `form:"keyword,omitempty" json:"keyword,omitempty"`
 	Lifecycle *DeviceLifecycle `form:"lifecycle,omitempty" json:"lifecycle,omitempty"`
 
-	// Bound Filter by binding state. Omit to return both. A device is bound once it has completed its one-time claim; see `POST /api/v1/device-api/bind`.
+	// Bound Filter by binding state. Omit to return both. A device is bound once it has completed its one-time claim.
 	Bound  *bool `form:"bound,omitempty" json:"bound,omitempty"`
 	Offset *int  `form:"offset,omitempty" json:"offset,omitempty"`
 	Limit  *int  `form:"limit,omitempty" json:"limit,omitempty"`
@@ -1349,11 +1349,11 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/groups/{groupId}/reorder (the `ReorderGroup` operationId).
 	ReorderGroup(ctx context.Context, groupId GroupId, body ReorderGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetIntegrationInfo What an integrator needs before writing device code
+	// GetIntegrationInfo The address and the claim key a terminal deployment is configured with
 	//
-	// The claim key a device build carries. Exists so an integrator does not have to ask
-	// an administrator to paste it out of a deployment file - which is exactly how keys
-	// end up in chat logs and shared drives.
+	// The claim key a terminal deployment carries. Exists so whoever installs the
+	// terminal service does not have to ask an administrator to paste it out of a
+	// deployment file - which is exactly how keys end up in chat logs and shared drives.
 	//
 	// Gated on `device:read` rather than a permission of its own: an account that can
 	// create numbers and read serials can already claim machines, so withholding the key
@@ -2276,11 +2276,11 @@ func (c *Client) ReorderGroup(ctx context.Context, groupId GroupId, body Reorder
 	return c.Client.Do(req)
 }
 
-// GetIntegrationInfo What an integrator needs before writing device code
+// GetIntegrationInfo The address and the claim key a terminal deployment is configured with
 //
-// The claim key a device build carries. Exists so an integrator does not have to ask
-// an administrator to paste it out of a deployment file - which is exactly how keys
-// end up in chat logs and shared drives.
+// The claim key a terminal deployment carries. Exists so whoever installs the
+// terminal service does not have to ask an administrator to paste it out of a
+// deployment file - which is exactly how keys end up in chat logs and shared drives.
 //
 // Gated on `device:read` rather than a permission of its own: an account that can
 // create numbers and read serials can already claim machines, so withholding the key
@@ -4366,11 +4366,11 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/groups/{groupId}/reorder (the `ReorderGroup` operationId).
 	ReorderGroupWithResponse(ctx context.Context, groupId GroupId, body ReorderGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*ReorderGroupResponse, error)
 
-	// GetIntegrationInfoWithResponse What an integrator needs before writing device code
+	// GetIntegrationInfoWithResponse The address and the claim key a terminal deployment is configured with
 	//
-	// The claim key a device build carries. Exists so an integrator does not have to ask
-	// an administrator to paste it out of a deployment file - which is exactly how keys
-	// end up in chat logs and shared drives.
+	// The claim key a terminal deployment carries. Exists so whoever installs the
+	// terminal service does not have to ask an administrator to paste it out of a
+	// deployment file - which is exactly how keys end up in chat logs and shared drives.
 	//
 	// Gated on `device:read` rather than a permission of its own: an account that can
 	// create numbers and read serials can already claim machines, so withholding the key
@@ -6747,11 +6747,11 @@ func (c *ClientWithResponses) ReorderGroupWithResponse(ctx context.Context, grou
 	return ParseReorderGroupResponse(rsp)
 }
 
-// GetIntegrationInfoWithResponse What an integrator needs before writing device code
+// GetIntegrationInfoWithResponse The address and the claim key a terminal deployment is configured with
 //
-// The claim key a device build carries. Exists so an integrator does not have to ask
-// an administrator to paste it out of a deployment file - which is exactly how keys
-// end up in chat logs and shared drives.
+// The claim key a terminal deployment carries. Exists so whoever installs the
+// terminal service does not have to ask an administrator to paste it out of a
+// deployment file - which is exactly how keys end up in chat logs and shared drives.
 //
 // Gated on `device:read` rather than a permission of its own: an account that can
 // create numbers and read serials can already claim machines, so withholding the key
@@ -8081,7 +8081,7 @@ type ServerInterface interface {
 	// ReorderGroup Swap a group with the sibling above or below it
 	// (POST /api/v1/groups/{groupId}/reorder)
 	ReorderGroup(w http.ResponseWriter, r *http.Request, groupId GroupId)
-	// GetIntegrationInfo What an integrator needs before writing device code
+	// GetIntegrationInfo The address and the claim key a terminal deployment is configured with
 	// (GET /api/v1/integration)
 	GetIntegrationInfo(w http.ResponseWriter, r *http.Request)
 	// ListPermissions List every permission point this build enforces
@@ -8267,7 +8267,7 @@ func (_ Unimplemented) ReorderGroup(w http.ResponseWriter, r *http.Request, grou
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// GetIntegrationInfo What an integrator needs before writing device code
+// GetIntegrationInfo The address and the claim key a terminal deployment is configured with
 // (GET /api/v1/integration)
 func (_ Unimplemented) GetIntegrationInfo(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)

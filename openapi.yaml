@@ -116,6 +116,13 @@ tags:
       each request carries an encrypted envelope in `X-API-Auth` and the hardware
       serial number in `X-API-SN`. See the description on `deviceAuth`.
 
+      Internal. This is how the terminal service we ship talks to this server, and
+      nothing outside that binary can call it: the program key and the envelope code
+      live inside it. The reference page hides this tag, because a reader who sees
+      `bind` in a list of endpoints they may call will try to call it, and the only
+      thing he will learn is that he is missing a key he was never meant to hold.
+    x-internal: true
+
 security:
   - bearerAuth: []
 
@@ -581,7 +588,7 @@ paths:
           in: query
           description: >
             Filter by binding state. Omit to return both. A device is bound once it
-            has completed its one-time claim; see `POST /api/v1/device-api/bind`.
+            has completed its one-time claim.
           schema:
             type: boolean
         - name: offset
@@ -845,11 +852,11 @@ paths:
   /api/v1/integration:
     get:
       operationId: getIntegrationInfo
-      summary: What an integrator needs before writing device code
+      summary: The address and the claim key a terminal deployment is configured with
       description: |
-        The claim key a device build carries. Exists so an integrator does not have to ask
-        an administrator to paste it out of a deployment file - which is exactly how keys
-        end up in chat logs and shared drives.
+        The claim key a terminal deployment carries. Exists so whoever installs the
+        terminal service does not have to ask an administrator to paste it out of a
+        deployment file - which is exactly how keys end up in chat logs and shared drives.
 
         Gated on `device:read` rather than a permission of its own: an account that can
         create numbers and read serials can already claim machines, so withholding the key
@@ -1008,6 +1015,7 @@ components:
       type: apiKey
       in: header
       name: X-API-Auth
+      x-internal: true
       description: |
         Device request envelope, in the form `v1 <deviceNumber> <base64>`.
 
@@ -1046,6 +1054,7 @@ components:
       type: apiKey
       in: header
       name: X-API-SN
+      x-internal: true
       description: |
         The hardware serial number of the calling machine, in clear. It must match
         the value inside the envelope and the value recorded when the device bound,
