@@ -2788,7 +2788,7 @@ components:
 
     StorePrice:
       type: object
-      required: [productId, sku, name, basePriceCents, priceCents, inherited]
+      required: [productId, sku, name, basePriceCents, costCents, priceCents, inherited]
       properties:
         productId:
           type: string
@@ -2801,6 +2801,10 @@ components:
           type: integer
           format: int64
           description: The product's price, in cents. Never a decimal.
+        costCents:
+          type: integer
+          format: int64
+          description: What the product costs us, so the margin at this store can be shown.
         overrideCents:
           type: integer
           format: int64
@@ -2864,7 +2868,7 @@ components:
 
     Product:
       type: object
-      required: [id, groupId, groupCode, groupName, sku, name, priceCents, status, createdAt, updatedAt]
+      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, status, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -2887,6 +2891,14 @@ components:
           description: >
             The base price, in cents. Stores with an override charge their own amount
             instead; changing this moves only the stores that have no override.
+        costCents:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            What the product costs us, in cents. Zero means no cost has been entered yet.
+            It is allowed to exceed `priceCents`: selling below cost is a real price, not a
+            data error.
         status:
           $ref: '#/components/schemas/ProductStatus'
         createdAt:
@@ -2937,6 +2949,12 @@ components:
           type: string
           format: uuid
           description: The group that owns the product. Defaults to the caller's own group.
+        costCents:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 0
+          description: Defaults to zero when omitted.
         sku:
           type: string
           minLength: 1
@@ -2955,6 +2973,10 @@ components:
     UpdateProductRequest:
       type: object
       properties:
+        costCents:
+          type: integer
+          format: int64
+          minimum: 0
         sku:
           type: string
           minLength: 1
@@ -2972,7 +2994,7 @@ components:
 
     ProductPrice:
       type: object
-      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, priceCents]
+      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, costCents, priceCents]
       properties:
         storeId:
           type: string
@@ -2990,6 +3012,10 @@ components:
           type: integer
           format: int64
           description: The product's own price, in cents.
+        costCents:
+          type: integer
+          format: int64
+          description: What the product costs us, so the margin at this store can be shown.
         overrideCents:
           type: integer
           format: int64

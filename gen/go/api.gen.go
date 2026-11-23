@@ -507,6 +507,9 @@ type CreateGroupRequest struct {
 
 // CreateProductRequest defines model for CreateProductRequest.
 type CreateProductRequest struct {
+	// CostCents Defaults to zero when omitted.
+	CostCents *int64 `json:"costCents,omitempty"`
+
 	// GroupId The group that owns the product. Defaults to the caller's own group.
 	GroupId    *openapi_types.UUID `json:"groupId,omitempty"`
 	Name       string              `json:"name"`
@@ -886,6 +889,8 @@ type PermissionListEnvelope struct {
 
 // Product defines model for Product.
 type Product struct {
+	// CostCents What the product costs us, in cents. Zero means no cost has been entered yet. It is allowed to exceed `priceCents`: selling below cost is a real price, not a data error.
+	CostCents int64              `json:"costCents"`
 	CreatedAt time.Time          `json:"createdAt"`
 	GroupCode string             `json:"groupCode"`
 	GroupId   openapi_types.UUID `json:"groupId"`
@@ -934,6 +939,9 @@ type ProductPageEnvelope struct {
 type ProductPrice struct {
 	// BasePriceCents The product's own price, in cents.
 	BasePriceCents int64 `json:"basePriceCents"`
+
+	// CostCents What the product costs us, so the margin at this store can be shown.
+	CostCents int64 `json:"costCents"`
 
 	// GroupCode The store's group, so two shops with the same name can be told apart.
 	GroupCode string `json:"groupCode"`
@@ -1123,6 +1131,9 @@ type StorePrice struct {
 	// BasePriceCents The product's price, in cents. Never a decimal.
 	BasePriceCents int64 `json:"basePriceCents"`
 
+	// CostCents What the product costs us, so the margin at this store can be shown.
+	CostCents int64 `json:"costCents"`
+
 	// Inherited True when the product sits outside the caller's visible scope, so this row exists only because somebody above configured it. The name is readable across the boundary on purpose; nothing else about the product is.
 	Inherited bool   `json:"inherited"`
 	Name      string `json:"name"`
@@ -1185,6 +1196,7 @@ type UpdateGroupRequest struct {
 
 // UpdateProductRequest defines model for UpdateProductRequest.
 type UpdateProductRequest struct {
+	CostCents  *int64  `json:"costCents,omitempty"`
 	Name       *string `json:"name,omitempty"`
 	PriceCents *int64  `json:"priceCents,omitempty"`
 	Sku        *string `json:"sku,omitempty"`
