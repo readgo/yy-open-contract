@@ -105,6 +105,22 @@ tags:
       ones every account can be given. Nobody can create a role that grants more
       than they hold themselves: that is the rule that stops a limited
       administrator from promoting themselves.
+  - name: stores
+    description: |
+      Stores, and the prices this store overrides. A store belongs to one group and
+      visibility follows the caller's own group and its descendants, exactly as
+      accounts and devices do: a parent group can see and change a child's stores,
+      the child cannot see the parent's.
+
+      A store has no tree of its own. Several stores per group is the normal shape;
+      a chain that spans regions is expressed with groups, not with stores.
+  - name: products
+    description: |
+      The product catalogue. Same visibility rule as stores: the caller's group and
+      everything below it. There is no upward sharing - a subgroup cannot see the
+      parent's products - because that would be a second visibility direction in a
+      system that has exactly one. To sell a parent product in a child's machine,
+      operate once as the parent group.
   - name: devices
     description: |
       The devices themselves: number, model, owning group and lifecycle. A device
@@ -724,6 +740,414 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/devices/{deviceId}/store:
+    put:
+      operationId: setDeviceStore
+      summary: Put this device in a store
+      description: |
+        Both the device and the store must be inside the caller's visible scope, so a
+        parent group can install a child's machine in a child's store. That is the
+        whole rule: the two are not required to sit in the same group, because a
+        parent configuring a child is ordinary work, not an exception.
+
+        Moving a device that already sits in a store is the same call with a different
+        id. It does not have to be cleared first.
+      tags: [devices]
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDeviceStoreRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: clearDeviceStore
+      summary: Take this device out of its store
+      description: >
+        Its own call rather than a null in a PATCH body: an optional field cannot tell
+        "leave it alone" from "clear it", and guessing wrong silently unhooks a
+        machine from its shop.
+      tags: [devices]
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/stores:
+    get:
+      operationId: listStores
+      summary: List stores inside the visible subtree
+      tags: [stores]
+      parameters:
+        - name: groupCode
+          in: query
+          description: Return stores under this code prefix. Omit for the whole visible scope.
+          schema:
+            type: string
+        - name: withDescendants
+          in: query
+          description: Include groups below groupCode. Defaults to true.
+          schema:
+            type: boolean
+            default: true
+        - name: keyword
+          in: query
+          description: Case-insensitive match on name, address or contact.
+          schema:
+            type: string
+            maxLength: 64
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StoreStatus'
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        '200':
+          description: Page of stores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorePageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    post:
+      operationId: createStore
+      summary: Create a store
+      description: >
+        The group defaults to the caller's own when omitted. A group outside the
+        caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between
+        "does not exist" and "not yours".
+      tags: [stores]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStoreRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/stores/{storeId}:
+    get:
+      operationId: getStore
+      summary: Read one store
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      responses:
+        '200':
+          description: Store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      operationId: updateStore
+      summary: Update a store's name, address, contact or status
+      description: >
+        The group is not writable. Moving a store would invalidate every price override
+        hanging off it and every device installed in it, so a store is created where it
+        belongs and stays there.
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStoreRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: deleteStore
+      summary: Delete a store that holds no devices
+      description: >
+        A store with a machine installed answers `STORE_HAS_DEVICES`. Removal is a soft
+        delete, so historical prices and the orders that used them stay readable.
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/stores/{storeId}/prices:
+    get:
+      operationId: listStorePrices
+      summary: The price list this store sells at
+      description: |
+        One row per product the store can be configured for: everything the caller can
+        see, plus everything already overridden here even when the product itself sits
+        outside the caller's scope.
+
+        That second half is deliberate and it is the only place this API reads a
+        product name across group boundaries. Hiding such a row would leave a price in
+        force that the operator cannot see, which is the worst of the available
+        states. `inherited` marks those rows.
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+        - name: keyword
+          in: query
+          description: Case-insensitive match on product name or SKU.
+          schema:
+            type: string
+            maxLength: 64
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        '200':
+          description: Page of price rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorePricePageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/stores/{storeId}/prices/{productId}:
+    put:
+      operationId: setStorePrice
+      summary: Override this store's price for one product
+      description: |
+        An override, not a second copy of the product: the base price stays on the
+        product and this row wins for this store only. Repeating the call with the same
+        amount changes nothing, so no idempotency key is needed.
+
+        Every amount is an integer number of cents. Decimals are never accepted, never
+        stored and never returned.
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetStorePriceRequest'
+      responses:
+        '200':
+          description: Price set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: clearStorePrice
+      summary: Drop the override so the product's base price applies again
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Override removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      summary: List products inside the visible subtree
+      tags: [products]
+      parameters:
+        - name: groupCode
+          in: query
+          description: Return products under this code prefix. Omit for the whole visible scope.
+          schema:
+            type: string
+        - name: withDescendants
+          in: query
+          description: Include groups below groupCode. Defaults to true.
+          schema:
+            type: boolean
+            default: true
+        - name: keyword
+          in: query
+          description: Case-insensitive match on name or SKU.
+          schema:
+            type: string
+            maxLength: 64
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProductStatus'
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        '200':
+          description: Page of products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    post:
+      operationId: createProduct
+      summary: Create a product
+      description: >
+        The SKU is unique inside one group, not across the installation: two customers
+        buying the same item from the same supplier receive the same supplier code, and
+        a global rule would stop the second one from recording it.
+      tags: [products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/products/{productId}:
+    get:
+      operationId: getProduct
+      summary: Read one product
+      tags: [products]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      operationId: updateProduct
+      summary: Update a product's SKU, name, base price or status
+      description: >
+        Changing the base price moves the price of every store that has no override,
+        and leaves the ones that do untouched. Historical orders keep the amount they
+        were charged at; nothing here rewrites them.
+      tags: [products]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: deleteProduct
+      summary: Delete a product
+      description: >
+        A soft delete: the row stops appearing in lists and in new price rows, while the
+        overrides already configured and any order that referenced it stay readable.
+      tags: [products]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
   /api/v1/device-api/bind:
     post:
       operationId: bindDevice
@@ -1095,6 +1519,20 @@ components:
       schema:
         type: string
         format: uuid
+    StoreId:
+      name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
 
   responses:
     ErrorResponse:
@@ -1174,6 +1612,8 @@ components:
         - GROUP_HAS_ACCOUNTS
         - GROUP_HAS_CHILDREN
         - GROUP_HAS_DEVICES
+        - GROUP_HAS_PRODUCTS
+        - GROUP_HAS_STORES
         - GROUP_MAX_DEPTH_EXCEEDED
         - GROUP_MOVE_INTO_DESCENDANT
         - GROUP_NOT_FOUND
@@ -1187,6 +1627,8 @@ components:
         - PERMISSION_DENIED
         - PERMISSION_EXCEEDED
         - PERMISSION_UNKNOWN
+        - PRODUCT_NOT_FOUND
+        - PRODUCT_SKU_DUPLICATE
         - ROLE_BUILTIN_PROTECTED
         - ROLE_CODE_DUPLICATED
         - ROLE_IN_USE
@@ -1194,6 +1636,9 @@ components:
         - ROLE_SYSTEM_PROTECTED
         - ROUTE_NOT_FOUND
         - SERVICE_NOT_READY
+        - STORE_HAS_DEVICES
+        - STORE_NAME_DUPLICATED
+        - STORE_NOT_FOUND
         - UPLINK_NOT_READY
         - VALIDATION_FAILED
       x-enum-descriptions:
@@ -1227,6 +1672,8 @@ components:
         GROUP_HAS_ACCOUNTS: The group still holds accounts and cannot be deleted.
         GROUP_HAS_CHILDREN: The group still has subgroups and cannot be deleted.
         GROUP_HAS_DEVICES: The group still holds machines and cannot be deleted or disabled.
+        GROUP_HAS_PRODUCTS: The group still holds products and cannot be deleted.
+        GROUP_HAS_STORES: The group still holds stores and cannot be deleted.
         GROUP_MAX_DEPTH_EXCEEDED: Creating this group would pass the maximum depth.
         GROUP_MOVE_INTO_DESCENDANT: The destination is the group itself or one of its descendants.
         GROUP_NOT_FOUND: No group with that id, or it is outside the caller's scope.
@@ -1240,6 +1687,8 @@ components:
         PERMISSION_DENIED: The caller is authenticated but holds no permission point for this action.
         PERMISSION_EXCEEDED: A role change would grant a point the caller does not hold.
         PERMISSION_UNKNOWN: The permission point does not exist in the catalogue.
+        PRODUCT_NOT_FOUND: No product with that id, or it is outside the caller's scope.
+        PRODUCT_SKU_DUPLICATE: Another live product in the same group already uses that SKU.
         ROLE_BUILTIN_PROTECTED: A built-in role's name or code cannot be changed.
         ROLE_CODE_DUPLICATED: Another role in the same group already uses that code.
         ROLE_IN_USE: The role is still assigned to at least one account.
@@ -1247,6 +1696,9 @@ components:
         ROLE_SYSTEM_PROTECTED: A system role can only be changed by an administrator of the root group.
         ROUTE_NOT_FOUND: No route matches this path.
         SERVICE_NOT_READY: The process is up but cannot reach the database.
+        STORE_HAS_DEVICES: The store still has machines installed and cannot be deleted.
+        STORE_NAME_DUPLICATED: Another live store in the same group already uses that name.
+        STORE_NOT_FOUND: No store with that id, or it is outside the caller's scope.
         UPLINK_NOT_READY: The process is up but its heartbeat subscription is not active.
         VALIDATION_FAILED: A field is missing, malformed, or outside its allowed range.
 
@@ -1785,6 +2237,23 @@ components:
           type: string
         groupName:
           type: string
+        storeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >
+            The store this machine is installed in, or null. A device record exists
+            before its machine is delivered, so null is the normal state until somebody
+            installs it.
+        storeName:
+          type: string
+          nullable: true
+        storeDeleted:
+          type: boolean
+          description: >
+            True when the store was deleted while the machine was still installed in it.
+            The name is kept so the record reads "was in this shop" instead of showing an
+            empty cell that looks like a loading failure.
         lifecycle:
           $ref: '#/components/schemas/DeviceLifecycle'
         bound:
@@ -2150,3 +2619,300 @@ components:
           properties:
             data:
               $ref: '#/components/schemas/CurrentUser'
+
+    StoreStatus:
+      type: string
+      enum: [ACTIVE, DISABLED]
+      description: >
+        DISABLED keeps the store and its price overrides, and takes it out of the
+        pickers, the same way a disabled group does.
+
+    ProductStatus:
+      type: string
+      enum: [ACTIVE, DISABLED]
+      description: >
+        DISABLED keeps the product and every override that references it, and stops it
+        from being offered for a new listing.
+
+    Store:
+      type: object
+      required: [id, groupId, groupCode, groupName, name, address, contact, status, deviceCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        contact:
+          type: string
+          description: Free text - a phone number, a person, or both. Not a directory record.
+        status:
+          $ref: '#/components/schemas/StoreStatus'
+        deviceCount:
+          type: integer
+          description: Machines installed in this store right now, not counting retired ones.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    StoreEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/Store'
+
+    StorePage:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Store'
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+
+    StorePageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/StorePage'
+
+    CreateStoreRequest:
+      type: object
+      required: [name]
+      properties:
+        groupId:
+          type: string
+          format: uuid
+          description: The group the store belongs to. Defaults to the caller's own group.
+        name:
+          type: string
+          maxLength: 64
+        address:
+          type: string
+          maxLength: 200
+        contact:
+          type: string
+          maxLength: 64
+
+    UpdateStoreRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 64
+        address:
+          type: string
+          maxLength: 200
+        contact:
+          type: string
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/StoreStatus'
+
+    StorePrice:
+      type: object
+      required: [productId, sku, name, basePriceCents, priceCents, inherited]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        name:
+          type: string
+        basePriceCents:
+          type: integer
+          format: int64
+          description: The product's price, in cents. Never a decimal.
+        overrideCents:
+          type: integer
+          format: int64
+          nullable: true
+          description: What this store charges, if it overrides. Null means the base price applies.
+        priceCents:
+          type: integer
+          format: int64
+          description: The amount actually charged here - the override when present, the base price otherwise.
+        inherited:
+          type: boolean
+          description: >
+            True when the product sits outside the caller's visible scope, so this row
+            exists only because somebody above configured it. The name is readable
+            across the boundary on purpose; nothing else about the product is.
+
+    StorePricePage:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorePrice'
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+
+    StorePricePageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/StorePricePage'
+
+    SetStorePriceRequest:
+      type: object
+      required: [priceCents]
+      properties:
+        priceCents:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Integer cents. The only accepted form - a decimal or a string is rejected,
+            because "8.7" times a hundred is 869 on one machine and 870 on another.
+
+    SetDeviceStoreRequest:
+      type: object
+      required: [storeId]
+      properties:
+        storeId:
+          type: string
+          format: uuid
+          description: Must be inside the caller's visible scope, same as the device.
+
+    Product:
+      type: object
+      required: [id, groupId, groupCode, groupName, sku, name, priceCents, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        sku:
+          type: string
+          description: Unique inside the product's own group, not across the installation.
+        name:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+          description: >
+            The base price, in cents. Stores with an override charge their own amount
+            instead; changing this moves only the stores that have no override.
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProductEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/Product'
+
+    ProductPage:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+
+    ProductPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/ProductPage'
+
+    CreateProductRequest:
+      type: object
+      required: [sku, name, priceCents]
+      properties:
+        groupId:
+          type: string
+          format: uuid
+          description: The group that owns the product. Defaults to the caller's own group.
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+        priceCents:
+          type: integer
+          format: int64
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+        priceCents:
+          type: integer
+          format: int64
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/ProductStatus'

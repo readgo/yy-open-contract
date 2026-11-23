@@ -130,6 +130,8 @@ const (
 	GROUPHASACCOUNTS           ErrorCode = "GROUP_HAS_ACCOUNTS"
 	GROUPHASCHILDREN           ErrorCode = "GROUP_HAS_CHILDREN"
 	GROUPHASDEVICES            ErrorCode = "GROUP_HAS_DEVICES"
+	GROUPHASPRODUCTS           ErrorCode = "GROUP_HAS_PRODUCTS"
+	GROUPHASSTORES             ErrorCode = "GROUP_HAS_STORES"
 	GROUPMAXDEPTHEXCEEDED      ErrorCode = "GROUP_MAX_DEPTH_EXCEEDED"
 	GROUPMOVEINTODESCENDANT    ErrorCode = "GROUP_MOVE_INTO_DESCENDANT"
 	GROUPNOTFOUND              ErrorCode = "GROUP_NOT_FOUND"
@@ -143,6 +145,8 @@ const (
 	PERMISSIONDENIED           ErrorCode = "PERMISSION_DENIED"
 	PERMISSIONEXCEEDED         ErrorCode = "PERMISSION_EXCEEDED"
 	PERMISSIONUNKNOWN          ErrorCode = "PERMISSION_UNKNOWN"
+	PRODUCTNOTFOUND            ErrorCode = "PRODUCT_NOT_FOUND"
+	PRODUCTSKUDUPLICATE        ErrorCode = "PRODUCT_SKU_DUPLICATE"
 	ROLEBUILTINPROTECTED       ErrorCode = "ROLE_BUILTIN_PROTECTED"
 	ROLECODEDUPLICATED         ErrorCode = "ROLE_CODE_DUPLICATED"
 	ROLEINUSE                  ErrorCode = "ROLE_IN_USE"
@@ -150,6 +154,8 @@ const (
 	ROLESYSTEMPROTECTED        ErrorCode = "ROLE_SYSTEM_PROTECTED"
 	ROUTENOTFOUND              ErrorCode = "ROUTE_NOT_FOUND"
 	SERVICENOTREADY            ErrorCode = "SERVICE_NOT_READY"
+	STOREHASDEVICES            ErrorCode = "STORE_HAS_DEVICES"
+	STORENOTFOUND              ErrorCode = "STORE_NOT_FOUND"
 	UPLINKNOTREADY             ErrorCode = "UPLINK_NOT_READY"
 	VALIDATIONFAILED           ErrorCode = "VALIDATION_FAILED"
 )
@@ -217,6 +223,10 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case GROUPHASDEVICES:
 		return true
+	case GROUPHASPRODUCTS:
+		return true
+	case GROUPHASSTORES:
+		return true
 	case GROUPMAXDEPTHEXCEEDED:
 		return true
 	case GROUPMOVEINTODESCENDANT:
@@ -243,6 +253,10 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case PERMISSIONUNKNOWN:
 		return true
+	case PRODUCTNOTFOUND:
+		return true
+	case PRODUCTSKUDUPLICATE:
+		return true
 	case ROLEBUILTINPROTECTED:
 		return true
 	case ROLECODEDUPLICATED:
@@ -256,6 +270,10 @@ func (e ErrorCode) Valid() bool {
 	case ROUTENOTFOUND:
 		return true
 	case SERVICENOTREADY:
+		return true
+	case STOREHASDEVICES:
+		return true
+	case STORENOTFOUND:
 		return true
 	case UPLINKNOTREADY:
 		return true
@@ -317,6 +335,24 @@ func (e LoginResultTokenType) Valid() bool {
 	}
 }
 
+// Defines values for ProductStatus.
+const (
+	ProductStatusACTIVE   ProductStatus = "ACTIVE"
+	ProductStatusDISABLED ProductStatus = "DISABLED"
+)
+
+// Valid indicates whether the value is a known member of the ProductStatus enum.
+func (e ProductStatus) Valid() bool {
+	switch e {
+	case ProductStatusACTIVE:
+		return true
+	case ProductStatusDISABLED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RoleScope.
 const (
 	GROUP  RoleScope = "GROUP"
@@ -329,6 +365,24 @@ func (e RoleScope) Valid() bool {
 	case GROUP:
 		return true
 	case SYSTEM:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StoreStatus.
+const (
+	StoreStatusACTIVE   StoreStatus = "ACTIVE"
+	StoreStatusDISABLED StoreStatus = "DISABLED"
+)
+
+// Valid indicates whether the value is a known member of the StoreStatus enum.
+func (e StoreStatus) Valid() bool {
+	switch e {
+	case StoreStatusACTIVE:
+		return true
+	case StoreStatusDISABLED:
 		return true
 	default:
 		return false
@@ -448,6 +502,18 @@ type CreateGroupRequest struct {
 	Remark *string `json:"remark,omitempty"`
 }
 
+// CreateProductRequest defines model for CreateProductRequest.
+type CreateProductRequest struct {
+	// GroupId The group that owns the product. Defaults to the caller's own group.
+	GroupId    *openapi_types.UUID `json:"groupId,omitempty"`
+	Name       string              `json:"name"`
+	PriceCents int64               `json:"priceCents"`
+	Sku        string              `json:"sku"`
+
+	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
+	Status *ProductStatus `json:"status,omitempty"`
+}
+
 // CreateRoleRequest defines model for CreateRoleRequest.
 type CreateRoleRequest struct {
 	// Code Lowercase, start with a letter. Immutable once created.
@@ -460,6 +526,16 @@ type CreateRoleRequest struct {
 
 	// Permissions An empty list is allowed and grants nothing beyond the ability to sign in. Every entry must be a point the caller holds itself.
 	Permissions []string `json:"permissions"`
+}
+
+// CreateStoreRequest defines model for CreateStoreRequest.
+type CreateStoreRequest struct {
+	Address *string `json:"address,omitempty"`
+	Contact *string `json:"contact,omitempty"`
+
+	// GroupId The group the store belongs to. Defaults to the caller's own group.
+	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+	Name    string              `json:"name"`
 }
 
 // CurrentUser defines model for CurrentUser.
@@ -512,8 +588,15 @@ type Device struct {
 	Name      string          `json:"name"`
 
 	// Sn Serial number the machine reported when it bound. Read-only.
-	Sn        *string   `json:"sn,omitempty"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	Sn *string `json:"sn,omitempty"`
+
+	// StoreDeleted True when the store was deleted while the machine was still installed in it. The name is kept so the record reads "was in this shop" instead of showing an empty cell that looks like a loading failure.
+	StoreDeleted *bool `json:"storeDeleted,omitempty"`
+
+	// StoreId The store this machine is installed in, or null. A device record exists before its machine is delivered, so null is the normal state until somebody installs it.
+	StoreId   *openapi_types.UUID `json:"storeId,omitempty"`
+	StoreName *string             `json:"storeName,omitempty"`
+	UpdatedAt time.Time           `json:"updatedAt"`
 }
 
 // DeviceBindingEvent defines model for DeviceBindingEvent.
@@ -798,6 +881,55 @@ type PermissionListEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// Product defines model for Product.
+type Product struct {
+	CreatedAt time.Time          `json:"createdAt"`
+	GroupCode string             `json:"groupCode"`
+	GroupId   openapi_types.UUID `json:"groupId"`
+	GroupName string             `json:"groupName"`
+	Id        openapi_types.UUID `json:"id"`
+	Name      string             `json:"name"`
+
+	// PriceCents The base price, in cents. Stores with an override charge their own amount instead; changing this moves only the stores that have no override.
+	PriceCents int64 `json:"priceCents"`
+
+	// Sku Unique inside the product's own group, not across the installation.
+	Sku string `json:"sku"`
+
+	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
+	Status    ProductStatus `json:"status"`
+	UpdatedAt time.Time     `json:"updatedAt"`
+}
+
+// ProductEnvelope defines model for ProductEnvelope.
+type ProductEnvelope struct {
+	Data Product `json:"data"`
+	Ok   bool    `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// ProductPage defines model for ProductPage.
+type ProductPage struct {
+	Items  []Product `json:"items"`
+	Limit  int       `json:"limit"`
+	Offset int       `json:"offset"`
+	Total  int       `json:"total"`
+}
+
+// ProductPageEnvelope defines model for ProductPageEnvelope.
+type ProductPageEnvelope struct {
+	Data ProductPage `json:"data"`
+	Ok   bool        `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// ProductStatus DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
+type ProductStatus string
+
 // ReorderGroupRequest defines model for ReorderGroupRequest.
 type ReorderGroupRequest struct {
 	Direction GroupDirection `json:"direction"`
@@ -886,6 +1018,103 @@ type SetAccountRolesRequest struct {
 	RoleIds []openapi_types.UUID `json:"roleIds"`
 }
 
+// SetDeviceStoreRequest defines model for SetDeviceStoreRequest.
+type SetDeviceStoreRequest struct {
+	// StoreId Must be inside the caller's visible scope, same as the device.
+	StoreId openapi_types.UUID `json:"storeId"`
+}
+
+// SetStorePriceRequest defines model for SetStorePriceRequest.
+type SetStorePriceRequest struct {
+	// PriceCents Integer cents. The only accepted form - a decimal or a string is rejected, because "8.7" times a hundred is 869 on one machine and 870 on another.
+	PriceCents int64 `json:"priceCents"`
+}
+
+// Store defines model for Store.
+type Store struct {
+	Address string `json:"address"`
+
+	// Contact Free text - a phone number, a person, or both. Not a directory record.
+	Contact   string    `json:"contact"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DeviceCount Machines installed in this store right now, not counting retired ones.
+	DeviceCount int                `json:"deviceCount"`
+	GroupCode   string             `json:"groupCode"`
+	GroupId     openapi_types.UUID `json:"groupId"`
+	GroupName   string             `json:"groupName"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+
+	// Status DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
+	Status    StoreStatus `json:"status"`
+	UpdatedAt time.Time   `json:"updatedAt"`
+}
+
+// StoreEnvelope defines model for StoreEnvelope.
+type StoreEnvelope struct {
+	Data Store `json:"data"`
+	Ok   bool  `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// StorePage defines model for StorePage.
+type StorePage struct {
+	Items  []Store `json:"items"`
+	Limit  int     `json:"limit"`
+	Offset int     `json:"offset"`
+	Total  int     `json:"total"`
+}
+
+// StorePageEnvelope defines model for StorePageEnvelope.
+type StorePageEnvelope struct {
+	Data StorePage `json:"data"`
+	Ok   bool      `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// StorePrice defines model for StorePrice.
+type StorePrice struct {
+	// BasePriceCents The product's price, in cents. Never a decimal.
+	BasePriceCents int64 `json:"basePriceCents"`
+
+	// Inherited True when the product sits outside the caller's visible scope, so this row exists only because somebody above configured it. The name is readable across the boundary on purpose; nothing else about the product is.
+	Inherited bool   `json:"inherited"`
+	Name      string `json:"name"`
+
+	// OverrideCents What this store charges, if it overrides. Null means the base price applies.
+	OverrideCents *int64 `json:"overrideCents,omitempty"`
+
+	// PriceCents The amount actually charged here - the override when present, the base price otherwise.
+	PriceCents int64              `json:"priceCents"`
+	ProductId  openapi_types.UUID `json:"productId"`
+	Sku        string             `json:"sku"`
+}
+
+// StorePricePage defines model for StorePricePage.
+type StorePricePage struct {
+	Items  []StorePrice `json:"items"`
+	Limit  int          `json:"limit"`
+	Offset int          `json:"offset"`
+	Total  int          `json:"total"`
+}
+
+// StorePricePageEnvelope defines model for StorePricePageEnvelope.
+type StorePricePageEnvelope struct {
+	Data StorePricePage `json:"data"`
+	Ok   bool           `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// StoreStatus DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
+type StoreStatus string
+
 // UpdateAccountRequest defines model for UpdateAccountRequest.
 type UpdateAccountRequest struct {
 	DisplayName *string             `json:"displayName,omitempty"`
@@ -913,6 +1142,16 @@ type UpdateGroupRequest struct {
 	Status *GroupStatus `json:"status,omitempty"`
 }
 
+// UpdateProductRequest defines model for UpdateProductRequest.
+type UpdateProductRequest struct {
+	Name       *string `json:"name,omitempty"`
+	PriceCents *int64  `json:"priceCents,omitempty"`
+	Sku        *string `json:"sku,omitempty"`
+
+	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
+	Status *ProductStatus `json:"status,omitempty"`
+}
+
 // UpdateProfileRequest defines model for UpdateProfileRequest.
 type UpdateProfileRequest struct {
 	DisplayName *string `json:"displayName,omitempty"`
@@ -930,6 +1169,16 @@ type UpdateRoleRequest struct {
 	Permissions *[]string `json:"permissions,omitempty"`
 }
 
+// UpdateStoreRequest defines model for UpdateStoreRequest.
+type UpdateStoreRequest struct {
+	Address *string `json:"address,omitempty"`
+	Contact *string `json:"contact,omitempty"`
+	Name    *string `json:"name,omitempty"`
+
+	// Status DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
+	Status *StoreStatus `json:"status,omitempty"`
+}
+
 // AccountId defines model for AccountId.
 type AccountId = openapi_types.UUID
 
@@ -939,8 +1188,14 @@ type DeviceId = openapi_types.UUID
 // GroupId defines model for GroupId.
 type GroupId = openapi_types.UUID
 
+// ProductId defines model for ProductId.
+type ProductId = openapi_types.UUID
+
 // RoleId defines model for RoleId.
 type RoleId = openapi_types.UUID
+
+// StoreId defines model for StoreId.
+type StoreId = openapi_types.UUID
 
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse = ErrorEnvelope
@@ -988,6 +1243,44 @@ type ListDeviceBindingsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListProductsParams defines parameters for ListProducts.
+type ListProductsParams struct {
+	// GroupCode Return products under this code prefix. Omit for the whole visible scope.
+	GroupCode *string `form:"groupCode,omitempty" json:"groupCode,omitempty"`
+
+	// WithDescendants Include groups below groupCode. Defaults to true.
+	WithDescendants *bool `form:"withDescendants,omitempty" json:"withDescendants,omitempty"`
+
+	// Keyword Case-insensitive match on name or SKU.
+	Keyword *string        `form:"keyword,omitempty" json:"keyword,omitempty"`
+	Status  *ProductStatus `form:"status,omitempty" json:"status,omitempty"`
+	Offset  *int           `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int           `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListStoresParams defines parameters for ListStores.
+type ListStoresParams struct {
+	// GroupCode Return stores under this code prefix. Omit for the whole visible scope.
+	GroupCode *string `form:"groupCode,omitempty" json:"groupCode,omitempty"`
+
+	// WithDescendants Include groups below groupCode. Defaults to true.
+	WithDescendants *bool `form:"withDescendants,omitempty" json:"withDescendants,omitempty"`
+
+	// Keyword Case-insensitive match on name, address or contact.
+	Keyword *string      `form:"keyword,omitempty" json:"keyword,omitempty"`
+	Status  *StoreStatus `form:"status,omitempty" json:"status,omitempty"`
+	Offset  *int         `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int         `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListStorePricesParams defines parameters for ListStorePrices.
+type ListStorePricesParams struct {
+	// Keyword Case-insensitive match on product name or SKU.
+	Keyword *string `form:"keyword,omitempty" json:"keyword,omitempty"`
+	Offset  *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
 type CreateAccountJSONRequestBody = CreateAccountRequest
 
@@ -1018,6 +1311,9 @@ type CreateDeviceJSONRequestBody = CreateDeviceRequest
 // UpdateDeviceJSONRequestBody defines body for UpdateDevice for application/json ContentType.
 type UpdateDeviceJSONRequestBody = UpdateDeviceRequest
 
+// SetDeviceStoreJSONRequestBody defines body for SetDeviceStore for application/json ContentType.
+type SetDeviceStoreJSONRequestBody = SetDeviceStoreRequest
+
 // CreateGroupJSONRequestBody defines body for CreateGroup for application/json ContentType.
 type CreateGroupJSONRequestBody = CreateGroupRequest
 
@@ -1030,11 +1326,26 @@ type MoveGroupJSONRequestBody = MoveGroupRequest
 // ReorderGroupJSONRequestBody defines body for ReorderGroup for application/json ContentType.
 type ReorderGroupJSONRequestBody = ReorderGroupRequest
 
+// CreateProductJSONRequestBody defines body for CreateProduct for application/json ContentType.
+type CreateProductJSONRequestBody = CreateProductRequest
+
+// UpdateProductJSONRequestBody defines body for UpdateProduct for application/json ContentType.
+type UpdateProductJSONRequestBody = UpdateProductRequest
+
 // CreateRoleJSONRequestBody defines body for CreateRole for application/json ContentType.
 type CreateRoleJSONRequestBody = CreateRoleRequest
 
 // UpdateRoleJSONRequestBody defines body for UpdateRole for application/json ContentType.
 type UpdateRoleJSONRequestBody = UpdateRoleRequest
+
+// CreateStoreJSONRequestBody defines body for CreateStore for application/json ContentType.
+type CreateStoreJSONRequestBody = CreateStoreRequest
+
+// UpdateStoreJSONRequestBody defines body for UpdateStore for application/json ContentType.
+type UpdateStoreJSONRequestBody = UpdateStoreRequest
+
+// SetStorePriceJSONRequestBody defines body for SetStorePrice for application/json ContentType.
+type SetStorePriceJSONRequestBody = SetStorePriceRequest
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -1429,6 +1740,43 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
 	ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ClearDeviceStore Take this device out of its store
+	//
+	// Its own call rather than a null in a PATCH body: an optional field cannot tell "leave it alone" from "clear it", and guessing wrong silently unhooks a machine from its shop.
+	//
+	// Corresponds with DELETE /api/v1/devices/{deviceId}/store (the `ClearDeviceStore` operationId).
+	ClearDeviceStore(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetDeviceStoreWithBody Put this device in a store
+	//
+	// Both the device and the store must be inside the caller's visible scope, so a
+	// parent group can install a child's machine in a child's store. That is the
+	// whole rule: the two are not required to sit in the same group, because a
+	// parent configuring a child is ordinary work, not an exception.
+	//
+	// Moving a device that already sits in a store is the same call with a different
+	// id. It does not have to be cleared first.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+	SetDeviceStoreWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetDeviceStore Put this device in a store
+	//
+	// Both the device and the store must be inside the caller's visible scope, so a
+	// parent group can install a child's machine in a child's store. That is the
+	// whole rule: the two are not required to sit in the same group, because a
+	// parent configuring a child is ordinary work, not an exception.
+	//
+	// Moving a device that already sits in a store is the same call with a different
+	// id. It does not have to be cleared first.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+	SetDeviceStore(ctx context.Context, deviceId DeviceId, body SetDeviceStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CreateGroupWithBody Create a child group
 	//
 	// When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -1546,6 +1894,59 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/permissions (the `ListPermissions` operationId).
 	ListPermissions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListProducts List products inside the visible subtree
+	//
+	// Corresponds with GET /api/v1/products (the `ListProducts` operationId).
+	ListProducts(ctx context.Context, params *ListProductsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateProductWithBody Create a product
+	//
+	// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+	CreateProductWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateProduct Create a product
+	//
+	// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+	CreateProduct(ctx context.Context, body CreateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteProduct Delete a product
+	//
+	// A soft delete: the row stops appearing in lists and in new price rows, while the overrides already configured and any order that referenced it stay readable.
+	//
+	// Corresponds with DELETE /api/v1/products/{productId} (the `DeleteProduct` operationId).
+	DeleteProduct(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetProduct Read one product
+	//
+	// Corresponds with GET /api/v1/products/{productId} (the `GetProduct` operationId).
+	GetProduct(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateProductWithBody Update a product's SKU, name, base price or status
+	//
+	// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+	UpdateProductWithBody(ctx context.Context, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateProduct Update a product's SKU, name, base price or status
+	//
+	// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+	UpdateProduct(ctx context.Context, productId ProductId, body UpdateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListRoles List the roles the caller may see
 	//
 	// The root group sees every role. Everyone else sees the roles of their own group together with those of its ancestors, because a role defined higher up the tree is one they can be given.
@@ -1627,6 +2028,106 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/roles/{roleId} (the `UpdateRole` operationId).
 	UpdateRole(ctx context.Context, roleId RoleId, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListStores List stores inside the visible subtree
+	//
+	// Corresponds with GET /api/v1/stores (the `ListStores` operationId).
+	ListStores(ctx context.Context, params *ListStoresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateStoreWithBody Create a store
+	//
+	// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+	CreateStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateStore Create a store
+	//
+	// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+	CreateStore(ctx context.Context, body CreateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteStore Delete a store that holds no devices
+	//
+	// A store with a machine installed answers `STORE_HAS_DEVICES`. Removal is a soft delete, so historical prices and the orders that used them stay readable.
+	//
+	// Corresponds with DELETE /api/v1/stores/{storeId} (the `DeleteStore` operationId).
+	DeleteStore(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetStore Read one store
+	//
+	// Corresponds with GET /api/v1/stores/{storeId} (the `GetStore` operationId).
+	GetStore(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateStoreWithBody Update a store's name, address, contact or status
+	//
+	// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+	UpdateStoreWithBody(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateStore Update a store's name, address, contact or status
+	//
+	// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+	UpdateStore(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListStorePrices The price list this store sells at
+	//
+	// One row per product the store can be configured for: everything the caller can
+	// see, plus everything already overridden here even when the product itself sits
+	// outside the caller's scope.
+	//
+	// That second half is deliberate and it is the only place this API reads a
+	// product name across group boundaries. Hiding such a row would leave a price in
+	// force that the operator cannot see, which is the worst of the available
+	// states. `inherited` marks those rows.
+	//
+	// Corresponds with GET /api/v1/stores/{storeId}/prices (the `ListStorePrices` operationId).
+	ListStorePrices(ctx context.Context, storeId StoreId, params *ListStorePricesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ClearStorePrice Drop the override so the product's base price applies again
+	//
+	// Corresponds with DELETE /api/v1/stores/{storeId}/prices/{productId} (the `ClearStorePrice` operationId).
+	ClearStorePrice(ctx context.Context, storeId StoreId, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStorePriceWithBody Override this store's price for one product
+	//
+	// An override, not a second copy of the product: the base price stays on the
+	// product and this row wins for this store only. Repeating the call with the same
+	// amount changes nothing, so no idempotency key is needed.
+	//
+	// Every amount is an integer number of cents. Decimals are never accepted, never
+	// stored and never returned.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+	SetStorePriceWithBody(ctx context.Context, storeId StoreId, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStorePrice Override this store's price for one product
+	//
+	// An override, not a second copy of the product: the base price stays on the
+	// product and this row wins for this store only. Repeating the call with the same
+	// amount changes nothing, so no idempotency key is needed.
+	//
+	// Every amount is an integer number of cents. Decimals are never accepted, never
+	// stored and never returned.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+	SetStorePrice(ctx context.Context, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 // ListAccounts List accounts inside the visible subtree
@@ -2248,6 +2749,73 @@ func (c *Client) ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqE
 	return c.Client.Do(req)
 }
 
+// ClearDeviceStore Take this device out of its store
+//
+// Its own call rather than a null in a PATCH body: an optional field cannot tell "leave it alone" from "clear it", and guessing wrong silently unhooks a machine from its shop.
+//
+// Corresponds with DELETE /api/v1/devices/{deviceId}/store (the `ClearDeviceStore` operationId).
+func (c *Client) ClearDeviceStore(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewClearDeviceStoreRequest(c.Server, deviceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetDeviceStoreWithBody Put this device in a store
+//
+// Both the device and the store must be inside the caller's visible scope, so a
+// parent group can install a child's machine in a child's store. That is the
+// whole rule: the two are not required to sit in the same group, because a
+// parent configuring a child is ordinary work, not an exception.
+//
+// Moving a device that already sits in a store is the same call with a different
+// id. It does not have to be cleared first.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+func (c *Client) SetDeviceStoreWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetDeviceStoreRequestWithBody(c.Server, deviceId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetDeviceStore Put this device in a store
+//
+// Both the device and the store must be inside the caller's visible scope, so a
+// parent group can install a child's machine in a child's store. That is the
+// whole rule: the two are not required to sit in the same group, because a
+// parent configuring a child is ordinary work, not an exception.
+//
+// Moving a device that already sits in a store is the same call with a different
+// id. It does not have to be cleared first.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+func (c *Client) SetDeviceStore(ctx context.Context, deviceId DeviceId, body SetDeviceStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetDeviceStoreRequest(c.Server, deviceId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CreateGroupWithBody Create a child group
 //
 // When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -2495,6 +3063,129 @@ func (c *Client) ListPermissions(ctx context.Context, reqEditors ...RequestEdito
 	return c.Client.Do(req)
 }
 
+// ListProducts List products inside the visible subtree
+//
+// Corresponds with GET /api/v1/products (the `ListProducts` operationId).
+func (c *Client) ListProducts(ctx context.Context, params *ListProductsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListProductsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateProductWithBody Create a product
+//
+// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+func (c *Client) CreateProductWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateProductRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateProduct Create a product
+//
+// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+func (c *Client) CreateProduct(ctx context.Context, body CreateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateProductRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteProduct Delete a product
+//
+// A soft delete: the row stops appearing in lists and in new price rows, while the overrides already configured and any order that referenced it stay readable.
+//
+// Corresponds with DELETE /api/v1/products/{productId} (the `DeleteProduct` operationId).
+func (c *Client) DeleteProduct(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteProductRequest(c.Server, productId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetProduct Read one product
+//
+// Corresponds with GET /api/v1/products/{productId} (the `GetProduct` operationId).
+func (c *Client) GetProduct(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetProductRequest(c.Server, productId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateProductWithBody Update a product's SKU, name, base price or status
+//
+// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+func (c *Client) UpdateProductWithBody(ctx context.Context, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateProductRequestWithBody(c.Server, productId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateProduct Update a product's SKU, name, base price or status
+//
+// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+func (c *Client) UpdateProduct(ctx context.Context, productId ProductId, body UpdateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateProductRequest(c.Server, productId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListRoles List the roles the caller may see
 //
 // The root group sees every role. Everyone else sees the roles of their own group together with those of its ancestors, because a role defined higher up the tree is one they can be given.
@@ -2627,6 +3318,216 @@ func (c *Client) UpdateRoleWithBody(ctx context.Context, roleId RoleId, contentT
 // Corresponds with PATCH /api/v1/roles/{roleId} (the `UpdateRole` operationId).
 func (c *Client) UpdateRole(ctx context.Context, roleId RoleId, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateRoleRequest(c.Server, roleId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListStores List stores inside the visible subtree
+//
+// Corresponds with GET /api/v1/stores (the `ListStores` operationId).
+func (c *Client) ListStores(ctx context.Context, params *ListStoresParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListStoresRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateStoreWithBody Create a store
+//
+// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+func (c *Client) CreateStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateStore Create a store
+//
+// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+func (c *Client) CreateStore(ctx context.Context, body CreateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteStore Delete a store that holds no devices
+//
+// A store with a machine installed answers `STORE_HAS_DEVICES`. Removal is a soft delete, so historical prices and the orders that used them stay readable.
+//
+// Corresponds with DELETE /api/v1/stores/{storeId} (the `DeleteStore` operationId).
+func (c *Client) DeleteStore(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteStoreRequest(c.Server, storeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetStore Read one store
+//
+// Corresponds with GET /api/v1/stores/{storeId} (the `GetStore` operationId).
+func (c *Client) GetStore(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetStoreRequest(c.Server, storeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateStoreWithBody Update a store's name, address, contact or status
+//
+// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+func (c *Client) UpdateStoreWithBody(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateStoreRequestWithBody(c.Server, storeId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateStore Update a store's name, address, contact or status
+//
+// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+func (c *Client) UpdateStore(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateStoreRequest(c.Server, storeId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListStorePrices The price list this store sells at
+//
+// One row per product the store can be configured for: everything the caller can
+// see, plus everything already overridden here even when the product itself sits
+// outside the caller's scope.
+//
+// That second half is deliberate and it is the only place this API reads a
+// product name across group boundaries. Hiding such a row would leave a price in
+// force that the operator cannot see, which is the worst of the available
+// states. `inherited` marks those rows.
+//
+// Corresponds with GET /api/v1/stores/{storeId}/prices (the `ListStorePrices` operationId).
+func (c *Client) ListStorePrices(ctx context.Context, storeId StoreId, params *ListStorePricesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListStorePricesRequest(c.Server, storeId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ClearStorePrice Drop the override so the product's base price applies again
+//
+// Corresponds with DELETE /api/v1/stores/{storeId}/prices/{productId} (the `ClearStorePrice` operationId).
+func (c *Client) ClearStorePrice(ctx context.Context, storeId StoreId, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewClearStorePriceRequest(c.Server, storeId, productId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStorePriceWithBody Override this store's price for one product
+//
+// An override, not a second copy of the product: the base price stays on the
+// product and this row wins for this store only. Repeating the call with the same
+// amount changes nothing, so no idempotency key is needed.
+//
+// Every amount is an integer number of cents. Decimals are never accepted, never
+// stored and never returned.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+func (c *Client) SetStorePriceWithBody(ctx context.Context, storeId StoreId, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStorePriceRequestWithBody(c.Server, storeId, productId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStorePrice Override this store's price for one product
+//
+// An override, not a second copy of the product: the base price stays on the
+// product and this row wins for this store only. Repeating the call with the same
+// amount changes nothing, so no idempotency key is needed.
+//
+// Every amount is an integer number of cents. Decimals are never accepted, never
+// stored and never returned.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+func (c *Client) SetStorePrice(ctx context.Context, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStorePriceRequest(c.Server, storeId, productId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3583,6 +4484,87 @@ func NewResetDeviceBindingRequest(server string, deviceId DeviceId) (*http.Reque
 	return req, nil
 }
 
+// NewClearDeviceStoreRequest constructs an http.Request for the ClearDeviceStore method
+func NewClearDeviceStoreRequest(server string, deviceId DeviceId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/store", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetDeviceStoreRequest calls the generic SetDeviceStore builder with application/json body
+func NewSetDeviceStoreRequest(server string, deviceId DeviceId, body SetDeviceStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetDeviceStoreRequestWithBody(server, deviceId, "application/json", bodyReader)
+}
+
+// NewSetDeviceStoreRequestWithBody constructs an http.Request for the SetDeviceStore method, with any body, and a specified content type
+func NewSetDeviceStoreRequestWithBody(server string, deviceId DeviceId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/store", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewCreateGroupRequest calls the generic CreateGroup builder with application/json body
 func NewCreateGroupRequest(server string, body CreateGroupJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -3913,6 +4895,275 @@ func NewListPermissionsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewListProductsRequest constructs an http.Request for the ListProducts method
+func NewListProductsRequest(server string, params *ListProductsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/products")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.GroupCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupCode", *params.GroupCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.WithDescendants != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "withDescendants", *params.WithDescendants, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateProductRequest calls the generic CreateProduct builder with application/json body
+func NewCreateProductRequest(server string, body CreateProductJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateProductRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateProductRequestWithBody constructs an http.Request for the CreateProduct method, with any body, and a specified content type
+func NewCreateProductRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/products")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteProductRequest constructs an http.Request for the DeleteProduct method
+func NewDeleteProductRequest(server string, productId ProductId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "productId", productId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/products/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetProductRequest constructs an http.Request for the GetProduct method
+func NewGetProductRequest(server string, productId ProductId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "productId", productId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/products/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateProductRequest calls the generic UpdateProduct builder with application/json body
+func NewUpdateProductRequest(server string, productId ProductId, body UpdateProductJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateProductRequestWithBody(server, productId, "application/json", bodyReader)
+}
+
+// NewUpdateProductRequestWithBody constructs an http.Request for the UpdateProduct method, with any body, and a specified content type
+func NewUpdateProductRequestWithBody(server string, productId ProductId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "productId", productId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/products/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListRolesRequest constructs an http.Request for the ListRoles method
 func NewListRolesRequest(server string) (*http.Request, error) {
 	var err error
@@ -4052,6 +5303,455 @@ func NewUpdateRoleRequestWithBody(server string, roleId RoleId, contentType stri
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListStoresRequest constructs an http.Request for the ListStores method
+func NewListStoresRequest(server string, params *ListStoresParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.GroupCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupCode", *params.GroupCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.WithDescendants != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "withDescendants", *params.WithDescendants, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateStoreRequest calls the generic CreateStore builder with application/json body
+func NewCreateStoreRequest(server string, body CreateStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateStoreRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateStoreRequestWithBody constructs an http.Request for the CreateStore method, with any body, and a specified content type
+func NewCreateStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteStoreRequest constructs an http.Request for the DeleteStore method
+func NewDeleteStoreRequest(server string, storeId StoreId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetStoreRequest constructs an http.Request for the GetStore method
+func NewGetStoreRequest(server string, storeId StoreId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateStoreRequest calls the generic UpdateStore builder with application/json body
+func NewUpdateStoreRequest(server string, storeId StoreId, body UpdateStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateStoreRequestWithBody(server, storeId, "application/json", bodyReader)
+}
+
+// NewUpdateStoreRequestWithBody constructs an http.Request for the UpdateStore method, with any body, and a specified content type
+func NewUpdateStoreRequestWithBody(server string, storeId StoreId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListStorePricesRequest constructs an http.Request for the ListStorePrices method
+func NewListStorePricesRequest(server string, storeId StoreId, params *ListStorePricesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s/prices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewClearStorePriceRequest constructs an http.Request for the ClearStorePrice method
+func NewClearStorePriceRequest(server string, storeId StoreId, productId ProductId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "productId", productId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s/prices/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetStorePriceRequest calls the generic SetStorePrice builder with application/json body
+func NewSetStorePriceRequest(server string, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetStorePriceRequestWithBody(server, storeId, productId, "application/json", bodyReader)
+}
+
+// NewSetStorePriceRequestWithBody constructs an http.Request for the SetStorePrice method, with any body, and a specified content type
+func NewSetStorePriceRequestWithBody(server string, storeId StoreId, productId ProductId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "productId", productId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s/prices/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -4444,6 +6144,45 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
 	ResetDeviceBindingWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error)
 
+	// ClearDeviceStoreWithResponse Take this device out of its store
+	//
+	// Its own call rather than a null in a PATCH body: an optional field cannot tell "leave it alone" from "clear it", and guessing wrong silently unhooks a machine from its shop.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/devices/{deviceId}/store (the `ClearDeviceStore` operationId).
+	ClearDeviceStoreWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*ClearDeviceStoreResponse, error)
+
+	// SetDeviceStoreWithBodyWithResponse Put this device in a store
+	//
+	// Both the device and the store must be inside the caller's visible scope, so a
+	// parent group can install a child's machine in a child's store. That is the
+	// whole rule: the two are not required to sit in the same group, because a
+	// parent configuring a child is ordinary work, not an exception.
+	//
+	// Moving a device that already sits in a store is the same call with a different
+	// id. It does not have to be cleared first.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+	SetDeviceStoreWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetDeviceStoreResponse, error)
+
+	// SetDeviceStoreWithResponse Put this device in a store
+	//
+	// Both the device and the store must be inside the caller's visible scope, so a
+	// parent group can install a child's machine in a child's store. That is the
+	// whole rule: the two are not required to sit in the same group, because a
+	// parent configuring a child is ordinary work, not an exception.
+	//
+	// Moving a device that already sits in a store is the same call with a different
+	// id. It does not have to be cleared first.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+	SetDeviceStoreWithResponse(ctx context.Context, deviceId DeviceId, body SetDeviceStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDeviceStoreResponse, error)
+
 	// CreateGroupWithBodyWithResponse Create a child group
 	//
 	// When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -4571,6 +6310,65 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/permissions (the `ListPermissions` operationId).
 	ListPermissionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListPermissionsResponse, error)
 
+	// ListProductsWithResponse List products inside the visible subtree
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/products (the `ListProducts` operationId).
+	ListProductsWithResponse(ctx context.Context, params *ListProductsParams, reqEditors ...RequestEditorFn) (*ListProductsResponse, error)
+
+	// CreateProductWithBodyWithResponse Create a product
+	//
+	// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+	CreateProductWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateProductResponse, error)
+
+	// CreateProductWithResponse Create a product
+	//
+	// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+	CreateProductWithResponse(ctx context.Context, body CreateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateProductResponse, error)
+
+	// DeleteProductWithResponse Delete a product
+	//
+	// A soft delete: the row stops appearing in lists and in new price rows, while the overrides already configured and any order that referenced it stay readable.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/products/{productId} (the `DeleteProduct` operationId).
+	DeleteProductWithResponse(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*DeleteProductResponse, error)
+
+	// GetProductWithResponse Read one product
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/products/{productId} (the `GetProduct` operationId).
+	GetProductWithResponse(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*GetProductResponse, error)
+
+	// UpdateProductWithBodyWithResponse Update a product's SKU, name, base price or status
+	//
+	// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+	UpdateProductWithBodyWithResponse(ctx context.Context, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateProductResponse, error)
+
+	// UpdateProductWithResponse Update a product's SKU, name, base price or status
+	//
+	// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+	UpdateProductWithResponse(ctx context.Context, productId ProductId, body UpdateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateProductResponse, error)
+
 	// ListRolesWithResponse List the roles the caller may see
 	//
 	// The root group sees every role. Everyone else sees the roles of their own group together with those of its ancestors, because a role defined higher up the tree is one they can be given.
@@ -4656,6 +6454,116 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/roles/{roleId} (the `UpdateRole` operationId).
 	UpdateRoleWithResponse(ctx context.Context, roleId RoleId, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateRoleResponse, error)
+
+	// ListStoresWithResponse List stores inside the visible subtree
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/stores (the `ListStores` operationId).
+	ListStoresWithResponse(ctx context.Context, params *ListStoresParams, reqEditors ...RequestEditorFn) (*ListStoresResponse, error)
+
+	// CreateStoreWithBodyWithResponse Create a store
+	//
+	// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+	CreateStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateStoreResponse, error)
+
+	// CreateStoreWithResponse Create a store
+	//
+	// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+	CreateStoreWithResponse(ctx context.Context, body CreateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateStoreResponse, error)
+
+	// DeleteStoreWithResponse Delete a store that holds no devices
+	//
+	// A store with a machine installed answers `STORE_HAS_DEVICES`. Removal is a soft delete, so historical prices and the orders that used them stay readable.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/stores/{storeId} (the `DeleteStore` operationId).
+	DeleteStoreWithResponse(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*DeleteStoreResponse, error)
+
+	// GetStoreWithResponse Read one store
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/stores/{storeId} (the `GetStore` operationId).
+	GetStoreWithResponse(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*GetStoreResponse, error)
+
+	// UpdateStoreWithBodyWithResponse Update a store's name, address, contact or status
+	//
+	// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+	UpdateStoreWithBodyWithResponse(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateStoreResponse, error)
+
+	// UpdateStoreWithResponse Update a store's name, address, contact or status
+	//
+	// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+	UpdateStoreWithResponse(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateStoreResponse, error)
+
+	// ListStorePricesWithResponse The price list this store sells at
+	//
+	// One row per product the store can be configured for: everything the caller can
+	// see, plus everything already overridden here even when the product itself sits
+	// outside the caller's scope.
+	//
+	// That second half is deliberate and it is the only place this API reads a
+	// product name across group boundaries. Hiding such a row would leave a price in
+	// force that the operator cannot see, which is the worst of the available
+	// states. `inherited` marks those rows.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/stores/{storeId}/prices (the `ListStorePrices` operationId).
+	ListStorePricesWithResponse(ctx context.Context, storeId StoreId, params *ListStorePricesParams, reqEditors ...RequestEditorFn) (*ListStorePricesResponse, error)
+
+	// ClearStorePriceWithResponse Drop the override so the product's base price applies again
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/stores/{storeId}/prices/{productId} (the `ClearStorePrice` operationId).
+	ClearStorePriceWithResponse(ctx context.Context, storeId StoreId, productId ProductId, reqEditors ...RequestEditorFn) (*ClearStorePriceResponse, error)
+
+	// SetStorePriceWithBodyWithResponse Override this store's price for one product
+	//
+	// An override, not a second copy of the product: the base price stays on the
+	// product and this row wins for this store only. Repeating the call with the same
+	// amount changes nothing, so no idempotency key is needed.
+	//
+	// Every amount is an integer number of cents. Decimals are never accepted, never
+	// stored and never returned.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+	SetStorePriceWithBodyWithResponse(ctx context.Context, storeId StoreId, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStorePriceResponse, error)
+
+	// SetStorePriceWithResponse Override this store's price for one product
+	//
+	// An override, not a second copy of the product: the base price stays on the
+	// product and this row wins for this store only. Repeating the call with the same
+	// amount changes nothing, so no idempotency key is needed.
+	//
+	// Every amount is an integer number of cents. Decimals are never accepted, never
+	// stored and never returned.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+	SetStorePriceWithResponse(ctx context.Context, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStorePriceResponse, error)
 }
 
 type ListAccountsResponse struct {
@@ -5618,6 +7526,102 @@ func (r ResetDeviceBindingResponse) ContentType() string {
 	return ""
 }
 
+type ClearDeviceStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ClearDeviceStoreResponse) GetJSON200() *DeviceEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ClearDeviceStoreResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ClearDeviceStoreResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ClearDeviceStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ClearDeviceStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ClearDeviceStoreResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetDeviceStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetDeviceStoreResponse) GetJSON200() *DeviceEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetDeviceStoreResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetDeviceStoreResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetDeviceStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetDeviceStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetDeviceStoreResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CreateGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -6050,6 +8054,246 @@ func (r ListPermissionsResponse) ContentType() string {
 	return ""
 }
 
+type ListProductsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ProductPageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListProductsResponse) GetJSON200() *ProductPageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListProductsResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListProductsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListProductsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListProductsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListProductsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateProductResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ProductEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateProductResponse) GetJSON201() *ProductEnvelope {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateProductResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateProductResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateProductResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateProductResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateProductResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteProductResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteProductResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteProductResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteProductResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteProductResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteProductResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteProductResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetProductResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ProductEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetProductResponse) GetJSON200() *ProductEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetProductResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetProductResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetProductResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetProductResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetProductResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateProductResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ProductEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateProductResponse) GetJSON200() *ProductEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateProductResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateProductResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateProductResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateProductResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateProductResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListRolesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -6236,6 +8480,390 @@ func (r UpdateRoleResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateRoleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListStoresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StorePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListStoresResponse) GetJSON200() *StorePageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListStoresResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListStoresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListStoresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListStoresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListStoresResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *StoreEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateStoreResponse) GetJSON201() *StoreEnvelope {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateStoreResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateStoreResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateStoreResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteStoreResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteStoreResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteStoreResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteStoreResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StoreEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetStoreResponse) GetJSON200() *StoreEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetStoreResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetStoreResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetStoreResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StoreEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateStoreResponse) GetJSON200() *StoreEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateStoreResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateStoreResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateStoreResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListStorePricesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StorePricePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListStorePricesResponse) GetJSON200() *StorePricePageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListStorePricesResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListStorePricesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListStorePricesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListStorePricesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListStorePricesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ClearStorePriceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ClearStorePriceResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ClearStorePriceResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ClearStorePriceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ClearStorePriceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ClearStorePriceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ClearStorePriceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetStorePriceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetStorePriceResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetStorePriceResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetStorePriceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetStorePriceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetStorePriceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetStorePriceResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -6761,6 +9389,63 @@ func (c *ClientWithResponses) ResetDeviceBindingWithResponse(ctx context.Context
 	return ParseResetDeviceBindingResponse(rsp)
 }
 
+// ClearDeviceStoreWithResponse Take this device out of its store
+//
+// Its own call rather than a null in a PATCH body: an optional field cannot tell "leave it alone" from "clear it", and guessing wrong silently unhooks a machine from its shop.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/devices/{deviceId}/store (the `ClearDeviceStore` operationId).
+func (c *ClientWithResponses) ClearDeviceStoreWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*ClearDeviceStoreResponse, error) {
+	rsp, err := c.ClearDeviceStore(ctx, deviceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseClearDeviceStoreResponse(rsp)
+}
+
+// SetDeviceStoreWithBodyWithResponse Put this device in a store
+//
+// Both the device and the store must be inside the caller's visible scope, so a
+// parent group can install a child's machine in a child's store. That is the
+// whole rule: the two are not required to sit in the same group, because a
+// parent configuring a child is ordinary work, not an exception.
+//
+// Moving a device that already sits in a store is the same call with a different
+// id. It does not have to be cleared first.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+func (c *ClientWithResponses) SetDeviceStoreWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetDeviceStoreResponse, error) {
+	rsp, err := c.SetDeviceStoreWithBody(ctx, deviceId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetDeviceStoreResponse(rsp)
+}
+
+// SetDeviceStoreWithResponse Put this device in a store
+//
+// Both the device and the store must be inside the caller's visible scope, so a
+// parent group can install a child's machine in a child's store. That is the
+// whole rule: the two are not required to sit in the same group, because a
+// parent configuring a child is ordinary work, not an exception.
+//
+// Moving a device that already sits in a store is the same call with a different
+// id. It does not have to be cleared first.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
+func (c *ClientWithResponses) SetDeviceStoreWithResponse(ctx context.Context, deviceId DeviceId, body SetDeviceStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDeviceStoreResponse, error) {
+	rsp, err := c.SetDeviceStore(ctx, deviceId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetDeviceStoreResponse(rsp)
+}
+
 // CreateGroupWithBodyWithResponse Create a child group
 //
 // When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -6966,6 +9651,107 @@ func (c *ClientWithResponses) ListPermissionsWithResponse(ctx context.Context, r
 	return ParseListPermissionsResponse(rsp)
 }
 
+// ListProductsWithResponse List products inside the visible subtree
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/products (the `ListProducts` operationId).
+func (c *ClientWithResponses) ListProductsWithResponse(ctx context.Context, params *ListProductsParams, reqEditors ...RequestEditorFn) (*ListProductsResponse, error) {
+	rsp, err := c.ListProducts(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListProductsResponse(rsp)
+}
+
+// CreateProductWithBodyWithResponse Create a product
+//
+// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+func (c *ClientWithResponses) CreateProductWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateProductResponse, error) {
+	rsp, err := c.CreateProductWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateProductResponse(rsp)
+}
+
+// CreateProductWithResponse Create a product
+//
+// The SKU is unique inside one group, not across the installation: two customers buying the same item from the same supplier receive the same supplier code, and a global rule would stop the second one from recording it.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/products (the `CreateProduct` operationId).
+func (c *ClientWithResponses) CreateProductWithResponse(ctx context.Context, body CreateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateProductResponse, error) {
+	rsp, err := c.CreateProduct(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateProductResponse(rsp)
+}
+
+// DeleteProductWithResponse Delete a product
+//
+// A soft delete: the row stops appearing in lists and in new price rows, while the overrides already configured and any order that referenced it stay readable.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/products/{productId} (the `DeleteProduct` operationId).
+func (c *ClientWithResponses) DeleteProductWithResponse(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*DeleteProductResponse, error) {
+	rsp, err := c.DeleteProduct(ctx, productId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteProductResponse(rsp)
+}
+
+// GetProductWithResponse Read one product
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/products/{productId} (the `GetProduct` operationId).
+func (c *ClientWithResponses) GetProductWithResponse(ctx context.Context, productId ProductId, reqEditors ...RequestEditorFn) (*GetProductResponse, error) {
+	rsp, err := c.GetProduct(ctx, productId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetProductResponse(rsp)
+}
+
+// UpdateProductWithBodyWithResponse Update a product's SKU, name, base price or status
+//
+// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+func (c *ClientWithResponses) UpdateProductWithBodyWithResponse(ctx context.Context, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateProductResponse, error) {
+	rsp, err := c.UpdateProductWithBody(ctx, productId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateProductResponse(rsp)
+}
+
+// UpdateProductWithResponse Update a product's SKU, name, base price or status
+//
+// Changing the base price moves the price of every store that has no override, and leaves the ones that do untouched. Historical orders keep the amount they were charged at; nothing here rewrites them.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
+func (c *ClientWithResponses) UpdateProductWithResponse(ctx context.Context, productId ProductId, body UpdateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateProductResponse, error) {
+	rsp, err := c.UpdateProduct(ctx, productId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateProductResponse(rsp)
+}
+
 // ListRolesWithResponse List the roles the caller may see
 //
 // The root group sees every role. Everyone else sees the roles of their own group together with those of its ancestors, because a role defined higher up the tree is one they can be given.
@@ -7086,6 +9872,182 @@ func (c *ClientWithResponses) UpdateRoleWithResponse(ctx context.Context, roleId
 		return nil, err
 	}
 	return ParseUpdateRoleResponse(rsp)
+}
+
+// ListStoresWithResponse List stores inside the visible subtree
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/stores (the `ListStores` operationId).
+func (c *ClientWithResponses) ListStoresWithResponse(ctx context.Context, params *ListStoresParams, reqEditors ...RequestEditorFn) (*ListStoresResponse, error) {
+	rsp, err := c.ListStores(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListStoresResponse(rsp)
+}
+
+// CreateStoreWithBodyWithResponse Create a store
+//
+// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+func (c *ClientWithResponses) CreateStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateStoreResponse, error) {
+	rsp, err := c.CreateStoreWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateStoreResponse(rsp)
+}
+
+// CreateStoreWithResponse Create a store
+//
+// The group defaults to the caller's own when omitted. A group outside the caller's visible scope answers `GROUP_NOT_FOUND`, never a distinction between "does not exist" and "not yours".
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/stores (the `CreateStore` operationId).
+func (c *ClientWithResponses) CreateStoreWithResponse(ctx context.Context, body CreateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateStoreResponse, error) {
+	rsp, err := c.CreateStore(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateStoreResponse(rsp)
+}
+
+// DeleteStoreWithResponse Delete a store that holds no devices
+//
+// A store with a machine installed answers `STORE_HAS_DEVICES`. Removal is a soft delete, so historical prices and the orders that used them stay readable.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/stores/{storeId} (the `DeleteStore` operationId).
+func (c *ClientWithResponses) DeleteStoreWithResponse(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*DeleteStoreResponse, error) {
+	rsp, err := c.DeleteStore(ctx, storeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteStoreResponse(rsp)
+}
+
+// GetStoreWithResponse Read one store
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/stores/{storeId} (the `GetStore` operationId).
+func (c *ClientWithResponses) GetStoreWithResponse(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*GetStoreResponse, error) {
+	rsp, err := c.GetStore(ctx, storeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetStoreResponse(rsp)
+}
+
+// UpdateStoreWithBodyWithResponse Update a store's name, address, contact or status
+//
+// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+func (c *ClientWithResponses) UpdateStoreWithBodyWithResponse(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateStoreResponse, error) {
+	rsp, err := c.UpdateStoreWithBody(ctx, storeId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateStoreResponse(rsp)
+}
+
+// UpdateStoreWithResponse Update a store's name, address, contact or status
+//
+// The group is not writable. Moving a store would invalidate every price override hanging off it and every device installed in it, so a store is created where it belongs and stays there.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
+func (c *ClientWithResponses) UpdateStoreWithResponse(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateStoreResponse, error) {
+	rsp, err := c.UpdateStore(ctx, storeId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateStoreResponse(rsp)
+}
+
+// ListStorePricesWithResponse The price list this store sells at
+//
+// One row per product the store can be configured for: everything the caller can
+// see, plus everything already overridden here even when the product itself sits
+// outside the caller's scope.
+//
+// That second half is deliberate and it is the only place this API reads a
+// product name across group boundaries. Hiding such a row would leave a price in
+// force that the operator cannot see, which is the worst of the available
+// states. `inherited` marks those rows.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/stores/{storeId}/prices (the `ListStorePrices` operationId).
+func (c *ClientWithResponses) ListStorePricesWithResponse(ctx context.Context, storeId StoreId, params *ListStorePricesParams, reqEditors ...RequestEditorFn) (*ListStorePricesResponse, error) {
+	rsp, err := c.ListStorePrices(ctx, storeId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListStorePricesResponse(rsp)
+}
+
+// ClearStorePriceWithResponse Drop the override so the product's base price applies again
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/stores/{storeId}/prices/{productId} (the `ClearStorePrice` operationId).
+func (c *ClientWithResponses) ClearStorePriceWithResponse(ctx context.Context, storeId StoreId, productId ProductId, reqEditors ...RequestEditorFn) (*ClearStorePriceResponse, error) {
+	rsp, err := c.ClearStorePrice(ctx, storeId, productId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseClearStorePriceResponse(rsp)
+}
+
+// SetStorePriceWithBodyWithResponse Override this store's price for one product
+//
+// An override, not a second copy of the product: the base price stays on the
+// product and this row wins for this store only. Repeating the call with the same
+// amount changes nothing, so no idempotency key is needed.
+//
+// Every amount is an integer number of cents. Decimals are never accepted, never
+// stored and never returned.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+func (c *ClientWithResponses) SetStorePriceWithBodyWithResponse(ctx context.Context, storeId StoreId, productId ProductId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStorePriceResponse, error) {
+	rsp, err := c.SetStorePriceWithBody(ctx, storeId, productId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStorePriceResponse(rsp)
+}
+
+// SetStorePriceWithResponse Override this store's price for one product
+//
+// An override, not a second copy of the product: the base price stays on the
+// product and this row wins for this store only. Repeating the call with the same
+// amount changes nothing, so no idempotency key is needed.
+//
+// Every amount is an integer number of cents. Decimals are never accepted, never
+// stored and never returned.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
+func (c *ClientWithResponses) SetStorePriceWithResponse(ctx context.Context, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStorePriceResponse, error) {
+	rsp, err := c.SetStorePrice(ctx, storeId, productId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStorePriceResponse(rsp)
 }
 
 // ParseListAccountsResponse parses an HTTP response from a ListAccountsWithResponse call
@@ -7748,6 +10710,72 @@ func ParseResetDeviceBindingResponse(rsp *http.Response) (*ResetDeviceBindingRes
 	return response, nil
 }
 
+// ParseClearDeviceStoreResponse parses an HTTP response from a ClearDeviceStoreWithResponse call
+func ParseClearDeviceStoreResponse(rsp *http.Response) (*ClearDeviceStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ClearDeviceStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetDeviceStoreResponse parses an HTTP response from a SetDeviceStoreWithResponse call
+func ParseSetDeviceStoreResponse(rsp *http.Response) (*SetDeviceStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetDeviceStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseCreateGroupResponse parses an HTTP response from a CreateGroupWithResponse call
 func ParseCreateGroupResponse(rsp *http.Response) (*CreateGroupResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -8045,6 +11073,171 @@ func ParseListPermissionsResponse(rsp *http.Response) (*ListPermissionsResponse,
 	return response, nil
 }
 
+// ParseListProductsResponse parses an HTTP response from a ListProductsWithResponse call
+func ParseListProductsResponse(rsp *http.Response) (*ListProductsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListProductsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProductPageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateProductResponse parses an HTTP response from a CreateProductWithResponse call
+func ParseCreateProductResponse(rsp *http.Response) (*CreateProductResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateProductResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ProductEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteProductResponse parses an HTTP response from a DeleteProductWithResponse call
+func ParseDeleteProductResponse(rsp *http.Response) (*DeleteProductResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteProductResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetProductResponse parses an HTTP response from a GetProductWithResponse call
+func ParseGetProductResponse(rsp *http.Response) (*GetProductResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetProductResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProductEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateProductResponse parses an HTTP response from a UpdateProductWithResponse call
+func ParseUpdateProductResponse(rsp *http.Response) (*UpdateProductResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateProductResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProductEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListRolesResponse parses an HTTP response from a ListRolesWithResponse call
 func ParseListRolesResponse(rsp *http.Response) (*ListRolesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -8177,6 +11370,270 @@ func ParseUpdateRoleResponse(rsp *http.Response) (*UpdateRoleResponse, error) {
 	return response, nil
 }
 
+// ParseListStoresResponse parses an HTTP response from a ListStoresWithResponse call
+func ParseListStoresResponse(rsp *http.Response) (*ListStoresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListStoresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StorePageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateStoreResponse parses an HTTP response from a CreateStoreWithResponse call
+func ParseCreateStoreResponse(rsp *http.Response) (*CreateStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest StoreEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteStoreResponse parses an HTTP response from a DeleteStoreWithResponse call
+func ParseDeleteStoreResponse(rsp *http.Response) (*DeleteStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetStoreResponse parses an HTTP response from a GetStoreWithResponse call
+func ParseGetStoreResponse(rsp *http.Response) (*GetStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StoreEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateStoreResponse parses an HTTP response from a UpdateStoreWithResponse call
+func ParseUpdateStoreResponse(rsp *http.Response) (*UpdateStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StoreEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListStorePricesResponse parses an HTTP response from a ListStorePricesWithResponse call
+func ParseListStorePricesResponse(rsp *http.Response) (*ListStorePricesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListStorePricesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StorePricePageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseClearStorePriceResponse parses an HTTP response from a ClearStorePriceWithResponse call
+func ParseClearStorePriceResponse(rsp *http.Response) (*ClearStorePriceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ClearStorePriceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetStorePriceResponse parses an HTTP response from a SetStorePriceWithResponse call
+func ParseSetStorePriceResponse(rsp *http.Response) (*SetStorePriceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetStorePriceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// ListAccounts List accounts inside the visible subtree
@@ -8239,6 +11696,12 @@ type ServerInterface interface {
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	// (POST /api/v1/devices/{deviceId}/reset-binding)
 	ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// ClearDeviceStore Take this device out of its store
+	// (DELETE /api/v1/devices/{deviceId}/store)
+	ClearDeviceStore(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// SetDeviceStore Put this device in a store
+	// (PUT /api/v1/devices/{deviceId}/store)
+	SetDeviceStore(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
 	// CreateGroup Create a child group
 	// (POST /api/v1/groups)
 	CreateGroup(w http.ResponseWriter, r *http.Request)
@@ -8266,6 +11729,21 @@ type ServerInterface interface {
 	// ListPermissions List every permission point this build enforces
 	// (GET /api/v1/permissions)
 	ListPermissions(w http.ResponseWriter, r *http.Request)
+	// ListProducts List products inside the visible subtree
+	// (GET /api/v1/products)
+	ListProducts(w http.ResponseWriter, r *http.Request, params ListProductsParams)
+	// CreateProduct Create a product
+	// (POST /api/v1/products)
+	CreateProduct(w http.ResponseWriter, r *http.Request)
+	// DeleteProduct Delete a product
+	// (DELETE /api/v1/products/{productId})
+	DeleteProduct(w http.ResponseWriter, r *http.Request, productId ProductId)
+	// GetProduct Read one product
+	// (GET /api/v1/products/{productId})
+	GetProduct(w http.ResponseWriter, r *http.Request, productId ProductId)
+	// UpdateProduct Update a product's SKU, name, base price or status
+	// (PATCH /api/v1/products/{productId})
+	UpdateProduct(w http.ResponseWriter, r *http.Request, productId ProductId)
 	// ListRoles List the roles the caller may see
 	// (GET /api/v1/roles)
 	ListRoles(w http.ResponseWriter, r *http.Request)
@@ -8278,6 +11756,30 @@ type ServerInterface interface {
 	// UpdateRole Rename a group role or change what a role grants
 	// (PATCH /api/v1/roles/{roleId})
 	UpdateRole(w http.ResponseWriter, r *http.Request, roleId RoleId)
+	// ListStores List stores inside the visible subtree
+	// (GET /api/v1/stores)
+	ListStores(w http.ResponseWriter, r *http.Request, params ListStoresParams)
+	// CreateStore Create a store
+	// (POST /api/v1/stores)
+	CreateStore(w http.ResponseWriter, r *http.Request)
+	// DeleteStore Delete a store that holds no devices
+	// (DELETE /api/v1/stores/{storeId})
+	DeleteStore(w http.ResponseWriter, r *http.Request, storeId StoreId)
+	// GetStore Read one store
+	// (GET /api/v1/stores/{storeId})
+	GetStore(w http.ResponseWriter, r *http.Request, storeId StoreId)
+	// UpdateStore Update a store's name, address, contact or status
+	// (PATCH /api/v1/stores/{storeId})
+	UpdateStore(w http.ResponseWriter, r *http.Request, storeId StoreId)
+	// ListStorePrices The price list this store sells at
+	// (GET /api/v1/stores/{storeId}/prices)
+	ListStorePrices(w http.ResponseWriter, r *http.Request, storeId StoreId, params ListStorePricesParams)
+	// ClearStorePrice Drop the override so the product's base price applies again
+	// (DELETE /api/v1/stores/{storeId}/prices/{productId})
+	ClearStorePrice(w http.ResponseWriter, r *http.Request, storeId StoreId, productId ProductId)
+	// SetStorePrice Override this store's price for one product
+	// (PUT /api/v1/stores/{storeId}/prices/{productId})
+	SetStorePrice(w http.ResponseWriter, r *http.Request, storeId StoreId, productId ProductId)
 }
 
 // Unimplemented server implementation that returns http.StatusNotImplemented for each endpoint.
@@ -8404,6 +11906,18 @@ func (_ Unimplemented) ResetDeviceBinding(w http.ResponseWriter, r *http.Request
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ClearDeviceStore Take this device out of its store
+// (DELETE /api/v1/devices/{deviceId}/store)
+func (_ Unimplemented) ClearDeviceStore(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetDeviceStore Put this device in a store
+// (PUT /api/v1/devices/{deviceId}/store)
+func (_ Unimplemented) SetDeviceStore(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // CreateGroup Create a child group
 // (POST /api/v1/groups)
 func (_ Unimplemented) CreateGroup(w http.ResponseWriter, r *http.Request) {
@@ -8458,6 +11972,36 @@ func (_ Unimplemented) ListPermissions(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListProducts List products inside the visible subtree
+// (GET /api/v1/products)
+func (_ Unimplemented) ListProducts(w http.ResponseWriter, r *http.Request, params ListProductsParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateProduct Create a product
+// (POST /api/v1/products)
+func (_ Unimplemented) CreateProduct(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteProduct Delete a product
+// (DELETE /api/v1/products/{productId})
+func (_ Unimplemented) DeleteProduct(w http.ResponseWriter, r *http.Request, productId ProductId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetProduct Read one product
+// (GET /api/v1/products/{productId})
+func (_ Unimplemented) GetProduct(w http.ResponseWriter, r *http.Request, productId ProductId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateProduct Update a product's SKU, name, base price or status
+// (PATCH /api/v1/products/{productId})
+func (_ Unimplemented) UpdateProduct(w http.ResponseWriter, r *http.Request, productId ProductId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // ListRoles List the roles the caller may see
 // (GET /api/v1/roles)
 func (_ Unimplemented) ListRoles(w http.ResponseWriter, r *http.Request) {
@@ -8479,6 +12023,54 @@ func (_ Unimplemented) DeleteRole(w http.ResponseWriter, r *http.Request, roleId
 // UpdateRole Rename a group role or change what a role grants
 // (PATCH /api/v1/roles/{roleId})
 func (_ Unimplemented) UpdateRole(w http.ResponseWriter, r *http.Request, roleId RoleId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListStores List stores inside the visible subtree
+// (GET /api/v1/stores)
+func (_ Unimplemented) ListStores(w http.ResponseWriter, r *http.Request, params ListStoresParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateStore Create a store
+// (POST /api/v1/stores)
+func (_ Unimplemented) CreateStore(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteStore Delete a store that holds no devices
+// (DELETE /api/v1/stores/{storeId})
+func (_ Unimplemented) DeleteStore(w http.ResponseWriter, r *http.Request, storeId StoreId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetStore Read one store
+// (GET /api/v1/stores/{storeId})
+func (_ Unimplemented) GetStore(w http.ResponseWriter, r *http.Request, storeId StoreId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateStore Update a store's name, address, contact or status
+// (PATCH /api/v1/stores/{storeId})
+func (_ Unimplemented) UpdateStore(w http.ResponseWriter, r *http.Request, storeId StoreId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListStorePrices The price list this store sells at
+// (GET /api/v1/stores/{storeId}/prices)
+func (_ Unimplemented) ListStorePrices(w http.ResponseWriter, r *http.Request, storeId StoreId, params ListStorePricesParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ClearStorePrice Drop the override so the product's base price applies again
+// (DELETE /api/v1/stores/{storeId}/prices/{productId})
+func (_ Unimplemented) ClearStorePrice(w http.ResponseWriter, r *http.Request, storeId StoreId, productId ProductId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetStorePrice Override this store's price for one product
+// (PUT /api/v1/stores/{storeId}/prices/{productId})
+func (_ Unimplemented) SetStorePrice(w http.ResponseWriter, r *http.Request, storeId StoreId, productId ProductId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -9076,6 +12668,58 @@ func (siw *ServerInterfaceWrapper) ResetDeviceBinding(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// ClearDeviceStore operation middleware
+func (siw *ServerInterfaceWrapper) ClearDeviceStore(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ClearDeviceStore(w, r, deviceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetDeviceStore operation middleware
+func (siw *ServerInterfaceWrapper) SetDeviceStore(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetDeviceStore(w, r, deviceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CreateGroup operation middleware
 func (siw *ServerInterfaceWrapper) CreateGroup(w http.ResponseWriter, r *http.Request) {
 
@@ -9262,6 +12906,196 @@ func (siw *ServerInterfaceWrapper) ListPermissions(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListProducts operation middleware
+func (siw *ServerInterfaceWrapper) ListProducts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListProductsParams
+
+	// ------------- Optional query parameter "groupCode" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "groupCode", r.URL.Query(), &params.GroupCode, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "groupCode"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "groupCode", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "withDescendants" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "withDescendants", r.URL.Query(), &params.WithDescendants, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "withDescendants"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "withDescendants", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListProducts(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateProduct operation middleware
+func (siw *ServerInterfaceWrapper) CreateProduct(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateProduct(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteProduct operation middleware
+func (siw *ServerInterfaceWrapper) DeleteProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "productId" -------------
+	var productId ProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "productId", chi.URLParam(r, "productId"), &productId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "productId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteProduct(w, r, productId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetProduct operation middleware
+func (siw *ServerInterfaceWrapper) GetProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "productId" -------------
+	var productId ProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "productId", chi.URLParam(r, "productId"), &productId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "productId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetProduct(w, r, productId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateProduct operation middleware
+func (siw *ServerInterfaceWrapper) UpdateProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "productId" -------------
+	var productId ProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "productId", chi.URLParam(r, "productId"), &productId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "productId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateProduct(w, r, productId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListRoles operation middleware
 func (siw *ServerInterfaceWrapper) ListRoles(w http.ResponseWriter, r *http.Request) {
 
@@ -9333,6 +13167,334 @@ func (siw *ServerInterfaceWrapper) UpdateRole(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdateRole(w, r, roleId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListStores operation middleware
+func (siw *ServerInterfaceWrapper) ListStores(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStoresParams
+
+	// ------------- Optional query parameter "groupCode" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "groupCode", r.URL.Query(), &params.GroupCode, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "groupCode"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "groupCode", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "withDescendants" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "withDescendants", r.URL.Query(), &params.WithDescendants, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "withDescendants"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "withDescendants", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListStores(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateStore operation middleware
+func (siw *ServerInterfaceWrapper) CreateStore(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateStore(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteStore operation middleware
+func (siw *ServerInterfaceWrapper) DeleteStore(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteStore(w, r, storeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetStore operation middleware
+func (siw *ServerInterfaceWrapper) GetStore(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetStore(w, r, storeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateStore operation middleware
+func (siw *ServerInterfaceWrapper) UpdateStore(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateStore(w, r, storeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListStorePrices operation middleware
+func (siw *ServerInterfaceWrapper) ListStorePrices(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStorePricesParams
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListStorePrices(w, r, storeId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ClearStorePrice operation middleware
+func (siw *ServerInterfaceWrapper) ClearStorePrice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "productId" -------------
+	var productId ProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "productId", chi.URLParam(r, "productId"), &productId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "productId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ClearStorePrice(w, r, storeId, productId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetStorePrice operation middleware
+func (siw *ServerInterfaceWrapper) SetStorePrice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "productId" -------------
+	var productId ProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "productId", chi.URLParam(r, "productId"), &productId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "productId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetStorePrice(w, r, storeId, productId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -9523,6 +13685,51 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/devices/{deviceId}/reset-binding", wrapper.ResetDeviceBinding)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/devices/{deviceId}/store", wrapper.ClearDeviceStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/devices/{deviceId}/store", wrapper.SetDeviceStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/stores", wrapper.ListStores)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/stores", wrapper.CreateStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/stores/{storeId}", wrapper.DeleteStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/stores/{storeId}", wrapper.GetStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/stores/{storeId}", wrapper.UpdateStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/stores/{storeId}/prices", wrapper.ListStorePrices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/stores/{storeId}/prices/{productId}", wrapper.ClearStorePrice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/stores/{storeId}/prices/{productId}", wrapper.SetStorePrice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/products", wrapper.ListProducts)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/products", wrapper.CreateProduct)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/products/{productId}", wrapper.DeleteProduct)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/products/{productId}", wrapper.GetProduct)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/products/{productId}", wrapper.UpdateProduct)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/device-api/bind", wrapper.BindDevice)
