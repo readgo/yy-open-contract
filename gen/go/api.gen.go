@@ -155,6 +155,7 @@ const (
 	ROUTENOTFOUND              ErrorCode = "ROUTE_NOT_FOUND"
 	SERVICENOTREADY            ErrorCode = "SERVICE_NOT_READY"
 	STOREHASDEVICES            ErrorCode = "STORE_HAS_DEVICES"
+	STORENAMEDUPLICATED        ErrorCode = "STORE_NAME_DUPLICATED"
 	STORENOTFOUND              ErrorCode = "STORE_NOT_FOUND"
 	UPLINKNOTREADY             ErrorCode = "UPLINK_NOT_READY"
 	VALIDATIONFAILED           ErrorCode = "VALIDATION_FAILED"
@@ -272,6 +273,8 @@ func (e ErrorCode) Valid() bool {
 	case SERVICENOTREADY:
 		return true
 	case STOREHASDEVICES:
+		return true
+	case STORENAMEDUPLICATED:
 		return true
 	case STORENOTFOUND:
 		return true
@@ -927,6 +930,44 @@ type ProductPageEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// ProductPrice defines model for ProductPrice.
+type ProductPrice struct {
+	// BasePriceCents The product's own price, in cents.
+	BasePriceCents int64 `json:"basePriceCents"`
+
+	// GroupCode The store's group, so two shops with the same name can be told apart.
+	GroupCode string `json:"groupCode"`
+	GroupName string `json:"groupName"`
+
+	// OverrideCents What this store charges instead, or null when it charges the base price.
+	OverrideCents *int64 `json:"overrideCents,omitempty"`
+
+	// PriceCents The amount in force here - the override when present, the base price otherwise.
+	PriceCents int64              `json:"priceCents"`
+	StoreId    openapi_types.UUID `json:"storeId"`
+	StoreName  string             `json:"storeName"`
+
+	// StoreStatus DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
+	StoreStatus StoreStatus `json:"storeStatus"`
+}
+
+// ProductPricePage defines model for ProductPricePage.
+type ProductPricePage struct {
+	Items  []ProductPrice `json:"items"`
+	Limit  int            `json:"limit"`
+	Offset int            `json:"offset"`
+	Total  int            `json:"total"`
+}
+
+// ProductPricePageEnvelope defines model for ProductPricePageEnvelope.
+type ProductPricePageEnvelope struct {
+	Data ProductPricePage `json:"data"`
+	Ok   bool             `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // ProductStatus DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
 type ProductStatus string
 
@@ -1232,6 +1273,9 @@ type ListDevicesParams struct {
 	Keyword   *string          `form:"keyword,omitempty" json:"keyword,omitempty"`
 	Lifecycle *DeviceLifecycle `form:"lifecycle,omitempty" json:"lifecycle,omitempty"`
 
+	// StoreId Return only the machines installed in this store. Omit to return every device in scope, including the ones that are not installed anywhere yet.
+	StoreId *openapi_types.UUID `form:"storeId,omitempty" json:"storeId,omitempty"`
+
 	// Bound Filter by binding state. Omit to return both. A device is bound once it has completed its one-time claim.
 	Bound  *bool `form:"bound,omitempty" json:"bound,omitempty"`
 	Offset *int  `form:"offset,omitempty" json:"offset,omitempty"`
@@ -1256,6 +1300,14 @@ type ListProductsParams struct {
 	Status  *ProductStatus `form:"status,omitempty" json:"status,omitempty"`
 	Offset  *int           `form:"offset,omitempty" json:"offset,omitempty"`
 	Limit   *int           `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListProductPricesParams defines parameters for ListProductPrices.
+type ListProductPricesParams struct {
+	// Keyword Case-insensitive match on store name, address or contact.
+	Keyword *string `form:"keyword,omitempty" json:"keyword,omitempty"`
+	Offset  *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ListStoresParams defines parameters for ListStores.
@@ -1946,6 +1998,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
 	UpdateProduct(ctx context.Context, productId ProductId, body UpdateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListProductPrices What every store charges for this product
+	//
+	// The reverse view of a store's price list: one row per store the caller can see,
+	// with the amount in force there. A store with no override charges the base price
+	// and is listed anyway, so a missing row can never be mistaken for missing data.
+	//
+	// This is also how two products that share a name in different groups are told
+	// apart. The product is identified by id here, and its group travels with it in
+	// every response; pick the product from a list that shows the group, then read its
+	// prices.
+	//
+	// Corresponds with GET /api/v1/products/{productId}/prices (the `ListProductPrices` operationId).
+	ListProductPrices(ctx context.Context, productId ProductId, params *ListProductPricesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListRoles List the roles the caller may see
 	//
@@ -3186,6 +3252,30 @@ func (c *Client) UpdateProduct(ctx context.Context, productId ProductId, body Up
 	return c.Client.Do(req)
 }
 
+// ListProductPrices What every store charges for this product
+//
+// The reverse view of a store's price list: one row per store the caller can see,
+// with the amount in force there. A store with no override charges the base price
+// and is listed anyway, so a missing row can never be mistaken for missing data.
+//
+// This is also how two products that share a name in different groups are told
+// apart. The product is identified by id here, and its group travels with it in
+// every response; pick the product from a list that shows the group, then read its
+// prices.
+//
+// Corresponds with GET /api/v1/products/{productId}/prices (the `ListProductPrices` operationId).
+func (c *Client) ListProductPrices(ctx context.Context, productId ProductId, params *ListProductPricesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListProductPricesRequest(c.Server, productId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListRoles List the roles the caller may see
 //
 // The root group sees every role. Everyone else sees the roles of their own group together with those of its ancestors, because a role defined higher up the tree is one they can be given.
@@ -4184,6 +4274,18 @@ func NewListDevicesRequest(server string, params *ListDevicesParams) (*http.Requ
 
 		}
 
+		if params.StoreId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "storeId", *params.StoreId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Bound != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "bound", *params.Bound, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
@@ -5160,6 +5262,91 @@ func NewUpdateProductRequestWithBody(server string, productId ProductId, content
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListProductPricesRequest constructs an http.Request for the ListProductPrices method
+func NewListProductPricesRequest(server string, productId ProductId, params *ListProductPricesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "productId", productId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/products/%s/prices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -6368,6 +6555,22 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/products/{productId} (the `UpdateProduct` operationId).
 	UpdateProductWithResponse(ctx context.Context, productId ProductId, body UpdateProductJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateProductResponse, error)
+
+	// ListProductPricesWithResponse What every store charges for this product
+	//
+	// The reverse view of a store's price list: one row per store the caller can see,
+	// with the amount in force there. A store with no override charges the base price
+	// and is listed anyway, so a missing row can never be mistaken for missing data.
+	//
+	// This is also how two products that share a name in different groups are told
+	// apart. The product is identified by id here, and its group travels with it in
+	// every response; pick the product from a list that shows the group, then read its
+	// prices.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/products/{productId}/prices (the `ListProductPrices` operationId).
+	ListProductPricesWithResponse(ctx context.Context, productId ProductId, params *ListProductPricesParams, reqEditors ...RequestEditorFn) (*ListProductPricesResponse, error)
 
 	// ListRolesWithResponse List the roles the caller may see
 	//
@@ -8294,6 +8497,54 @@ func (r UpdateProductResponse) ContentType() string {
 	return ""
 }
 
+type ListProductPricesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ProductPricePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListProductPricesResponse) GetJSON200() *ProductPricePageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListProductPricesResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListProductPricesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListProductPricesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListProductPricesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListProductPricesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListRolesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -9750,6 +10001,28 @@ func (c *ClientWithResponses) UpdateProductWithResponse(ctx context.Context, pro
 		return nil, err
 	}
 	return ParseUpdateProductResponse(rsp)
+}
+
+// ListProductPricesWithResponse What every store charges for this product
+//
+// The reverse view of a store's price list: one row per store the caller can see,
+// with the amount in force there. A store with no override charges the base price
+// and is listed anyway, so a missing row can never be mistaken for missing data.
+//
+// This is also how two products that share a name in different groups are told
+// apart. The product is identified by id here, and its group travels with it in
+// every response; pick the product from a list that shows the group, then read its
+// prices.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/products/{productId}/prices (the `ListProductPrices` operationId).
+func (c *ClientWithResponses) ListProductPricesWithResponse(ctx context.Context, productId ProductId, params *ListProductPricesParams, reqEditors ...RequestEditorFn) (*ListProductPricesResponse, error) {
+	rsp, err := c.ListProductPrices(ctx, productId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListProductPricesResponse(rsp)
 }
 
 // ListRolesWithResponse List the roles the caller may see
@@ -11238,6 +11511,39 @@ func ParseUpdateProductResponse(rsp *http.Response) (*UpdateProductResponse, err
 	return response, nil
 }
 
+// ParseListProductPricesResponse parses an HTTP response from a ListProductPricesWithResponse call
+func ParseListProductPricesResponse(rsp *http.Response) (*ListProductPricesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListProductPricesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProductPricePageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListRolesResponse parses an HTTP response from a ListRolesWithResponse call
 func ParseListRolesResponse(rsp *http.Response) (*ListRolesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11744,6 +12050,9 @@ type ServerInterface interface {
 	// UpdateProduct Update a product's SKU, name, base price or status
 	// (PATCH /api/v1/products/{productId})
 	UpdateProduct(w http.ResponseWriter, r *http.Request, productId ProductId)
+	// ListProductPrices What every store charges for this product
+	// (GET /api/v1/products/{productId}/prices)
+	ListProductPrices(w http.ResponseWriter, r *http.Request, productId ProductId, params ListProductPricesParams)
 	// ListRoles List the roles the caller may see
 	// (GET /api/v1/roles)
 	ListRoles(w http.ResponseWriter, r *http.Request)
@@ -11999,6 +12308,12 @@ func (_ Unimplemented) GetProduct(w http.ResponseWriter, r *http.Request, produc
 // UpdateProduct Update a product's SKU, name, base price or status
 // (PATCH /api/v1/products/{productId})
 func (_ Unimplemented) UpdateProduct(w http.ResponseWriter, r *http.Request, productId ProductId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListProductPrices What every store charges for this product
+// (GET /api/v1/products/{productId}/prices)
+func (_ Unimplemented) ListProductPrices(w http.ResponseWriter, r *http.Request, productId ProductId, params ListProductPricesParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -12454,6 +12769,19 @@ func (siw *ServerInterfaceWrapper) ListDevices(w http.ResponseWriter, r *http.Re
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lifecycle"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lifecycle", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "storeId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "storeId", r.URL.Query(), &params.StoreId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "storeId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
 		}
 		return
 	}
@@ -13087,6 +13415,74 @@ func (siw *ServerInterfaceWrapper) UpdateProduct(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdateProduct(w, r, productId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListProductPrices operation middleware
+func (siw *ServerInterfaceWrapper) ListProductPrices(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "productId" -------------
+	var productId ProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "productId", chi.URLParam(r, "productId"), &productId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "productId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListProductPricesParams
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListProductPrices(w, r, productId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -13730,6 +14126,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/api/v1/products/{productId}", wrapper.UpdateProduct)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/products/{productId}/prices", wrapper.ListProductPrices)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/device-api/bind", wrapper.BindDevice)

@@ -600,6 +600,14 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/DeviceLifecycle'
+        - name: storeId
+          in: query
+          description: >
+            Return only the machines installed in this store. Omit to return every device
+            in scope, including the ones that are not installed anywhere yet.
+          schema:
+            type: string
+            format: uuid
         - name: bound
           in: query
           description: >
@@ -1145,6 +1153,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/products/{productId}/prices:
+    get:
+      operationId: listProductPrices
+      summary: What every store charges for this product
+      description: |
+        The reverse view of a store's price list: one row per store the caller can see,
+        with the amount in force there. A store with no override charges the base price
+        and is listed anyway, so a missing row can never be mistaken for missing data.
+
+        This is also how two products that share a name in different groups are told
+        apart. The product is identified by id here, and its group travels with it in
+        every response; pick the product from a list that shows the group, then read its
+        prices.
+      tags: [products]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - name: keyword
+          in: query
+          description: Case-insensitive match on store name, address or contact.
+          schema:
+            type: string
+            maxLength: 64
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        '200':
+          description: Page of stores with their price for this product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPricePageEnvelope'
         default:
           $ref: '#/components/responses/ErrorResponse'
 
@@ -2916,3 +2969,57 @@ components:
           minimum: 0
         status:
           $ref: '#/components/schemas/ProductStatus'
+
+    ProductPrice:
+      type: object
+      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, priceCents]
+      properties:
+        storeId:
+          type: string
+          format: uuid
+        storeName:
+          type: string
+        storeStatus:
+          $ref: '#/components/schemas/StoreStatus'
+        groupCode:
+          type: string
+          description: The store's group, so two shops with the same name can be told apart.
+        groupName:
+          type: string
+        basePriceCents:
+          type: integer
+          format: int64
+          description: The product's own price, in cents.
+        overrideCents:
+          type: integer
+          format: int64
+          nullable: true
+          description: What this store charges instead, or null when it charges the base price.
+        priceCents:
+          type: integer
+          format: int64
+          description: The amount in force here - the override when present, the base price otherwise.
+
+    ProductPricePage:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductPrice'
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+
+    ProductPricePageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/ProductPricePage'
