@@ -518,6 +518,9 @@ type CreateProductRequest struct {
 
 	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
 	Status *ProductStatus `json:"status,omitempty"`
+
+	// TaxRateBp Integer basis points, 1300 = 13.00%. Defaults to zero when omitted.
+	TaxRateBp *int `json:"taxRateBp,omitempty"`
 }
 
 // CreateRoleRequest defines model for CreateRoleRequest.
@@ -908,8 +911,11 @@ type Product struct {
 	Sku string `json:"sku"`
 
 	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
-	Status    ProductStatus `json:"status"`
-	UpdatedAt time.Time     `json:"updatedAt"`
+	Status ProductStatus `json:"status"`
+
+	// TaxRateBp The base tax rate, in integer basis points - 1300 is 13.00%. Zero means no rate has been entered yet. Stores with a tax override charge their own rate instead; changing this moves only the stores that have no override.
+	TaxRateBp int       `json:"taxRateBp"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 // ProductEnvelope defines model for ProductEnvelope.
@@ -943,6 +949,9 @@ type ProductPrice struct {
 	// BasePriceCents The product's own price, in cents.
 	BasePriceCents int64 `json:"basePriceCents"`
 
+	// BaseTaxRateBp The product's own tax rate, in basis points.
+	BaseTaxRateBp int `json:"baseTaxRateBp"`
+
 	// CostCents What the product costs us, so the margin at this store can be shown.
 	CostCents int64 `json:"costCents"`
 
@@ -953,6 +962,9 @@ type ProductPrice struct {
 	// OverrideCents What this store charges instead, or null when it charges the base price.
 	OverrideCents *int64 `json:"overrideCents,omitempty"`
 
+	// OverrideTaxRateBp The tax rate this store charges instead, or null when it applies the base rate.
+	OverrideTaxRateBp *int `json:"overrideTaxRateBp,omitempty"`
+
 	// PriceCents The amount in force here - the override when present, the base price otherwise.
 	PriceCents int64              `json:"priceCents"`
 	StoreId    openapi_types.UUID `json:"storeId"`
@@ -960,6 +972,9 @@ type ProductPrice struct {
 
 	// StoreStatus DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 	StoreStatus StoreStatus `json:"storeStatus"`
+
+	// TaxRateBp The rate in force here - the override when present, the base rate otherwise.
+	TaxRateBp int `json:"taxRateBp"`
 }
 
 // ProductPricePage defines model for ProductPricePage.
@@ -1080,6 +1095,9 @@ type SetDeviceStoreRequest struct {
 type SetStorePriceRequest struct {
 	// PriceCents Integer cents. The only accepted form - a decimal or a string is rejected, because "8.7" times a hundred is 869 on one machine and 870 on another.
 	PriceCents int64 `json:"priceCents"`
+
+	// TaxRateBp This store's tax rate, in integer basis points. Present with a value, the store charges its own rate; null or absent, the row's tax override is cleared and the product's base rate applies.
+	TaxRateBp *int `json:"taxRateBp,omitempty"`
 }
 
 // Store defines model for Store.
@@ -1134,6 +1152,9 @@ type StorePrice struct {
 	// BasePriceCents The product's price, in cents. Never a decimal.
 	BasePriceCents int64 `json:"basePriceCents"`
 
+	// BaseTaxRateBp The product's own tax rate, in basis points.
+	BaseTaxRateBp int `json:"baseTaxRateBp"`
+
 	// CostCents What the product costs us, so the margin at this store can be shown.
 	CostCents int64 `json:"costCents"`
 
@@ -1144,10 +1165,16 @@ type StorePrice struct {
 	// OverrideCents What this store charges, if it overrides. Null means the base price applies.
 	OverrideCents *int64 `json:"overrideCents,omitempty"`
 
+	// OverrideTaxRateBp The tax rate this store charges instead, or null when the base rate applies.
+	OverrideTaxRateBp *int `json:"overrideTaxRateBp,omitempty"`
+
 	// PriceCents The amount actually charged here - the override when present, the base price otherwise.
 	PriceCents int64              `json:"priceCents"`
 	ProductId  openapi_types.UUID `json:"productId"`
 	Sku        string             `json:"sku"`
+
+	// TaxRateBp The rate actually applied here - the override when present, the base rate otherwise.
+	TaxRateBp int `json:"taxRateBp"`
 }
 
 // StorePricePage defines model for StorePricePage.
@@ -1206,6 +1233,9 @@ type UpdateProductRequest struct {
 
 	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
 	Status *ProductStatus `json:"status,omitempty"`
+
+	// TaxRateBp Integer basis points, 1300 = 13.00%. Zero clears the base rate.
+	TaxRateBp *int `json:"taxRateBp,omitempty"`
 }
 
 // UpdateProfileRequest defines model for UpdateProfileRequest.

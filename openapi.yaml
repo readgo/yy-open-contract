@@ -2791,7 +2791,7 @@ components:
 
     StorePrice:
       type: object
-      required: [productId, sku, name, basePriceCents, costCents, priceCents, inherited]
+      required: [productId, sku, name, basePriceCents, costCents, baseTaxRateBp, taxRateBp, priceCents, inherited]
       properties:
         productId:
           type: string
@@ -2808,6 +2808,16 @@ components:
           type: integer
           format: int64
           description: What the product costs us, so the margin at this store can be shown.
+        baseTaxRateBp:
+          type: integer
+          description: The product's own tax rate, in basis points.
+        overrideTaxRateBp:
+          type: integer
+          nullable: true
+          description: The tax rate this store charges instead, or null when the base rate applies.
+        taxRateBp:
+          type: integer
+          description: The rate actually applied here - the override when present, the base rate otherwise.
         overrideCents:
           type: integer
           format: int64
@@ -2859,6 +2869,15 @@ components:
           description: >
             Integer cents. The only accepted form - a decimal or a string is rejected,
             because "8.7" times a hundred is 869 on one machine and 870 on another.
+        taxRateBp:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: >
+            This store's tax rate, in integer basis points. Present with a value, the
+            store charges its own rate; null or absent, the row's tax override is
+            cleared and the product's base rate applies.
 
     SetDeviceStoreRequest:
       type: object
@@ -2871,7 +2890,7 @@ components:
 
     Product:
       type: object
-      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, status, createdAt, updatedAt]
+      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, taxRateBp, status, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -2902,6 +2921,14 @@ components:
             What the product costs us, in cents. Zero means no cost has been entered yet.
             It is allowed to exceed `priceCents`: selling below cost is a real price, not a
             data error.
+        taxRateBp:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: >
+            The base tax rate, in integer basis points - 1300 is 13.00%. Zero means no
+            rate has been entered yet. Stores with a tax override charge their own rate
+            instead; changing this moves only the stores that have no override.
         status:
           $ref: '#/components/schemas/ProductStatus'
         createdAt:
@@ -2958,6 +2985,12 @@ components:
           minimum: 0
           default: 0
           description: Defaults to zero when omitted.
+        taxRateBp:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+          description: Integer basis points, 1300 = 13.00%. Defaults to zero when omitted.
         sku:
           type: string
           minLength: 1
@@ -2980,6 +3013,11 @@ components:
           type: integer
           format: int64
           minimum: 0
+        taxRateBp:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Integer basis points, 1300 = 13.00%. Zero clears the base rate.
         sku:
           type: string
           minLength: 1
@@ -2997,7 +3035,7 @@ components:
 
     ProductPrice:
       type: object
-      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, costCents, priceCents]
+      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, costCents, baseTaxRateBp, taxRateBp, priceCents]
       properties:
         storeId:
           type: string
@@ -3019,6 +3057,16 @@ components:
           type: integer
           format: int64
           description: What the product costs us, so the margin at this store can be shown.
+        baseTaxRateBp:
+          type: integer
+          description: The product's own tax rate, in basis points.
+        overrideTaxRateBp:
+          type: integer
+          nullable: true
+          description: The tax rate this store charges instead, or null when it applies the base rate.
+        taxRateBp:
+          type: integer
+          description: The rate in force here - the override when present, the base rate otherwise.
         overrideCents:
           type: integer
           format: int64
