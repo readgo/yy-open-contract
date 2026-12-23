@@ -1787,7 +1787,7 @@ components:
     # --- groups ---------------------------------------------------------
     GroupNode:
       type: object
-      required: [id, code, name, level, status, hasChildren, accountCount, createdAt, updatedAt]
+      required: [id, code, name, level, status, hasChildren, accountCount, deviceCount, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -1821,6 +1821,9 @@ components:
         accountCount:
           type: integer
           description: Accounts placed directly in this group.
+        deviceCount:
+          type: integer
+          description: Devices bound directly to this group.
         createdAt:
           type: string
           format: date-time

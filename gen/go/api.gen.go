@@ -781,8 +781,11 @@ type GroupNode struct {
 	AccountCount int `json:"accountCount"`
 
 	// Code Speed-lookup code. Root is the empty string, level two is 000-999, level three concatenates another three digits, and so on up to level 20 (57 characters). Descendant queries are prefix matches on this value, and ordering by it in the C collation is pre-order.
-	Code        string             `json:"code"`
-	CreatedAt   time.Time          `json:"createdAt"`
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DeviceCount Devices bound directly to this group.
+	DeviceCount int                `json:"deviceCount"`
 	HasChildren bool               `json:"hasChildren"`
 	Id          openapi_types.UUID `json:"id"`
 
