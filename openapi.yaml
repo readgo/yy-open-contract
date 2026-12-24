@@ -121,6 +121,31 @@ tags:
       parent's products - because that would be a second visibility direction in a
       system that has exactly one. To sell a parent product in a child's machine,
       operate once as the parent group.
+  - name: priceTemplates
+    description: |
+      Reusable price and tax rate templates. A template belongs to one group and is
+      visible only inside that group, never to subgroups or parents. A parent group
+      may nevertheless bind its own template to a descendant's store, because binding
+      checks the store against the caller's visible subtree. Once bound, the descendant
+      sees the resulting price through the joint price query, while its own template
+      list and binding choices stay inside its own group.
+
+      Effective price and tax rate each resolve independently through three layers:
+      base < template < store override. A null at any layer means that layer does not
+      set that dimension and the next one down applies.
+  - name: displayTemplates
+    description: |
+      Reusable display templates. A template defines a category list and a product
+      ordering, not an assortment: which products a store actually sells is a separate
+      matter. The same visibility and binding rules as price templates apply - a template
+      belongs to one group and is visible only inside that group, while a parent may bind
+      its own template to a descendant's store.
+
+      A template carries three ordering dimensions: the order of categories themselves,
+      the global order of products when no category is selected, and an optional
+      per-category product order used when a category is selected. When a category has not
+      defined its own product order, the products belonging to it follow the global order.
+      Layout (left/right, top/bottom) belongs to the terminal UI, not to the template.
   - name: devices
     description: |
       The devices themselves: number, model, owning group and lifecycle. A device
@@ -931,6 +956,60 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/stores/{storeId}/price-template:
+    put:
+      operationId: setStorePriceTemplate
+      summary: Bind a price template to this store, or clear its binding
+      description: >
+        The store must sit inside the caller's visible subtree. A non-null template id
+        must belong to the caller's own group; null clears the binding. A store holds at
+        most one price template, so this also detaches it from any previous one.
+      tags: [priceTemplates]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetStorePriceTemplateRequest'
+      responses:
+        '200':
+          description: Binding updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/stores/{storeId}/display-template:
+    put:
+      operationId: setStoreDisplayTemplate
+      summary: Bind a display template to this store, or clear its binding
+      description: >
+        The store must sit inside the caller's visible subtree. A non-null template id
+        must belong to the caller's own group; null clears the binding. This is
+        independent of the store's price template.
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetStoreDisplayTemplateRequest'
+      responses:
+        '200':
+          description: Binding updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
   /api/v1/stores/{storeId}/prices:
     get:
       operationId: listStorePrices
@@ -1020,6 +1099,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/stores/{storeId}/display:
+    get:
+      operationId: getStoreDisplay
+      summary: The display layout this store uses
+      description: |
+        Returns the categories and product ordering defined by the template bound to this
+        store, or empty arrays when the store has no display template. The template defines
+        categories and ordering only, not an assortment: which products are actually on sale
+        is a separate concern, so all template items are returned here. The terminal applies
+        the ordering rules and chooses its own layout.
+
+        Categories are ordered by `sortOrder`; `items` are ordered by their global
+        `sortOrder` (dimension 2); `categoryItems` carries category membership and, for a
+        category with `customOrder` true, the per-category `sortOrder` (dimension 3). For a
+        category with `customOrder` false, `sortOrder` is null and the terminal keeps the
+        global order among that category's products.
+      tags: [stores]
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      responses:
+        '200':
+          description: Store display layout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreDisplayEnvelope'
         default:
           $ref: '#/components/responses/ErrorResponse'
 
@@ -1198,6 +1306,369 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductPricePageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/price-templates:
+    get:
+      operationId: listPriceTemplates
+      summary: Templates owned by the caller's own group
+      description: |
+        Only templates whose group is exactly the caller's group are listed. A parent
+        group does not see its children's templates and a child does not see its
+        parent's, even when the parent has bound its own template to the child's stores.
+      tags: [priceTemplates]
+      parameters:
+        - name: keyword
+          in: query
+          description: Case-insensitive match on template name.
+          schema:
+            type: string
+            maxLength: 64
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        '200':
+          description: Page of templates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceTemplatePageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    post:
+      operationId: createPriceTemplate
+      summary: Create a template in the caller's own group
+      tags: [priceTemplates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePriceTemplateRequest'
+      responses:
+        '200':
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceTemplateDetailEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/price-templates/{templateId}:
+    get:
+      operationId: getPriceTemplate
+      summary: One template with its product entries
+      tags: [priceTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Template detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceTemplateDetailEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      operationId: updatePriceTemplate
+      summary: Rename a template or replace its product entries
+      description: |
+        `items` replaces the whole entry set in one request, so a template never sits
+        half updated. Each entry may set a price, a tax rate, or both; a null dimension
+        means that dimension falls through to the product's base value.
+      tags: [priceTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePriceTemplateRequest'
+      responses:
+        '200':
+          description: Template updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceTemplateDetailEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: deletePriceTemplate
+      summary: Delete a template and detach it from every store
+      tags: [priceTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Template deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/price-templates/{templateId}/stores:
+    get:
+      operationId: listPriceTemplateStores
+      summary: Stores bound to this template inside the caller's visible subtree
+      description: |
+        A parent binding its template to a child's store sees that store here; a child
+        never sees the parent's template at all.
+      tags: [priceTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Bound store ids
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceTemplateStoresEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      operationId: setPriceTemplateStores
+      summary: Bind this template to a set of stores, replacing the previous set
+      description: |
+        The template must belong to the caller's own group. Every store id must sit in
+        the caller's visible subtree - a parent can bind its template to a child's
+        store, a child can only bind its own template to stores it can see. A store can
+        hold at most one template; submitting an id detaches it from any previous one.
+      tags: [priceTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetPriceTemplateStoresRequest'
+      responses:
+        '200':
+          description: Bindings updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/display-templates:
+    get:
+      operationId: listDisplayTemplates
+      summary: Display templates owned by the caller's own group
+      description: |
+        Only templates whose group is exactly the caller's group are listed. A parent
+        group does not see its children's templates and a child does not see its
+        parent's, even when the parent has bound its own template to the child's stores.
+      tags: [displayTemplates]
+      parameters:
+        - name: keyword
+          in: query
+          description: Case-insensitive match on template name.
+          schema:
+            type: string
+            maxLength: 64
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        '200':
+          description: Page of display templates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisplayTemplatePageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    post:
+      operationId: createDisplayTemplate
+      summary: Create a display template in the caller's own group
+      tags: [displayTemplates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDisplayTemplateRequest'
+      responses:
+        '200':
+          description: Display template created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisplayTemplateDetailEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/display-templates/{templateId}:
+    get:
+      operationId: getDisplayTemplate
+      summary: One display template with its categories and product ordering
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Display template detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisplayTemplateDetailEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      operationId: updateDisplayTemplate
+      summary: Rename a display template or replace its categories, items and category items
+      description: |
+        Each supplied field replaces the whole corresponding set in one request, so a
+        template never sits half updated. `categories` replaces all categories, `items`
+        replaces the global product order, and `categoryItems` replaces category membership
+        and per-category ordering. A category whose `customOrder` is false ignores its
+        category items' `sortOrder` and keeps the global order among its products.
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDisplayTemplateRequest'
+      responses:
+        '200':
+          description: Display template updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisplayTemplateDetailEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: deleteDisplayTemplate
+      summary: Delete a display template and detach it from every store
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Display template deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/display-templates/{templateId}/default:
+    put:
+      operationId: setDisplayTemplateDefault
+      summary: Make this template the group's default display template
+      description: >
+        The template must belong to the caller's own group. At most one template per
+        group is the default; making this one default clears the previous holder. A
+        store without an explicit binding resolves its layout through its group's
+        default template.
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Default updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: clearDisplayTemplateDefault
+      summary: Remove this template's group default flag
+      description: >
+        The template must belong to the caller's own group. Clearing the flag leaves the
+        group without a default, so stores without an explicit binding resolve to an
+        empty layout until another template is made default.
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Default cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/display-templates/{templateId}/stores:
+    get:
+      operationId: listDisplayTemplateStores
+      summary: Stores bound to this display template inside the caller's visible subtree
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Bound store ids
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisplayTemplateStoresEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      operationId: setDisplayTemplateStores
+      summary: Bind this display template to a set of stores, replacing the previous set
+      description: |
+        The template must belong to the caller's own group. Every store id must sit in
+        the caller's visible subtree - a parent can bind its template to a child's store,
+        a child can only bind its own template to stores it can see. A store can hold at
+        most one display template; submitting an id detaches it from any previous one.
+        This is independent of the store's price template.
+      tags: [displayTemplates]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDisplayTemplateStoresRequest'
+      responses:
+        '200':
+          description: Bindings updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
         default:
           $ref: '#/components/responses/ErrorResponse'
 
@@ -1586,6 +2057,13 @@ components:
       schema:
         type: string
         format: uuid
+    TemplateId:
+      name: templateId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
 
   responses:
     ErrorResponse:
@@ -1660,6 +2138,8 @@ components:
         - DEVICE_SN_IN_USE
         - DEVICE_SN_MISSING
         - DEVICE_UNBIND_REASON_INVALID
+        - DISPLAY_TEMPLATE_NAME_DUPLICATED
+        - DISPLAY_TEMPLATE_NOT_FOUND
         - GROUP_CODE_ALREADY_USED
         - GROUP_CODE_INVALID
         - GROUP_HAS_ACCOUNTS
@@ -1680,6 +2160,8 @@ components:
         - PERMISSION_DENIED
         - PERMISSION_EXCEEDED
         - PERMISSION_UNKNOWN
+        - PRICE_TEMPLATE_NAME_DUPLICATED
+        - PRICE_TEMPLATE_NOT_FOUND
         - PRODUCT_NOT_FOUND
         - PRODUCT_SKU_DUPLICATE
         - ROLE_BUILTIN_PROTECTED
@@ -1720,6 +2202,8 @@ components:
         DEVICE_SN_IN_USE: Another live machine already uses that serial number.
         DEVICE_SN_MISSING: The request carries no serial number.
         DEVICE_UNBIND_REASON_INVALID: The release reason is not one of the accepted values.
+        DISPLAY_TEMPLATE_NAME_DUPLICATED: Another display template in this group already uses that name.
+        DISPLAY_TEMPLATE_NOT_FOUND: No display template with that id in the caller's own group.
         GROUP_CODE_ALREADY_USED: The code is taken by another group.
         GROUP_CODE_INVALID: The code does not match the numbering rule of its level.
         GROUP_HAS_ACCOUNTS: The group still holds accounts and cannot be deleted.
@@ -1740,6 +2224,8 @@ components:
         PERMISSION_DENIED: The caller is authenticated but holds no permission point for this action.
         PERMISSION_EXCEEDED: A role change would grant a point the caller does not hold.
         PERMISSION_UNKNOWN: The permission point does not exist in the catalogue.
+        PRICE_TEMPLATE_NAME_DUPLICATED: Another template in this group already uses that name.
+        PRICE_TEMPLATE_NOT_FOUND: No template with that id in the caller's own group.
         PRODUCT_NOT_FOUND: No product with that id, or it is outside the caller's scope.
         PRODUCT_SKU_DUPLICATE: Another live product in the same group already uses that SKU.
         ROLE_BUILTIN_PROTECTED: A built-in role's name or code cannot be changed.
@@ -2722,6 +3208,30 @@ components:
         updatedAt:
           type: string
           format: date-time
+        priceTemplateId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Price template currently bound to this store, or null when none.
+        priceTemplateName:
+          type: string
+          nullable: true
+          description: Name of the bound price template, visible even when bound by a parent group.
+        displayTemplateId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Display template currently bound to this store, or null when none.
+        displayTemplateName:
+          type: string
+          nullable: true
+          description: Name of the bound display template, visible even when bound by a parent group.
+        defaultDisplayTemplateName:
+          type: string
+          nullable: true
+          description: >
+            Name of the store's group default display template, in force when the store
+            has no explicit binding. Null when the group has no default.
 
     StoreEnvelope:
       allOf:
@@ -2789,9 +3299,20 @@ components:
         status:
           $ref: '#/components/schemas/StoreStatus'
 
+    PriceSource:
+      type: string
+      enum: [BASE, TEMPLATE, STORE]
+      description: >
+        Which layer supplied the value in force: the product's base value, the store's
+        bound template, or an override set directly on the store.
+      x-enum-descriptions:
+        BASE: No template entry or store override for this dimension; the product's base applies.
+        TEMPLATE: The store's bound template sets this dimension and the store does not override it.
+        STORE: The store overrides this dimension directly.
+
     StorePrice:
       type: object
-      required: [productId, sku, name, basePriceCents, costCents, baseTaxRateBp, taxRateBp, priceCents, inherited]
+      required: [productId, sku, name, basePriceCents, costCents, baseTaxRateBp, taxRateBp, priceCents, priceSource, taxSource, inherited]
       properties:
         productId:
           type: string
@@ -2814,10 +3335,10 @@ components:
         overrideTaxRateBp:
           type: integer
           nullable: true
-          description: The tax rate this store charges instead, or null when the base rate applies.
+          description: The tax rate this store charges instead, or null when no store-level rate is set.
         taxRateBp:
           type: integer
-          description: The rate actually applied here - the override when present, the base rate otherwise.
+          description: The rate in force here - store override, template, or base, in that order.
         overrideCents:
           type: integer
           format: int64
@@ -2826,7 +3347,26 @@ components:
         priceCents:
           type: integer
           format: int64
-          description: The amount actually charged here - the override when present, the base price otherwise.
+          description: The amount actually charged here - store override, template, or base, in that order.
+        priceSource:
+          $ref: '#/components/schemas/PriceSource'
+        taxSource:
+          $ref: '#/components/schemas/PriceSource'
+        templateName:
+          type: string
+          nullable: true
+          description: >
+            Name of the template bound to this store, if any. Read across the group
+            boundary on purpose so an operator can tell where an inherited price came from.
+        templatePriceCents:
+          type: integer
+          format: int64
+          nullable: true
+          description: The bound template's price for this product, or null when the template sets none.
+        templateTaxRateBp:
+          type: integer
+          nullable: true
+          description: The bound template's tax rate for this product, or null when the template sets none.
         inherited:
           type: boolean
           description: >
@@ -2860,24 +3400,544 @@ components:
 
     SetStorePriceRequest:
       type: object
-      required: [priceCents]
+      description: >
+        Price and tax rate are independent overrides. Give either one or both; a null
+        or absent field only clears that dimension's store override, leaving the other
+        untouched and letting the cleared dimension fall through to the template or the
+        product's base value. Both absent is rejected.
       properties:
         priceCents:
           type: integer
           format: int64
           minimum: 0
+          nullable: true
           description: >
             Integer cents. The only accepted form - a decimal or a string is rejected,
             because "8.7" times a hundred is 869 on one machine and 870 on another.
+            Null or absent clears this store's price override only.
         taxRateBp:
           type: integer
           minimum: 0
           maximum: 10000
           nullable: true
           description: >
-            This store's tax rate, in integer basis points. Present with a value, the
-            store charges its own rate; null or absent, the row's tax override is
-            cleared and the product's base rate applies.
+            This store's tax rate, in integer basis points.             Null or absent clears only
+            this store's tax override; the template or the product's base rate applies.
+
+    PriceTemplate:
+      type: object
+      required: [id, groupId, groupCode, groupName, name, itemCount, storeCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        name:
+          type: string
+        itemCount:
+          type: integer
+          description: Number of product entries configured in this template.
+        storeCount:
+          type: integer
+          description: Number of stores bound to this template within the caller's visible subtree.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PriceTemplateItem:
+      type: object
+      required: [productId, sku, name, basePriceCents, baseTaxRateBp]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        name:
+          type: string
+        basePriceCents:
+          type: integer
+          format: int64
+          description: The product's own base price, in cents.
+        baseTaxRateBp:
+          type: integer
+          description: The product's own base tax rate, in basis points.
+        priceCents:
+          type: integer
+          format: int64
+          nullable: true
+          description: This template's price for the product, or null when it uses the base price.
+        taxRateBp:
+          type: integer
+          nullable: true
+          description: This template's tax rate for the product, or null when it uses the base rate.
+
+    PriceTemplateDetail:
+      type: object
+      required: [id, groupId, groupCode, groupName, name, items, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceTemplateItem'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PriceTemplatePage:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceTemplate'
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+
+    PriceTemplatePageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/PriceTemplatePage'
+
+    PriceTemplateEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/PriceTemplate'
+
+    PriceTemplateDetailEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/PriceTemplateDetail'
+
+    PriceTemplateStores:
+      type: object
+      required: [storeIds]
+      properties:
+        storeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    PriceTemplateStoresEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/PriceTemplateStores'
+
+    CreatePriceTemplateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+
+    PriceTemplateItemInput:
+      type: object
+      required: [productId]
+      description: >
+        Set a price, a tax rate, or both for one product in this template. Both null
+        is rejected. A null dimension means the template does not set that dimension
+        and the product's base value applies.
+      properties:
+        productId:
+          type: string
+          format: uuid
+        priceCents:
+          type: integer
+          format: int64
+          minimum: 0
+          nullable: true
+        taxRateBp:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+
+    UpdatePriceTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        items:
+          type: array
+          description: Replaces the entire entry set of the template.
+          items:
+            $ref: '#/components/schemas/PriceTemplateItemInput'
+
+    SetPriceTemplateStoresRequest:
+      type: object
+      required: [storeIds]
+      properties:
+        storeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    SetStorePriceTemplateRequest:
+      type: object
+      required: [templateId]
+      properties:
+        templateId:
+          type: string
+          format: uuid
+          nullable: true
+
+    DisplayTemplate:
+      type: object
+      required: [id, groupId, groupCode, groupName, name, isDefault, categoryCount, itemCount, storeCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        name:
+          type: string
+        isDefault:
+          type: boolean
+          description: >
+            True when this is the group's default display template. A store without an
+            explicit binding falls back to its group's default, so at most one template
+            per group carries this flag.
+        categoryCount:
+          type: integer
+          description: Number of categories configured in this template.
+        itemCount:
+          type: integer
+          description: Number of product entries configured in this template.
+        storeCount:
+          type: integer
+          description: Number of stores bound to this template within the caller's visible subtree.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DisplayTemplateCategory:
+      type: object
+      required: [id, name, sortOrder, customOrder]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated identifier, stable across updates of the template.
+        name:
+          type: string
+        sortOrder:
+          type: integer
+          description: Position of this category in the category list (dimension 1).
+        customOrder:
+          type: boolean
+          description: >
+            When true, products in this category use their per-category sortOrder from
+            categoryItems (dimension 3). When false, they follow the global product order
+            (dimension 2) filtered to this category.
+
+    DisplayTemplateItem:
+      type: object
+      required: [productId, sku, name, sortOrder]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        name:
+          type: string
+        sortOrder:
+          type: integer
+          description: Global position of this product when no category is selected (dimension 2).
+
+    DisplayTemplateCategoryItem:
+      type: object
+      required: [categoryId, productId, sortOrder]
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        sortOrder:
+          type: integer
+          nullable: true
+          description: >
+            Position of this product inside its category (dimension 3). Null when the
+            category has customOrder false, in which case the global order applies.
+
+    DisplayTemplateDetail:
+      type: object
+      required: [id, groupId, groupCode, groupName, name, isDefault, categories, items, categoryItems, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        name:
+          type: string
+        isDefault:
+          type: boolean
+          description: True when this is the group's default display template.
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplateCategory'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplateItem'
+        categoryItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplateCategoryItem'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DisplayTemplatePage:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplate'
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+
+    DisplayTemplatePageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DisplayTemplatePage'
+
+    DisplayTemplateDetailEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DisplayTemplateDetail'
+
+    DisplayTemplateStores:
+      type: object
+      required: [storeIds]
+      properties:
+        storeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    DisplayTemplateStoresEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DisplayTemplateStores'
+
+    CreateDisplayTemplateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+
+    DisplayTemplateCategoryInput:
+      type: object
+      required: [id, name, sortOrder]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        sortOrder:
+          type: integer
+          minimum: 0
+        customOrder:
+          type: boolean
+
+    DisplayTemplateItemInput:
+      type: object
+      required: [productId, sortOrder]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        sortOrder:
+          type: integer
+          minimum: 0
+
+    DisplayTemplateCategoryItemInput:
+      type: object
+      required: [categoryId, productId]
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        sortOrder:
+          type: integer
+          minimum: 0
+          nullable: true
+
+    UpdateDisplayTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        categories:
+          type: array
+          description: Replaces all categories of the template.
+          items:
+            $ref: '#/components/schemas/DisplayTemplateCategoryInput'
+        items:
+          type: array
+          description: Replaces the global product order of the template.
+          items:
+            $ref: '#/components/schemas/DisplayTemplateItemInput'
+        categoryItems:
+          type: array
+          description: Replaces category membership and per-category ordering.
+          items:
+            $ref: '#/components/schemas/DisplayTemplateCategoryItemInput'
+
+    SetDisplayTemplateStoresRequest:
+      type: object
+      required: [storeIds]
+      properties:
+        storeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    SetStoreDisplayTemplateRequest:
+      type: object
+      required: [templateId]
+      properties:
+        templateId:
+          type: string
+          format: uuid
+          nullable: true
+
+    StoreDisplay:
+      type: object
+      required: [templateId, templateName, categories, items, categoryItems]
+      properties:
+        templateId:
+          type: string
+          format: uuid
+          nullable: true
+        templateName:
+          type: string
+          nullable: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplateCategory'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplateItem'
+        categoryItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisplayTemplateCategoryItem'
+
+    StoreDisplayEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/StoreDisplay'
 
     SetDeviceStoreRequest:
       type: object
@@ -2973,7 +4033,7 @@ components:
 
     CreateProductRequest:
       type: object
-      required: [sku, name, priceCents]
+      required: [name, priceCents]
       properties:
         groupId:
           type: string
@@ -2993,8 +4053,8 @@ components:
           description: Integer basis points, 1300 = 13.00%. Defaults to zero when omitted.
         sku:
           type: string
-          minLength: 1
           maxLength: 64
+          description: Unique inside the group. When omitted or blank, the server generates one from a Snowflake ID.
         name:
           type: string
           minLength: 1
@@ -3035,7 +4095,7 @@ components:
 
     ProductPrice:
       type: object
-      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, costCents, baseTaxRateBp, taxRateBp, priceCents]
+      required: [storeId, storeName, storeStatus, groupCode, groupName, basePriceCents, costCents, baseTaxRateBp, taxRateBp, priceCents, priceSource, taxSource]
       properties:
         storeId:
           type: string
@@ -3066,7 +4126,7 @@ components:
           description: The tax rate this store charges instead, or null when it applies the base rate.
         taxRateBp:
           type: integer
-          description: The rate in force here - the override when present, the base rate otherwise.
+          description: The rate in force here - store override, template, or base, in that order.
         overrideCents:
           type: integer
           format: int64
@@ -3075,7 +4135,24 @@ components:
         priceCents:
           type: integer
           format: int64
-          description: The amount in force here - the override when present, the base price otherwise.
+          description: The amount in force here - store override, template, or base, in that order.
+        priceSource:
+          $ref: '#/components/schemas/PriceSource'
+        taxSource:
+          $ref: '#/components/schemas/PriceSource'
+        templateName:
+          type: string
+          nullable: true
+          description: Name of the template bound to this store, if any.
+        templatePriceCents:
+          type: integer
+          format: int64
+          nullable: true
+          description: The bound template's price for this product, or null when the template sets none.
+        templateTaxRateBp:
+          type: integer
+          nullable: true
+          description: The bound template's tax rate for this product, or null when the template sets none.
 
     ProductPricePage:
       type: object

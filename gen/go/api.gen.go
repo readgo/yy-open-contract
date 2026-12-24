@@ -100,65 +100,69 @@ func (e DeviceLifecycle) Valid() bool {
 
 // Defines values for ErrorCode.
 const (
-	ACCOUNTDISABLED            ErrorCode = "ACCOUNT_DISABLED"
-	ACCOUNTGROUPDISABLED       ErrorCode = "ACCOUNT_GROUP_DISABLED"
-	ACCOUNTGROUPREQUIRED       ErrorCode = "ACCOUNT_GROUP_REQUIRED"
-	ACCOUNTLASTADMIN           ErrorCode = "ACCOUNT_LAST_ADMIN"
-	ACCOUNTNOTFOUND            ErrorCode = "ACCOUNT_NOT_FOUND"
-	ACCOUNTPASSWORDTOOWEAK     ErrorCode = "ACCOUNT_PASSWORD_TOO_WEAK"
-	ACCOUNTSELFDELETE          ErrorCode = "ACCOUNT_SELF_DELETE"
-	ACCOUNTSELFDISABLE         ErrorCode = "ACCOUNT_SELF_DISABLE"
-	ACCOUNTTIMEZONEINVALID     ErrorCode = "ACCOUNT_TIMEZONE_INVALID"
-	ACCOUNTUSERNAMEDUPLICATED  ErrorCode = "ACCOUNT_USERNAME_DUPLICATED"
-	AUTHCURRENTPASSWORDINVALID ErrorCode = "AUTH_CURRENT_PASSWORD_INVALID"
-	AUTHINVALIDCREDENTIALS     ErrorCode = "AUTH_INVALID_CREDENTIALS"
-	AUTHREQUIRED               ErrorCode = "AUTH_REQUIRED"
-	AUTHTOKENEXPIRED           ErrorCode = "AUTH_TOKEN_EXPIRED"
-	AUTHTOKENINVALID           ErrorCode = "AUTH_TOKEN_INVALID"
-	DEVICEALREADYBOUND         ErrorCode = "DEVICE_ALREADY_BOUND"
-	DEVICEAUTHINVALID          ErrorCode = "DEVICE_AUTH_INVALID"
-	DEVICEAUTHMALFORMED        ErrorCode = "DEVICE_AUTH_MALFORMED"
-	DEVICEBOUNDCANNOTDELETE    ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
-	DEVICEDISABLED             ErrorCode = "DEVICE_DISABLED"
-	DEVICENOTBOUND             ErrorCode = "DEVICE_NOT_BOUND"
-	DEVICENOTFOUND             ErrorCode = "DEVICE_NOT_FOUND"
-	DEVICESNINUSE              ErrorCode = "DEVICE_SN_IN_USE"
-	DEVICESNMISSING            ErrorCode = "DEVICE_SN_MISSING"
-	DEVICEUNBINDREASONINVALID  ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
-	GROUPCODEALREADYUSED       ErrorCode = "GROUP_CODE_ALREADY_USED"
-	GROUPCODEINVALID           ErrorCode = "GROUP_CODE_INVALID"
-	GROUPHASACCOUNTS           ErrorCode = "GROUP_HAS_ACCOUNTS"
-	GROUPHASCHILDREN           ErrorCode = "GROUP_HAS_CHILDREN"
-	GROUPHASDEVICES            ErrorCode = "GROUP_HAS_DEVICES"
-	GROUPHASPRODUCTS           ErrorCode = "GROUP_HAS_PRODUCTS"
-	GROUPHASSTORES             ErrorCode = "GROUP_HAS_STORES"
-	GROUPMAXDEPTHEXCEEDED      ErrorCode = "GROUP_MAX_DEPTH_EXCEEDED"
-	GROUPMOVEINTODESCENDANT    ErrorCode = "GROUP_MOVE_INTO_DESCENDANT"
-	GROUPNOTFOUND              ErrorCode = "GROUP_NOT_FOUND"
-	GROUPREORDERUNAVAILABLE    ErrorCode = "GROUP_REORDER_UNAVAILABLE"
-	GROUPROOTIMMUTABLE         ErrorCode = "GROUP_ROOT_IMMUTABLE"
-	GROUPSIBLINGLIMITEXCEEDED  ErrorCode = "GROUP_SIBLING_LIMIT_EXCEEDED"
-	GROUPSIBLINGNAMEDUPLICATED ErrorCode = "GROUP_SIBLING_NAME_DUPLICATED"
-	GROUPTREEUNAVAILABLE       ErrorCode = "GROUP_TREE_UNAVAILABLE"
-	INTERNALERROR              ErrorCode = "INTERNAL_ERROR"
-	METHODNOTALLOWED           ErrorCode = "METHOD_NOT_ALLOWED"
-	PERMISSIONDENIED           ErrorCode = "PERMISSION_DENIED"
-	PERMISSIONEXCEEDED         ErrorCode = "PERMISSION_EXCEEDED"
-	PERMISSIONUNKNOWN          ErrorCode = "PERMISSION_UNKNOWN"
-	PRODUCTNOTFOUND            ErrorCode = "PRODUCT_NOT_FOUND"
-	PRODUCTSKUDUPLICATE        ErrorCode = "PRODUCT_SKU_DUPLICATE"
-	ROLEBUILTINPROTECTED       ErrorCode = "ROLE_BUILTIN_PROTECTED"
-	ROLECODEDUPLICATED         ErrorCode = "ROLE_CODE_DUPLICATED"
-	ROLEINUSE                  ErrorCode = "ROLE_IN_USE"
-	ROLENOTFOUND               ErrorCode = "ROLE_NOT_FOUND"
-	ROLESYSTEMPROTECTED        ErrorCode = "ROLE_SYSTEM_PROTECTED"
-	ROUTENOTFOUND              ErrorCode = "ROUTE_NOT_FOUND"
-	SERVICENOTREADY            ErrorCode = "SERVICE_NOT_READY"
-	STOREHASDEVICES            ErrorCode = "STORE_HAS_DEVICES"
-	STORENAMEDUPLICATED        ErrorCode = "STORE_NAME_DUPLICATED"
-	STORENOTFOUND              ErrorCode = "STORE_NOT_FOUND"
-	UPLINKNOTREADY             ErrorCode = "UPLINK_NOT_READY"
-	VALIDATIONFAILED           ErrorCode = "VALIDATION_FAILED"
+	ACCOUNTDISABLED               ErrorCode = "ACCOUNT_DISABLED"
+	ACCOUNTGROUPDISABLED          ErrorCode = "ACCOUNT_GROUP_DISABLED"
+	ACCOUNTGROUPREQUIRED          ErrorCode = "ACCOUNT_GROUP_REQUIRED"
+	ACCOUNTLASTADMIN              ErrorCode = "ACCOUNT_LAST_ADMIN"
+	ACCOUNTNOTFOUND               ErrorCode = "ACCOUNT_NOT_FOUND"
+	ACCOUNTPASSWORDTOOWEAK        ErrorCode = "ACCOUNT_PASSWORD_TOO_WEAK"
+	ACCOUNTSELFDELETE             ErrorCode = "ACCOUNT_SELF_DELETE"
+	ACCOUNTSELFDISABLE            ErrorCode = "ACCOUNT_SELF_DISABLE"
+	ACCOUNTTIMEZONEINVALID        ErrorCode = "ACCOUNT_TIMEZONE_INVALID"
+	ACCOUNTUSERNAMEDUPLICATED     ErrorCode = "ACCOUNT_USERNAME_DUPLICATED"
+	AUTHCURRENTPASSWORDINVALID    ErrorCode = "AUTH_CURRENT_PASSWORD_INVALID"
+	AUTHINVALIDCREDENTIALS        ErrorCode = "AUTH_INVALID_CREDENTIALS"
+	AUTHREQUIRED                  ErrorCode = "AUTH_REQUIRED"
+	AUTHTOKENEXPIRED              ErrorCode = "AUTH_TOKEN_EXPIRED"
+	AUTHTOKENINVALID              ErrorCode = "AUTH_TOKEN_INVALID"
+	DEVICEALREADYBOUND            ErrorCode = "DEVICE_ALREADY_BOUND"
+	DEVICEAUTHINVALID             ErrorCode = "DEVICE_AUTH_INVALID"
+	DEVICEAUTHMALFORMED           ErrorCode = "DEVICE_AUTH_MALFORMED"
+	DEVICEBOUNDCANNOTDELETE       ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
+	DEVICEDISABLED                ErrorCode = "DEVICE_DISABLED"
+	DEVICENOTBOUND                ErrorCode = "DEVICE_NOT_BOUND"
+	DEVICENOTFOUND                ErrorCode = "DEVICE_NOT_FOUND"
+	DEVICESNINUSE                 ErrorCode = "DEVICE_SN_IN_USE"
+	DEVICESNMISSING               ErrorCode = "DEVICE_SN_MISSING"
+	DEVICEUNBINDREASONINVALID     ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
+	DISPLAYTEMPLATENAMEDUPLICATED ErrorCode = "DISPLAY_TEMPLATE_NAME_DUPLICATED"
+	DISPLAYTEMPLATENOTFOUND       ErrorCode = "DISPLAY_TEMPLATE_NOT_FOUND"
+	GROUPCODEALREADYUSED          ErrorCode = "GROUP_CODE_ALREADY_USED"
+	GROUPCODEINVALID              ErrorCode = "GROUP_CODE_INVALID"
+	GROUPHASACCOUNTS              ErrorCode = "GROUP_HAS_ACCOUNTS"
+	GROUPHASCHILDREN              ErrorCode = "GROUP_HAS_CHILDREN"
+	GROUPHASDEVICES               ErrorCode = "GROUP_HAS_DEVICES"
+	GROUPHASPRODUCTS              ErrorCode = "GROUP_HAS_PRODUCTS"
+	GROUPHASSTORES                ErrorCode = "GROUP_HAS_STORES"
+	GROUPMAXDEPTHEXCEEDED         ErrorCode = "GROUP_MAX_DEPTH_EXCEEDED"
+	GROUPMOVEINTODESCENDANT       ErrorCode = "GROUP_MOVE_INTO_DESCENDANT"
+	GROUPNOTFOUND                 ErrorCode = "GROUP_NOT_FOUND"
+	GROUPREORDERUNAVAILABLE       ErrorCode = "GROUP_REORDER_UNAVAILABLE"
+	GROUPROOTIMMUTABLE            ErrorCode = "GROUP_ROOT_IMMUTABLE"
+	GROUPSIBLINGLIMITEXCEEDED     ErrorCode = "GROUP_SIBLING_LIMIT_EXCEEDED"
+	GROUPSIBLINGNAMEDUPLICATED    ErrorCode = "GROUP_SIBLING_NAME_DUPLICATED"
+	GROUPTREEUNAVAILABLE          ErrorCode = "GROUP_TREE_UNAVAILABLE"
+	INTERNALERROR                 ErrorCode = "INTERNAL_ERROR"
+	METHODNOTALLOWED              ErrorCode = "METHOD_NOT_ALLOWED"
+	PERMISSIONDENIED              ErrorCode = "PERMISSION_DENIED"
+	PERMISSIONEXCEEDED            ErrorCode = "PERMISSION_EXCEEDED"
+	PERMISSIONUNKNOWN             ErrorCode = "PERMISSION_UNKNOWN"
+	PRICETEMPLATENAMEDUPLICATED   ErrorCode = "PRICE_TEMPLATE_NAME_DUPLICATED"
+	PRICETEMPLATENOTFOUND         ErrorCode = "PRICE_TEMPLATE_NOT_FOUND"
+	PRODUCTNOTFOUND               ErrorCode = "PRODUCT_NOT_FOUND"
+	PRODUCTSKUDUPLICATE           ErrorCode = "PRODUCT_SKU_DUPLICATE"
+	ROLEBUILTINPROTECTED          ErrorCode = "ROLE_BUILTIN_PROTECTED"
+	ROLECODEDUPLICATED            ErrorCode = "ROLE_CODE_DUPLICATED"
+	ROLEINUSE                     ErrorCode = "ROLE_IN_USE"
+	ROLENOTFOUND                  ErrorCode = "ROLE_NOT_FOUND"
+	ROLESYSTEMPROTECTED           ErrorCode = "ROLE_SYSTEM_PROTECTED"
+	ROUTENOTFOUND                 ErrorCode = "ROUTE_NOT_FOUND"
+	SERVICENOTREADY               ErrorCode = "SERVICE_NOT_READY"
+	STOREHASDEVICES               ErrorCode = "STORE_HAS_DEVICES"
+	STORENAMEDUPLICATED           ErrorCode = "STORE_NAME_DUPLICATED"
+	STORENOTFOUND                 ErrorCode = "STORE_NOT_FOUND"
+	UPLINKNOTREADY                ErrorCode = "UPLINK_NOT_READY"
+	VALIDATIONFAILED              ErrorCode = "VALIDATION_FAILED"
 )
 
 // Valid indicates whether the value is a known member of the ErrorCode enum.
@@ -214,6 +218,10 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case DEVICEUNBINDREASONINVALID:
 		return true
+	case DISPLAYTEMPLATENAMEDUPLICATED:
+		return true
+	case DISPLAYTEMPLATENOTFOUND:
+		return true
 	case GROUPCODEALREADYUSED:
 		return true
 	case GROUPCODEINVALID:
@@ -253,6 +261,10 @@ func (e ErrorCode) Valid() bool {
 	case PERMISSIONEXCEEDED:
 		return true
 	case PERMISSIONUNKNOWN:
+		return true
+	case PRICETEMPLATENAMEDUPLICATED:
+		return true
+	case PRICETEMPLATENOTFOUND:
 		return true
 	case PRODUCTNOTFOUND:
 		return true
@@ -332,6 +344,27 @@ const (
 func (e LoginResultTokenType) Valid() bool {
 	switch e {
 	case Bearer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PriceSource.
+const (
+	BASE     PriceSource = "BASE"
+	STORE    PriceSource = "STORE"
+	TEMPLATE PriceSource = "TEMPLATE"
+)
+
+// Valid indicates whether the value is a known member of the PriceSource enum.
+func (e PriceSource) Valid() bool {
+	switch e {
+	case BASE:
+		return true
+	case STORE:
+		return true
+	case TEMPLATE:
 		return true
 	default:
 		return false
@@ -494,6 +527,11 @@ type CreateDeviceRequest struct {
 	Name    *string            `json:"name,omitempty"`
 }
 
+// CreateDisplayTemplateRequest defines model for CreateDisplayTemplateRequest.
+type CreateDisplayTemplateRequest struct {
+	Name string `json:"name"`
+}
+
 // CreateGroupRequest defines model for CreateGroupRequest.
 type CreateGroupRequest struct {
 	// Code Optional explicit slot. Omit to let the server allocate the next free one.
@@ -505,6 +543,11 @@ type CreateGroupRequest struct {
 	Remark *string `json:"remark,omitempty"`
 }
 
+// CreatePriceTemplateRequest defines model for CreatePriceTemplateRequest.
+type CreatePriceTemplateRequest struct {
+	Name string `json:"name"`
+}
+
 // CreateProductRequest defines model for CreateProductRequest.
 type CreateProductRequest struct {
 	// CostCents Defaults to zero when omitted.
@@ -514,7 +557,9 @@ type CreateProductRequest struct {
 	GroupId    *openapi_types.UUID `json:"groupId,omitempty"`
 	Name       string              `json:"name"`
 	PriceCents int64               `json:"priceCents"`
-	Sku        string              `json:"sku"`
+
+	// Sku Unique inside the group. When omitted or blank, the server generates one from a Snowflake ID.
+	Sku *string `json:"sku,omitempty"`
 
 	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
 	Status *ProductStatus `json:"status,omitempty"`
@@ -719,6 +764,138 @@ type DeviceUnbindResult struct {
 	ServerTime     time.Time          `json:"serverTime"`
 }
 
+// DisplayTemplate defines model for DisplayTemplate.
+type DisplayTemplate struct {
+	// CategoryCount Number of categories configured in this template.
+	CategoryCount int                `json:"categoryCount"`
+	CreatedAt     time.Time          `json:"createdAt"`
+	GroupCode     string             `json:"groupCode"`
+	GroupId       openapi_types.UUID `json:"groupId"`
+	GroupName     string             `json:"groupName"`
+	Id            openapi_types.UUID `json:"id"`
+
+	// IsDefault True when this is the group's default display template. A store without an explicit binding falls back to its group's default, so at most one template per group carries this flag.
+	IsDefault bool `json:"isDefault"`
+
+	// ItemCount Number of product entries configured in this template.
+	ItemCount int    `json:"itemCount"`
+	Name      string `json:"name"`
+
+	// StoreCount Number of stores bound to this template within the caller's visible subtree.
+	StoreCount int       `json:"storeCount"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+}
+
+// DisplayTemplateCategory defines model for DisplayTemplateCategory.
+type DisplayTemplateCategory struct {
+	// CustomOrder When true, products in this category use their per-category sortOrder from categoryItems (dimension 3). When false, they follow the global product order (dimension 2) filtered to this category.
+	CustomOrder bool `json:"customOrder"`
+
+	// Id Client-generated identifier, stable across updates of the template.
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+
+	// SortOrder Position of this category in the category list (dimension 1).
+	SortOrder int `json:"sortOrder"`
+}
+
+// DisplayTemplateCategoryInput defines model for DisplayTemplateCategoryInput.
+type DisplayTemplateCategoryInput struct {
+	CustomOrder *bool              `json:"customOrder,omitempty"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+	SortOrder   int                `json:"sortOrder"`
+}
+
+// DisplayTemplateCategoryItem defines model for DisplayTemplateCategoryItem.
+type DisplayTemplateCategoryItem struct {
+	CategoryId openapi_types.UUID `json:"categoryId"`
+	ProductId  openapi_types.UUID `json:"productId"`
+
+	// SortOrder Position of this product inside its category (dimension 3). Null when the category has customOrder false, in which case the global order applies.
+	SortOrder *int `json:"sortOrder"`
+}
+
+// DisplayTemplateCategoryItemInput defines model for DisplayTemplateCategoryItemInput.
+type DisplayTemplateCategoryItemInput struct {
+	CategoryId openapi_types.UUID `json:"categoryId"`
+	ProductId  openapi_types.UUID `json:"productId"`
+	SortOrder  *int               `json:"sortOrder,omitempty"`
+}
+
+// DisplayTemplateDetail defines model for DisplayTemplateDetail.
+type DisplayTemplateDetail struct {
+	Categories    []DisplayTemplateCategory     `json:"categories"`
+	CategoryItems []DisplayTemplateCategoryItem `json:"categoryItems"`
+	CreatedAt     time.Time                     `json:"createdAt"`
+	GroupCode     string                        `json:"groupCode"`
+	GroupId       openapi_types.UUID            `json:"groupId"`
+	GroupName     string                        `json:"groupName"`
+	Id            openapi_types.UUID            `json:"id"`
+
+	// IsDefault True when this is the group's default display template.
+	IsDefault bool                  `json:"isDefault"`
+	Items     []DisplayTemplateItem `json:"items"`
+	Name      string                `json:"name"`
+	UpdatedAt time.Time             `json:"updatedAt"`
+}
+
+// DisplayTemplateDetailEnvelope defines model for DisplayTemplateDetailEnvelope.
+type DisplayTemplateDetailEnvelope struct {
+	Data DisplayTemplateDetail `json:"data"`
+	Ok   bool                  `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// DisplayTemplateItem defines model for DisplayTemplateItem.
+type DisplayTemplateItem struct {
+	Name      string             `json:"name"`
+	ProductId openapi_types.UUID `json:"productId"`
+	Sku       string             `json:"sku"`
+
+	// SortOrder Global position of this product when no category is selected (dimension 2).
+	SortOrder int `json:"sortOrder"`
+}
+
+// DisplayTemplateItemInput defines model for DisplayTemplateItemInput.
+type DisplayTemplateItemInput struct {
+	ProductId openapi_types.UUID `json:"productId"`
+	SortOrder int                `json:"sortOrder"`
+}
+
+// DisplayTemplatePage defines model for DisplayTemplatePage.
+type DisplayTemplatePage struct {
+	Items  []DisplayTemplate `json:"items"`
+	Limit  int               `json:"limit"`
+	Offset int               `json:"offset"`
+	Total  int               `json:"total"`
+}
+
+// DisplayTemplatePageEnvelope defines model for DisplayTemplatePageEnvelope.
+type DisplayTemplatePageEnvelope struct {
+	Data DisplayTemplatePage `json:"data"`
+	Ok   bool                `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// DisplayTemplateStores defines model for DisplayTemplateStores.
+type DisplayTemplateStores struct {
+	StoreIds []openapi_types.UUID `json:"storeIds"`
+}
+
+// DisplayTemplateStoresEnvelope defines model for DisplayTemplateStoresEnvelope.
+type DisplayTemplateStoresEnvelope struct {
+	Data DisplayTemplateStores `json:"data"`
+	Ok   bool                  `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // EmptyEnvelope defines model for EmptyEnvelope.
 type EmptyEnvelope struct {
 	Data map[string]interface{} `json:"data"`
@@ -893,6 +1070,112 @@ type PermissionListEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// PriceSource Which layer supplied the value in force: the product's base value, the store's bound template, or an override set directly on the store.
+type PriceSource string
+
+// PriceTemplate defines model for PriceTemplate.
+type PriceTemplate struct {
+	CreatedAt time.Time          `json:"createdAt"`
+	GroupCode string             `json:"groupCode"`
+	GroupId   openapi_types.UUID `json:"groupId"`
+	GroupName string             `json:"groupName"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// ItemCount Number of product entries configured in this template.
+	ItemCount int    `json:"itemCount"`
+	Name      string `json:"name"`
+
+	// StoreCount Number of stores bound to this template within the caller's visible subtree.
+	StoreCount int       `json:"storeCount"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+}
+
+// PriceTemplateDetail defines model for PriceTemplateDetail.
+type PriceTemplateDetail struct {
+	CreatedAt time.Time           `json:"createdAt"`
+	GroupCode string              `json:"groupCode"`
+	GroupId   openapi_types.UUID  `json:"groupId"`
+	GroupName string              `json:"groupName"`
+	Id        openapi_types.UUID  `json:"id"`
+	Items     []PriceTemplateItem `json:"items"`
+	Name      string              `json:"name"`
+	UpdatedAt time.Time           `json:"updatedAt"`
+}
+
+// PriceTemplateDetailEnvelope defines model for PriceTemplateDetailEnvelope.
+type PriceTemplateDetailEnvelope struct {
+	Data PriceTemplateDetail `json:"data"`
+	Ok   bool                `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// PriceTemplateEnvelope defines model for PriceTemplateEnvelope.
+type PriceTemplateEnvelope struct {
+	Data PriceTemplate `json:"data"`
+	Ok   bool          `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// PriceTemplateItem defines model for PriceTemplateItem.
+type PriceTemplateItem struct {
+	// BasePriceCents The product's own base price, in cents.
+	BasePriceCents int64 `json:"basePriceCents"`
+
+	// BaseTaxRateBp The product's own base tax rate, in basis points.
+	BaseTaxRateBp int    `json:"baseTaxRateBp"`
+	Name          string `json:"name"`
+
+	// PriceCents This template's price for the product, or null when it uses the base price.
+	PriceCents *int64             `json:"priceCents,omitempty"`
+	ProductId  openapi_types.UUID `json:"productId"`
+	Sku        string             `json:"sku"`
+
+	// TaxRateBp This template's tax rate for the product, or null when it uses the base rate.
+	TaxRateBp *int `json:"taxRateBp,omitempty"`
+}
+
+// PriceTemplateItemInput Set a price, a tax rate, or both for one product in this template. Both null is rejected. A null dimension means the template does not set that dimension and the product's base value applies.
+type PriceTemplateItemInput struct {
+	PriceCents *int64             `json:"priceCents,omitempty"`
+	ProductId  openapi_types.UUID `json:"productId"`
+	TaxRateBp  *int               `json:"taxRateBp,omitempty"`
+}
+
+// PriceTemplatePage defines model for PriceTemplatePage.
+type PriceTemplatePage struct {
+	Items  []PriceTemplate `json:"items"`
+	Limit  int             `json:"limit"`
+	Offset int             `json:"offset"`
+	Total  int             `json:"total"`
+}
+
+// PriceTemplatePageEnvelope defines model for PriceTemplatePageEnvelope.
+type PriceTemplatePageEnvelope struct {
+	Data PriceTemplatePage `json:"data"`
+	Ok   bool              `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// PriceTemplateStores defines model for PriceTemplateStores.
+type PriceTemplateStores struct {
+	StoreIds []openapi_types.UUID `json:"storeIds"`
+}
+
+// PriceTemplateStoresEnvelope defines model for PriceTemplateStoresEnvelope.
+type PriceTemplateStoresEnvelope struct {
+	Data PriceTemplateStores `json:"data"`
+	Ok   bool                `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // Product defines model for Product.
 type Product struct {
 	// CostCents What the product costs us, in cents. Zero means no cost has been entered yet. It is allowed to exceed `priceCents`: selling below cost is a real price, not a data error.
@@ -965,16 +1248,31 @@ type ProductPrice struct {
 	// OverrideTaxRateBp The tax rate this store charges instead, or null when it applies the base rate.
 	OverrideTaxRateBp *int `json:"overrideTaxRateBp,omitempty"`
 
-	// PriceCents The amount in force here - the override when present, the base price otherwise.
-	PriceCents int64              `json:"priceCents"`
-	StoreId    openapi_types.UUID `json:"storeId"`
-	StoreName  string             `json:"storeName"`
+	// PriceCents The amount in force here - store override, template, or base, in that order.
+	PriceCents int64 `json:"priceCents"`
+
+	// PriceSource Which layer supplied the value in force: the product's base value, the store's bound template, or an override set directly on the store.
+	PriceSource PriceSource        `json:"priceSource"`
+	StoreId     openapi_types.UUID `json:"storeId"`
+	StoreName   string             `json:"storeName"`
 
 	// StoreStatus DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 	StoreStatus StoreStatus `json:"storeStatus"`
 
-	// TaxRateBp The rate in force here - the override when present, the base rate otherwise.
+	// TaxRateBp The rate in force here - store override, template, or base, in that order.
 	TaxRateBp int `json:"taxRateBp"`
+
+	// TaxSource Which layer supplied the value in force: the product's base value, the store's bound template, or an override set directly on the store.
+	TaxSource PriceSource `json:"taxSource"`
+
+	// TemplateName Name of the template bound to this store, if any.
+	TemplateName *string `json:"templateName,omitempty"`
+
+	// TemplatePriceCents The bound template's price for this product, or null when the template sets none.
+	TemplatePriceCents *int64 `json:"templatePriceCents,omitempty"`
+
+	// TemplateTaxRateBp The bound template's tax rate for this product, or null when the template sets none.
+	TemplateTaxRateBp *int `json:"templateTaxRateBp,omitempty"`
 }
 
 // ProductPricePage defines model for ProductPricePage.
@@ -1091,13 +1389,33 @@ type SetDeviceStoreRequest struct {
 	StoreId openapi_types.UUID `json:"storeId"`
 }
 
-// SetStorePriceRequest defines model for SetStorePriceRequest.
-type SetStorePriceRequest struct {
-	// PriceCents Integer cents. The only accepted form - a decimal or a string is rejected, because "8.7" times a hundred is 869 on one machine and 870 on another.
-	PriceCents int64 `json:"priceCents"`
+// SetDisplayTemplateStoresRequest defines model for SetDisplayTemplateStoresRequest.
+type SetDisplayTemplateStoresRequest struct {
+	StoreIds []openapi_types.UUID `json:"storeIds"`
+}
 
-	// TaxRateBp This store's tax rate, in integer basis points. Present with a value, the store charges its own rate; null or absent, the row's tax override is cleared and the product's base rate applies.
+// SetPriceTemplateStoresRequest defines model for SetPriceTemplateStoresRequest.
+type SetPriceTemplateStoresRequest struct {
+	StoreIds []openapi_types.UUID `json:"storeIds"`
+}
+
+// SetStoreDisplayTemplateRequest defines model for SetStoreDisplayTemplateRequest.
+type SetStoreDisplayTemplateRequest struct {
+	TemplateId *openapi_types.UUID `json:"templateId"`
+}
+
+// SetStorePriceRequest Price and tax rate are independent overrides. Give either one or both; a null or absent field only clears that dimension's store override, leaving the other untouched and letting the cleared dimension fall through to the template or the product's base value. Both absent is rejected.
+type SetStorePriceRequest struct {
+	// PriceCents Integer cents. The only accepted form - a decimal or a string is rejected, because "8.7" times a hundred is 869 on one machine and 870 on another. Null or absent clears this store's price override only.
+	PriceCents *int64 `json:"priceCents,omitempty"`
+
+	// TaxRateBp This store's tax rate, in integer basis points.             Null or absent clears only this store's tax override; the template or the product's base rate applies.
 	TaxRateBp *int `json:"taxRateBp,omitempty"`
+}
+
+// SetStorePriceTemplateRequest defines model for SetStorePriceTemplateRequest.
+type SetStorePriceTemplateRequest struct {
+	TemplateId *openapi_types.UUID `json:"templateId"`
 }
 
 // Store defines model for Store.
@@ -1108,17 +1426,50 @@ type Store struct {
 	Contact   string    `json:"contact"`
 	CreatedAt time.Time `json:"createdAt"`
 
+	// DefaultDisplayTemplateName Name of the store's group default display template, in force when the store has no explicit binding. Null when the group has no default.
+	DefaultDisplayTemplateName *string `json:"defaultDisplayTemplateName,omitempty"`
+
 	// DeviceCount Machines installed in this store right now, not counting retired ones.
-	DeviceCount int                `json:"deviceCount"`
-	GroupCode   string             `json:"groupCode"`
-	GroupId     openapi_types.UUID `json:"groupId"`
-	GroupName   string             `json:"groupName"`
-	Id          openapi_types.UUID `json:"id"`
-	Name        string             `json:"name"`
+	DeviceCount int `json:"deviceCount"`
+
+	// DisplayTemplateId Display template currently bound to this store, or null when none.
+	DisplayTemplateId *openapi_types.UUID `json:"displayTemplateId,omitempty"`
+
+	// DisplayTemplateName Name of the bound display template, visible even when bound by a parent group.
+	DisplayTemplateName *string            `json:"displayTemplateName,omitempty"`
+	GroupCode           string             `json:"groupCode"`
+	GroupId             openapi_types.UUID `json:"groupId"`
+	GroupName           string             `json:"groupName"`
+	Id                  openapi_types.UUID `json:"id"`
+	Name                string             `json:"name"`
+
+	// PriceTemplateId Price template currently bound to this store, or null when none.
+	PriceTemplateId *openapi_types.UUID `json:"priceTemplateId,omitempty"`
+
+	// PriceTemplateName Name of the bound price template, visible even when bound by a parent group.
+	PriceTemplateName *string `json:"priceTemplateName,omitempty"`
 
 	// Status DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 	Status    StoreStatus `json:"status"`
 	UpdatedAt time.Time   `json:"updatedAt"`
+}
+
+// StoreDisplay defines model for StoreDisplay.
+type StoreDisplay struct {
+	Categories    []DisplayTemplateCategory     `json:"categories"`
+	CategoryItems []DisplayTemplateCategoryItem `json:"categoryItems"`
+	Items         []DisplayTemplateItem         `json:"items"`
+	TemplateId    *openapi_types.UUID           `json:"templateId"`
+	TemplateName  *string                       `json:"templateName"`
+}
+
+// StoreDisplayEnvelope defines model for StoreDisplayEnvelope.
+type StoreDisplayEnvelope struct {
+	Data StoreDisplay `json:"data"`
+	Ok   bool         `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
 }
 
 // StoreEnvelope defines model for StoreEnvelope.
@@ -1165,16 +1516,31 @@ type StorePrice struct {
 	// OverrideCents What this store charges, if it overrides. Null means the base price applies.
 	OverrideCents *int64 `json:"overrideCents,omitempty"`
 
-	// OverrideTaxRateBp The tax rate this store charges instead, or null when the base rate applies.
+	// OverrideTaxRateBp The tax rate this store charges instead, or null when no store-level rate is set.
 	OverrideTaxRateBp *int `json:"overrideTaxRateBp,omitempty"`
 
-	// PriceCents The amount actually charged here - the override when present, the base price otherwise.
-	PriceCents int64              `json:"priceCents"`
-	ProductId  openapi_types.UUID `json:"productId"`
-	Sku        string             `json:"sku"`
+	// PriceCents The amount actually charged here - store override, template, or base, in that order.
+	PriceCents int64 `json:"priceCents"`
 
-	// TaxRateBp The rate actually applied here - the override when present, the base rate otherwise.
+	// PriceSource Which layer supplied the value in force: the product's base value, the store's bound template, or an override set directly on the store.
+	PriceSource PriceSource        `json:"priceSource"`
+	ProductId   openapi_types.UUID `json:"productId"`
+	Sku         string             `json:"sku"`
+
+	// TaxRateBp The rate in force here - store override, template, or base, in that order.
 	TaxRateBp int `json:"taxRateBp"`
+
+	// TaxSource Which layer supplied the value in force: the product's base value, the store's bound template, or an override set directly on the store.
+	TaxSource PriceSource `json:"taxSource"`
+
+	// TemplateName Name of the template bound to this store, if any. Read across the group boundary on purpose so an operator can tell where an inherited price came from.
+	TemplateName *string `json:"templateName,omitempty"`
+
+	// TemplatePriceCents The bound template's price for this product, or null when the template sets none.
+	TemplatePriceCents *int64 `json:"templatePriceCents,omitempty"`
+
+	// TemplateTaxRateBp The bound template's tax rate for this product, or null when the template sets none.
+	TemplateTaxRateBp *int `json:"templateTaxRateBp,omitempty"`
 }
 
 // StorePricePage defines model for StorePricePage.
@@ -1215,6 +1581,19 @@ type UpdateDeviceRequest struct {
 	Name      *string          `json:"name,omitempty"`
 }
 
+// UpdateDisplayTemplateRequest defines model for UpdateDisplayTemplateRequest.
+type UpdateDisplayTemplateRequest struct {
+	// Categories Replaces all categories of the template.
+	Categories *[]DisplayTemplateCategoryInput `json:"categories,omitempty"`
+
+	// CategoryItems Replaces category membership and per-category ordering.
+	CategoryItems *[]DisplayTemplateCategoryItemInput `json:"categoryItems,omitempty"`
+
+	// Items Replaces the global product order of the template.
+	Items *[]DisplayTemplateItemInput `json:"items,omitempty"`
+	Name  *string                     `json:"name,omitempty"`
+}
+
 // UpdateGroupRequest defines model for UpdateGroupRequest.
 type UpdateGroupRequest struct {
 	Name   *string `json:"name,omitempty"`
@@ -1222,6 +1601,13 @@ type UpdateGroupRequest struct {
 
 	// Status A disabled group rejects login for every account inside it.
 	Status *GroupStatus `json:"status,omitempty"`
+}
+
+// UpdatePriceTemplateRequest defines model for UpdatePriceTemplateRequest.
+type UpdatePriceTemplateRequest struct {
+	// Items Replaces the entire entry set of the template.
+	Items *[]PriceTemplateItemInput `json:"items,omitempty"`
+	Name  *string                   `json:"name,omitempty"`
 }
 
 // UpdateProductRequest defines model for UpdateProductRequest.
@@ -1283,6 +1669,9 @@ type RoleId = openapi_types.UUID
 // StoreId defines model for StoreId.
 type StoreId = openapi_types.UUID
 
+// TemplateId defines model for TemplateId.
+type TemplateId = openapi_types.UUID
+
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse = ErrorEnvelope
 
@@ -1330,6 +1719,22 @@ type ListDevicesParams struct {
 // ListDeviceBindingsParams defines parameters for ListDeviceBindings.
 type ListDeviceBindingsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListDisplayTemplatesParams defines parameters for ListDisplayTemplates.
+type ListDisplayTemplatesParams struct {
+	// Keyword Case-insensitive match on template name.
+	Keyword *string `form:"keyword,omitempty" json:"keyword,omitempty"`
+	Offset  *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListPriceTemplatesParams defines parameters for ListPriceTemplates.
+type ListPriceTemplatesParams struct {
+	// Keyword Case-insensitive match on template name.
+	Keyword *string `form:"keyword,omitempty" json:"keyword,omitempty"`
+	Offset  *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ListProductsParams defines parameters for ListProducts.
@@ -1411,6 +1816,15 @@ type UpdateDeviceJSONRequestBody = UpdateDeviceRequest
 // SetDeviceStoreJSONRequestBody defines body for SetDeviceStore for application/json ContentType.
 type SetDeviceStoreJSONRequestBody = SetDeviceStoreRequest
 
+// CreateDisplayTemplateJSONRequestBody defines body for CreateDisplayTemplate for application/json ContentType.
+type CreateDisplayTemplateJSONRequestBody = CreateDisplayTemplateRequest
+
+// UpdateDisplayTemplateJSONRequestBody defines body for UpdateDisplayTemplate for application/json ContentType.
+type UpdateDisplayTemplateJSONRequestBody = UpdateDisplayTemplateRequest
+
+// SetDisplayTemplateStoresJSONRequestBody defines body for SetDisplayTemplateStores for application/json ContentType.
+type SetDisplayTemplateStoresJSONRequestBody = SetDisplayTemplateStoresRequest
+
 // CreateGroupJSONRequestBody defines body for CreateGroup for application/json ContentType.
 type CreateGroupJSONRequestBody = CreateGroupRequest
 
@@ -1422,6 +1836,15 @@ type MoveGroupJSONRequestBody = MoveGroupRequest
 
 // ReorderGroupJSONRequestBody defines body for ReorderGroup for application/json ContentType.
 type ReorderGroupJSONRequestBody = ReorderGroupRequest
+
+// CreatePriceTemplateJSONRequestBody defines body for CreatePriceTemplate for application/json ContentType.
+type CreatePriceTemplateJSONRequestBody = CreatePriceTemplateRequest
+
+// UpdatePriceTemplateJSONRequestBody defines body for UpdatePriceTemplate for application/json ContentType.
+type UpdatePriceTemplateJSONRequestBody = UpdatePriceTemplateRequest
+
+// SetPriceTemplateStoresJSONRequestBody defines body for SetPriceTemplateStores for application/json ContentType.
+type SetPriceTemplateStoresJSONRequestBody = SetPriceTemplateStoresRequest
 
 // CreateProductJSONRequestBody defines body for CreateProduct for application/json ContentType.
 type CreateProductJSONRequestBody = CreateProductRequest
@@ -1440,6 +1863,12 @@ type CreateStoreJSONRequestBody = CreateStoreRequest
 
 // UpdateStoreJSONRequestBody defines body for UpdateStore for application/json ContentType.
 type UpdateStoreJSONRequestBody = UpdateStoreRequest
+
+// SetStoreDisplayTemplateJSONRequestBody defines body for SetStoreDisplayTemplate for application/json ContentType.
+type SetStoreDisplayTemplateJSONRequestBody = SetStoreDisplayTemplateRequest
+
+// SetStorePriceTemplateJSONRequestBody defines body for SetStorePriceTemplate for application/json ContentType.
+type SetStorePriceTemplateJSONRequestBody = SetStorePriceTemplateRequest
 
 // SetStorePriceJSONRequestBody defines body for SetStorePrice for application/json ContentType.
 type SetStorePriceJSONRequestBody = SetStorePriceRequest
@@ -1874,6 +2303,110 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
 	SetDeviceStore(ctx context.Context, deviceId DeviceId, body SetDeviceStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListDisplayTemplates Display templates owned by the caller's own group
+	//
+	// Only templates whose group is exactly the caller's group are listed. A parent
+	// group does not see its children's templates and a child does not see its
+	// parent's, even when the parent has bound its own template to the child's stores.
+	//
+	// Corresponds with GET /api/v1/display-templates (the `ListDisplayTemplates` operationId).
+	ListDisplayTemplates(ctx context.Context, params *ListDisplayTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDisplayTemplateWithBody Create a display template in the caller's own group
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+	CreateDisplayTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDisplayTemplate Create a display template in the caller's own group
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+	CreateDisplayTemplate(ctx context.Context, body CreateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDisplayTemplate Delete a display template and detach it from every store
+	//
+	// Corresponds with DELETE /api/v1/display-templates/{templateId} (the `DeleteDisplayTemplate` operationId).
+	DeleteDisplayTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDisplayTemplate One display template with its categories and product ordering
+	//
+	// Corresponds with GET /api/v1/display-templates/{templateId} (the `GetDisplayTemplate` operationId).
+	GetDisplayTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDisplayTemplateWithBody Rename a display template or replace its categories, items and category items
+	//
+	// Each supplied field replaces the whole corresponding set in one request, so a
+	// template never sits half updated. `categories` replaces all categories, `items`
+	// replaces the global product order, and `categoryItems` replaces category membership
+	// and per-category ordering. A category whose `customOrder` is false ignores its
+	// category items' `sortOrder` and keeps the global order among its products.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+	UpdateDisplayTemplateWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDisplayTemplate Rename a display template or replace its categories, items and category items
+	//
+	// Each supplied field replaces the whole corresponding set in one request, so a
+	// template never sits half updated. `categories` replaces all categories, `items`
+	// replaces the global product order, and `categoryItems` replaces category membership
+	// and per-category ordering. A category whose `customOrder` is false ignores its
+	// category items' `sortOrder` and keeps the global order among its products.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+	UpdateDisplayTemplate(ctx context.Context, templateId TemplateId, body UpdateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ClearDisplayTemplateDefault Remove this template's group default flag
+	//
+	// The template must belong to the caller's own group. Clearing the flag leaves the group without a default, so stores without an explicit binding resolve to an empty layout until another template is made default.
+	//
+	// Corresponds with DELETE /api/v1/display-templates/{templateId}/default (the `ClearDisplayTemplateDefault` operationId).
+	ClearDisplayTemplateDefault(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetDisplayTemplateDefault Make this template the group's default display template
+	//
+	// The template must belong to the caller's own group. At most one template per group is the default; making this one default clears the previous holder. A store without an explicit binding resolves its layout through its group's default template.
+	//
+	// Corresponds with PUT /api/v1/display-templates/{templateId}/default (the `SetDisplayTemplateDefault` operationId).
+	SetDisplayTemplateDefault(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDisplayTemplateStores Stores bound to this display template inside the caller's visible subtree
+	//
+	// Corresponds with GET /api/v1/display-templates/{templateId}/stores (the `ListDisplayTemplateStores` operationId).
+	ListDisplayTemplateStores(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetDisplayTemplateStoresWithBody Bind this display template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's store,
+	// a child can only bind its own template to stores it can see. A store can hold at
+	// most one display template; submitting an id detaches it from any previous one.
+	// This is independent of the store's price template.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+	SetDisplayTemplateStoresWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetDisplayTemplateStores Bind this display template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's store,
+	// a child can only bind its own template to stores it can see. A store can hold at
+	// most one display template; submitting an id detaches it from any previous one.
+	// This is independent of the store's price template.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+	SetDisplayTemplateStores(ctx context.Context, templateId TemplateId, body SetDisplayTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CreateGroupWithBody Create a child group
 	//
 	// When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -1990,6 +2523,93 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/permissions (the `ListPermissions` operationId).
 	ListPermissions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPriceTemplates Templates owned by the caller's own group
+	//
+	// Only templates whose group is exactly the caller's group are listed. A parent
+	// group does not see its children's templates and a child does not see its
+	// parent's, even when the parent has bound its own template to the child's stores.
+	//
+	// Corresponds with GET /api/v1/price-templates (the `ListPriceTemplates` operationId).
+	ListPriceTemplates(ctx context.Context, params *ListPriceTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreatePriceTemplateWithBody Create a template in the caller's own group
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+	CreatePriceTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreatePriceTemplate Create a template in the caller's own group
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+	CreatePriceTemplate(ctx context.Context, body CreatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeletePriceTemplate Delete a template and detach it from every store
+	//
+	// Corresponds with DELETE /api/v1/price-templates/{templateId} (the `DeletePriceTemplate` operationId).
+	DeletePriceTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPriceTemplate One template with its product entries
+	//
+	// Corresponds with GET /api/v1/price-templates/{templateId} (the `GetPriceTemplate` operationId).
+	GetPriceTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdatePriceTemplateWithBody Rename a template or replace its product entries
+	//
+	// `items` replaces the whole entry set in one request, so a template never sits
+	// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+	// means that dimension falls through to the product's base value.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+	UpdatePriceTemplateWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdatePriceTemplate Rename a template or replace its product entries
+	//
+	// `items` replaces the whole entry set in one request, so a template never sits
+	// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+	// means that dimension falls through to the product's base value.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+	UpdatePriceTemplate(ctx context.Context, templateId TemplateId, body UpdatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPriceTemplateStores Stores bound to this template inside the caller's visible subtree
+	//
+	// A parent binding its template to a child's store sees that store here; a child
+	// never sees the parent's template at all.
+	//
+	// Corresponds with GET /api/v1/price-templates/{templateId}/stores (the `ListPriceTemplateStores` operationId).
+	ListPriceTemplateStores(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetPriceTemplateStoresWithBody Bind this template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's
+	// store, a child can only bind its own template to stores it can see. A store can
+	// hold at most one template; submitting an id detaches it from any previous one.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+	SetPriceTemplateStoresWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetPriceTemplateStores Bind this template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's
+	// store, a child can only bind its own template to stores it can see. A store can
+	// hold at most one template; submitting an id detaches it from any previous one.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+	SetPriceTemplateStores(ctx context.Context, templateId TemplateId, body SetPriceTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListProducts List products inside the visible subtree
 	//
@@ -2192,6 +2812,59 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
 	UpdateStore(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetStoreDisplay The display layout this store uses
+	//
+	// Returns the categories and product ordering defined by the template bound to this
+	// store, or empty arrays when the store has no display template. The template defines
+	// categories and ordering only, not an assortment: which products are actually on sale
+	// is a separate concern, so all template items are returned here. The terminal applies
+	// the ordering rules and chooses its own layout.
+	//
+	// Categories are ordered by `sortOrder`; `items` are ordered by their global
+	// `sortOrder` (dimension 2); `categoryItems` carries category membership and, for a
+	// category with `customOrder` true, the per-category `sortOrder` (dimension 3). For a
+	// category with `customOrder` false, `sortOrder` is null and the terminal keeps the
+	// global order among that category's products.
+	//
+	// Corresponds with GET /api/v1/stores/{storeId}/display (the `GetStoreDisplay` operationId).
+	GetStoreDisplay(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStoreDisplayTemplateWithBody Bind a display template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+	SetStoreDisplayTemplateWithBody(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStoreDisplayTemplate Bind a display template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+	SetStoreDisplayTemplate(ctx context.Context, storeId StoreId, body SetStoreDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStorePriceTemplateWithBody Bind a price template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+	SetStorePriceTemplateWithBody(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStorePriceTemplate Bind a price template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+	SetStorePriceTemplate(ctx context.Context, storeId StoreId, body SetStorePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListStorePrices The price list this store sells at
 	//
@@ -2927,6 +3600,230 @@ func (c *Client) SetDeviceStore(ctx context.Context, deviceId DeviceId, body Set
 	return c.Client.Do(req)
 }
 
+// ListDisplayTemplates Display templates owned by the caller's own group
+//
+// Only templates whose group is exactly the caller's group are listed. A parent
+// group does not see its children's templates and a child does not see its
+// parent's, even when the parent has bound its own template to the child's stores.
+//
+// Corresponds with GET /api/v1/display-templates (the `ListDisplayTemplates` operationId).
+func (c *Client) ListDisplayTemplates(ctx context.Context, params *ListDisplayTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDisplayTemplatesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateDisplayTemplateWithBody Create a display template in the caller's own group
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+func (c *Client) CreateDisplayTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDisplayTemplateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateDisplayTemplate Create a display template in the caller's own group
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+func (c *Client) CreateDisplayTemplate(ctx context.Context, body CreateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDisplayTemplateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteDisplayTemplate Delete a display template and detach it from every store
+//
+// Corresponds with DELETE /api/v1/display-templates/{templateId} (the `DeleteDisplayTemplate` operationId).
+func (c *Client) DeleteDisplayTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDisplayTemplateRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDisplayTemplate One display template with its categories and product ordering
+//
+// Corresponds with GET /api/v1/display-templates/{templateId} (the `GetDisplayTemplate` operationId).
+func (c *Client) GetDisplayTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDisplayTemplateRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDisplayTemplateWithBody Rename a display template or replace its categories, items and category items
+//
+// Each supplied field replaces the whole corresponding set in one request, so a
+// template never sits half updated. `categories` replaces all categories, `items`
+// replaces the global product order, and `categoryItems` replaces category membership
+// and per-category ordering. A category whose `customOrder` is false ignores its
+// category items' `sortOrder` and keeps the global order among its products.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+func (c *Client) UpdateDisplayTemplateWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDisplayTemplateRequestWithBody(c.Server, templateId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDisplayTemplate Rename a display template or replace its categories, items and category items
+//
+// Each supplied field replaces the whole corresponding set in one request, so a
+// template never sits half updated. `categories` replaces all categories, `items`
+// replaces the global product order, and `categoryItems` replaces category membership
+// and per-category ordering. A category whose `customOrder` is false ignores its
+// category items' `sortOrder` and keeps the global order among its products.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+func (c *Client) UpdateDisplayTemplate(ctx context.Context, templateId TemplateId, body UpdateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDisplayTemplateRequest(c.Server, templateId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ClearDisplayTemplateDefault Remove this template's group default flag
+//
+// The template must belong to the caller's own group. Clearing the flag leaves the group without a default, so stores without an explicit binding resolve to an empty layout until another template is made default.
+//
+// Corresponds with DELETE /api/v1/display-templates/{templateId}/default (the `ClearDisplayTemplateDefault` operationId).
+func (c *Client) ClearDisplayTemplateDefault(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewClearDisplayTemplateDefaultRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetDisplayTemplateDefault Make this template the group's default display template
+//
+// The template must belong to the caller's own group. At most one template per group is the default; making this one default clears the previous holder. A store without an explicit binding resolves its layout through its group's default template.
+//
+// Corresponds with PUT /api/v1/display-templates/{templateId}/default (the `SetDisplayTemplateDefault` operationId).
+func (c *Client) SetDisplayTemplateDefault(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetDisplayTemplateDefaultRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListDisplayTemplateStores Stores bound to this display template inside the caller's visible subtree
+//
+// Corresponds with GET /api/v1/display-templates/{templateId}/stores (the `ListDisplayTemplateStores` operationId).
+func (c *Client) ListDisplayTemplateStores(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDisplayTemplateStoresRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetDisplayTemplateStoresWithBody Bind this display template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's store,
+// a child can only bind its own template to stores it can see. A store can hold at
+// most one display template; submitting an id detaches it from any previous one.
+// This is independent of the store's price template.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+func (c *Client) SetDisplayTemplateStoresWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetDisplayTemplateStoresRequestWithBody(c.Server, templateId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetDisplayTemplateStores Bind this display template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's store,
+// a child can only bind its own template to stores it can see. A store can hold at
+// most one display template; submitting an id detaches it from any previous one.
+// This is independent of the store's price template.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+func (c *Client) SetDisplayTemplateStores(ctx context.Context, templateId TemplateId, body SetDisplayTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetDisplayTemplateStoresRequest(c.Server, templateId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CreateGroupWithBody Create a child group
 //
 // When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -3164,6 +4061,193 @@ func (c *Client) GetIntegrationInfo(ctx context.Context, reqEditors ...RequestEd
 // Corresponds with GET /api/v1/permissions (the `ListPermissions` operationId).
 func (c *Client) ListPermissions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListPermissionsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListPriceTemplates Templates owned by the caller's own group
+//
+// Only templates whose group is exactly the caller's group are listed. A parent
+// group does not see its children's templates and a child does not see its
+// parent's, even when the parent has bound its own template to the child's stores.
+//
+// Corresponds with GET /api/v1/price-templates (the `ListPriceTemplates` operationId).
+func (c *Client) ListPriceTemplates(ctx context.Context, params *ListPriceTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPriceTemplatesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreatePriceTemplateWithBody Create a template in the caller's own group
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+func (c *Client) CreatePriceTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreatePriceTemplateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreatePriceTemplate Create a template in the caller's own group
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+func (c *Client) CreatePriceTemplate(ctx context.Context, body CreatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreatePriceTemplateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeletePriceTemplate Delete a template and detach it from every store
+//
+// Corresponds with DELETE /api/v1/price-templates/{templateId} (the `DeletePriceTemplate` operationId).
+func (c *Client) DeletePriceTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeletePriceTemplateRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPriceTemplate One template with its product entries
+//
+// Corresponds with GET /api/v1/price-templates/{templateId} (the `GetPriceTemplate` operationId).
+func (c *Client) GetPriceTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPriceTemplateRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdatePriceTemplateWithBody Rename a template or replace its product entries
+//
+// `items` replaces the whole entry set in one request, so a template never sits
+// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+// means that dimension falls through to the product's base value.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+func (c *Client) UpdatePriceTemplateWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePriceTemplateRequestWithBody(c.Server, templateId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdatePriceTemplate Rename a template or replace its product entries
+//
+// `items` replaces the whole entry set in one request, so a template never sits
+// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+// means that dimension falls through to the product's base value.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+func (c *Client) UpdatePriceTemplate(ctx context.Context, templateId TemplateId, body UpdatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePriceTemplateRequest(c.Server, templateId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListPriceTemplateStores Stores bound to this template inside the caller's visible subtree
+//
+// A parent binding its template to a child's store sees that store here; a child
+// never sees the parent's template at all.
+//
+// Corresponds with GET /api/v1/price-templates/{templateId}/stores (the `ListPriceTemplateStores` operationId).
+func (c *Client) ListPriceTemplateStores(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPriceTemplateStoresRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetPriceTemplateStoresWithBody Bind this template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's
+// store, a child can only bind its own template to stores it can see. A store can
+// hold at most one template; submitting an id detaches it from any previous one.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+func (c *Client) SetPriceTemplateStoresWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetPriceTemplateStoresRequestWithBody(c.Server, templateId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetPriceTemplateStores Bind this template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's
+// store, a child can only bind its own template to stores it can see. A store can
+// hold at most one template; submitting an id detaches it from any previous one.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+func (c *Client) SetPriceTemplateStores(ctx context.Context, templateId TemplateId, body SetPriceTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetPriceTemplateStoresRequest(c.Server, templateId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3576,6 +4660,109 @@ func (c *Client) UpdateStoreWithBody(ctx context.Context, storeId StoreId, conte
 // Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
 func (c *Client) UpdateStore(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateStoreRequest(c.Server, storeId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetStoreDisplay The display layout this store uses
+//
+// Returns the categories and product ordering defined by the template bound to this
+// store, or empty arrays when the store has no display template. The template defines
+// categories and ordering only, not an assortment: which products are actually on sale
+// is a separate concern, so all template items are returned here. The terminal applies
+// the ordering rules and chooses its own layout.
+//
+// Categories are ordered by `sortOrder`; `items` are ordered by their global
+// `sortOrder` (dimension 2); `categoryItems` carries category membership and, for a
+// category with `customOrder` true, the per-category `sortOrder` (dimension 3). For a
+// category with `customOrder` false, `sortOrder` is null and the terminal keeps the
+// global order among that category's products.
+//
+// Corresponds with GET /api/v1/stores/{storeId}/display (the `GetStoreDisplay` operationId).
+func (c *Client) GetStoreDisplay(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetStoreDisplayRequest(c.Server, storeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStoreDisplayTemplateWithBody Bind a display template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+func (c *Client) SetStoreDisplayTemplateWithBody(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStoreDisplayTemplateRequestWithBody(c.Server, storeId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStoreDisplayTemplate Bind a display template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+func (c *Client) SetStoreDisplayTemplate(ctx context.Context, storeId StoreId, body SetStoreDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStoreDisplayTemplateRequest(c.Server, storeId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStorePriceTemplateWithBody Bind a price template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+func (c *Client) SetStorePriceTemplateWithBody(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStorePriceTemplateRequestWithBody(c.Server, storeId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStorePriceTemplate Bind a price template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+func (c *Client) SetStorePriceTemplate(ctx context.Context, storeId StoreId, body SetStorePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStorePriceTemplateRequest(c.Server, storeId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4712,6 +5899,388 @@ func NewSetDeviceStoreRequestWithBody(server string, deviceId DeviceId, contentT
 	return req, nil
 }
 
+// NewListDisplayTemplatesRequest constructs an http.Request for the ListDisplayTemplates method
+func NewListDisplayTemplatesRequest(server string, params *ListDisplayTemplatesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateDisplayTemplateRequest calls the generic CreateDisplayTemplate builder with application/json body
+func NewCreateDisplayTemplateRequest(server string, body CreateDisplayTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateDisplayTemplateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateDisplayTemplateRequestWithBody constructs an http.Request for the CreateDisplayTemplate method, with any body, and a specified content type
+func NewCreateDisplayTemplateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteDisplayTemplateRequest constructs an http.Request for the DeleteDisplayTemplate method
+func NewDeleteDisplayTemplateRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetDisplayTemplateRequest constructs an http.Request for the GetDisplayTemplate method
+func NewGetDisplayTemplateRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateDisplayTemplateRequest calls the generic UpdateDisplayTemplate builder with application/json body
+func NewUpdateDisplayTemplateRequest(server string, templateId TemplateId, body UpdateDisplayTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDisplayTemplateRequestWithBody(server, templateId, "application/json", bodyReader)
+}
+
+// NewUpdateDisplayTemplateRequestWithBody constructs an http.Request for the UpdateDisplayTemplate method, with any body, and a specified content type
+func NewUpdateDisplayTemplateRequestWithBody(server string, templateId TemplateId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewClearDisplayTemplateDefaultRequest constructs an http.Request for the ClearDisplayTemplateDefault method
+func NewClearDisplayTemplateDefaultRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s/default", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetDisplayTemplateDefaultRequest constructs an http.Request for the SetDisplayTemplateDefault method
+func NewSetDisplayTemplateDefaultRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s/default", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListDisplayTemplateStoresRequest constructs an http.Request for the ListDisplayTemplateStores method
+func NewListDisplayTemplateStoresRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s/stores", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetDisplayTemplateStoresRequest calls the generic SetDisplayTemplateStores builder with application/json body
+func NewSetDisplayTemplateStoresRequest(server string, templateId TemplateId, body SetDisplayTemplateStoresJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetDisplayTemplateStoresRequestWithBody(server, templateId, "application/json", bodyReader)
+}
+
+// NewSetDisplayTemplateStoresRequestWithBody constructs an http.Request for the SetDisplayTemplateStores method, with any body, and a specified content type
+func NewSetDisplayTemplateStoresRequestWithBody(server string, templateId TemplateId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/display-templates/%s/stores", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewCreateGroupRequest calls the generic CreateGroup builder with application/json body
 func NewCreateGroupRequest(server string, body CreateGroupJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -5038,6 +6607,320 @@ func NewListPermissionsRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListPriceTemplatesRequest constructs an http.Request for the ListPriceTemplates method
+func NewListPriceTemplatesRequest(server string, params *ListPriceTemplatesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreatePriceTemplateRequest calls the generic CreatePriceTemplate builder with application/json body
+func NewCreatePriceTemplateRequest(server string, body CreatePriceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreatePriceTemplateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreatePriceTemplateRequestWithBody constructs an http.Request for the CreatePriceTemplate method, with any body, and a specified content type
+func NewCreatePriceTemplateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeletePriceTemplateRequest constructs an http.Request for the DeletePriceTemplate method
+func NewDeletePriceTemplateRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPriceTemplateRequest constructs an http.Request for the GetPriceTemplate method
+func NewGetPriceTemplateRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdatePriceTemplateRequest calls the generic UpdatePriceTemplate builder with application/json body
+func NewUpdatePriceTemplateRequest(server string, templateId TemplateId, body UpdatePriceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdatePriceTemplateRequestWithBody(server, templateId, "application/json", bodyReader)
+}
+
+// NewUpdatePriceTemplateRequestWithBody constructs an http.Request for the UpdatePriceTemplate method, with any body, and a specified content type
+func NewUpdatePriceTemplateRequestWithBody(server string, templateId TemplateId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListPriceTemplateStoresRequest constructs an http.Request for the ListPriceTemplateStores method
+func NewListPriceTemplateStoresRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates/%s/stores", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetPriceTemplateStoresRequest calls the generic SetPriceTemplateStores builder with application/json body
+func NewSetPriceTemplateStoresRequest(server string, templateId TemplateId, body SetPriceTemplateStoresJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetPriceTemplateStoresRequestWithBody(server, templateId, "application/json", bodyReader)
+}
+
+// NewSetPriceTemplateStoresRequestWithBody constructs an http.Request for the SetPriceTemplateStores method, with any body, and a specified content type
+func NewSetPriceTemplateStoresRequestWithBody(server string, templateId TemplateId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/price-templates/%s/stores", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -5813,6 +7696,134 @@ func NewUpdateStoreRequestWithBody(server string, storeId StoreId, contentType s
 	return req, nil
 }
 
+// NewGetStoreDisplayRequest constructs an http.Request for the GetStoreDisplay method
+func NewGetStoreDisplayRequest(server string, storeId StoreId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s/display", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetStoreDisplayTemplateRequest calls the generic SetStoreDisplayTemplate builder with application/json body
+func NewSetStoreDisplayTemplateRequest(server string, storeId StoreId, body SetStoreDisplayTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetStoreDisplayTemplateRequestWithBody(server, storeId, "application/json", bodyReader)
+}
+
+// NewSetStoreDisplayTemplateRequestWithBody constructs an http.Request for the SetStoreDisplayTemplate method, with any body, and a specified content type
+func NewSetStoreDisplayTemplateRequestWithBody(server string, storeId StoreId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s/display-template", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSetStorePriceTemplateRequest calls the generic SetStorePriceTemplate builder with application/json body
+func NewSetStorePriceTemplateRequest(server string, storeId StoreId, body SetStorePriceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetStorePriceTemplateRequestWithBody(server, storeId, "application/json", bodyReader)
+}
+
+// NewSetStorePriceTemplateRequestWithBody constructs an http.Request for the SetStorePriceTemplate method, with any body, and a specified content type
+func NewSetStorePriceTemplateRequestWithBody(server string, storeId StoreId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "storeId", storeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/stores/%s/price-template", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListStorePricesRequest constructs an http.Request for the ListStorePrices method
 func NewListStorePricesRequest(server string, storeId StoreId, params *ListStorePricesParams) (*http.Request, error) {
 	var err error
@@ -6415,6 +8426,122 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/devices/{deviceId}/store (the `SetDeviceStore` operationId).
 	SetDeviceStoreWithResponse(ctx context.Context, deviceId DeviceId, body SetDeviceStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDeviceStoreResponse, error)
 
+	// ListDisplayTemplatesWithResponse Display templates owned by the caller's own group
+	//
+	// Only templates whose group is exactly the caller's group are listed. A parent
+	// group does not see its children's templates and a child does not see its
+	// parent's, even when the parent has bound its own template to the child's stores.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/display-templates (the `ListDisplayTemplates` operationId).
+	ListDisplayTemplatesWithResponse(ctx context.Context, params *ListDisplayTemplatesParams, reqEditors ...RequestEditorFn) (*ListDisplayTemplatesResponse, error)
+
+	// CreateDisplayTemplateWithBodyWithResponse Create a display template in the caller's own group
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+	CreateDisplayTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDisplayTemplateResponse, error)
+
+	// CreateDisplayTemplateWithResponse Create a display template in the caller's own group
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+	CreateDisplayTemplateWithResponse(ctx context.Context, body CreateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDisplayTemplateResponse, error)
+
+	// DeleteDisplayTemplateWithResponse Delete a display template and detach it from every store
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/display-templates/{templateId} (the `DeleteDisplayTemplate` operationId).
+	DeleteDisplayTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*DeleteDisplayTemplateResponse, error)
+
+	// GetDisplayTemplateWithResponse One display template with its categories and product ordering
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/display-templates/{templateId} (the `GetDisplayTemplate` operationId).
+	GetDisplayTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*GetDisplayTemplateResponse, error)
+
+	// UpdateDisplayTemplateWithBodyWithResponse Rename a display template or replace its categories, items and category items
+	//
+	// Each supplied field replaces the whole corresponding set in one request, so a
+	// template never sits half updated. `categories` replaces all categories, `items`
+	// replaces the global product order, and `categoryItems` replaces category membership
+	// and per-category ordering. A category whose `customOrder` is false ignores its
+	// category items' `sortOrder` and keeps the global order among its products.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+	UpdateDisplayTemplateWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDisplayTemplateResponse, error)
+
+	// UpdateDisplayTemplateWithResponse Rename a display template or replace its categories, items and category items
+	//
+	// Each supplied field replaces the whole corresponding set in one request, so a
+	// template never sits half updated. `categories` replaces all categories, `items`
+	// replaces the global product order, and `categoryItems` replaces category membership
+	// and per-category ordering. A category whose `customOrder` is false ignores its
+	// category items' `sortOrder` and keeps the global order among its products.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+	UpdateDisplayTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDisplayTemplateResponse, error)
+
+	// ClearDisplayTemplateDefaultWithResponse Remove this template's group default flag
+	//
+	// The template must belong to the caller's own group. Clearing the flag leaves the group without a default, so stores without an explicit binding resolve to an empty layout until another template is made default.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/display-templates/{templateId}/default (the `ClearDisplayTemplateDefault` operationId).
+	ClearDisplayTemplateDefaultWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*ClearDisplayTemplateDefaultResponse, error)
+
+	// SetDisplayTemplateDefaultWithResponse Make this template the group's default display template
+	//
+	// The template must belong to the caller's own group. At most one template per group is the default; making this one default clears the previous holder. A store without an explicit binding resolves its layout through its group's default template.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/display-templates/{templateId}/default (the `SetDisplayTemplateDefault` operationId).
+	SetDisplayTemplateDefaultWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*SetDisplayTemplateDefaultResponse, error)
+
+	// ListDisplayTemplateStoresWithResponse Stores bound to this display template inside the caller's visible subtree
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/display-templates/{templateId}/stores (the `ListDisplayTemplateStores` operationId).
+	ListDisplayTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*ListDisplayTemplateStoresResponse, error)
+
+	// SetDisplayTemplateStoresWithBodyWithResponse Bind this display template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's store,
+	// a child can only bind its own template to stores it can see. A store can hold at
+	// most one display template; submitting an id detaches it from any previous one.
+	// This is independent of the store's price template.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+	SetDisplayTemplateStoresWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetDisplayTemplateStoresResponse, error)
+
+	// SetDisplayTemplateStoresWithResponse Bind this display template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's store,
+	// a child can only bind its own template to stores it can see. A store can hold at
+	// most one display template; submitting an id detaches it from any previous one.
+	// This is independent of the store's price template.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+	SetDisplayTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, body SetDisplayTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDisplayTemplateStoresResponse, error)
+
 	// CreateGroupWithBodyWithResponse Create a child group
 	//
 	// When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -6541,6 +8668,101 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/permissions (the `ListPermissions` operationId).
 	ListPermissionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListPermissionsResponse, error)
+
+	// ListPriceTemplatesWithResponse Templates owned by the caller's own group
+	//
+	// Only templates whose group is exactly the caller's group are listed. A parent
+	// group does not see its children's templates and a child does not see its
+	// parent's, even when the parent has bound its own template to the child's stores.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/price-templates (the `ListPriceTemplates` operationId).
+	ListPriceTemplatesWithResponse(ctx context.Context, params *ListPriceTemplatesParams, reqEditors ...RequestEditorFn) (*ListPriceTemplatesResponse, error)
+
+	// CreatePriceTemplateWithBodyWithResponse Create a template in the caller's own group
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+	CreatePriceTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreatePriceTemplateResponse, error)
+
+	// CreatePriceTemplateWithResponse Create a template in the caller's own group
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+	CreatePriceTemplateWithResponse(ctx context.Context, body CreatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreatePriceTemplateResponse, error)
+
+	// DeletePriceTemplateWithResponse Delete a template and detach it from every store
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/price-templates/{templateId} (the `DeletePriceTemplate` operationId).
+	DeletePriceTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*DeletePriceTemplateResponse, error)
+
+	// GetPriceTemplateWithResponse One template with its product entries
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/price-templates/{templateId} (the `GetPriceTemplate` operationId).
+	GetPriceTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*GetPriceTemplateResponse, error)
+
+	// UpdatePriceTemplateWithBodyWithResponse Rename a template or replace its product entries
+	//
+	// `items` replaces the whole entry set in one request, so a template never sits
+	// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+	// means that dimension falls through to the product's base value.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+	UpdatePriceTemplateWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePriceTemplateResponse, error)
+
+	// UpdatePriceTemplateWithResponse Rename a template or replace its product entries
+	//
+	// `items` replaces the whole entry set in one request, so a template never sits
+	// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+	// means that dimension falls through to the product's base value.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+	UpdatePriceTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePriceTemplateResponse, error)
+
+	// ListPriceTemplateStoresWithResponse Stores bound to this template inside the caller's visible subtree
+	//
+	// A parent binding its template to a child's store sees that store here; a child
+	// never sees the parent's template at all.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/price-templates/{templateId}/stores (the `ListPriceTemplateStores` operationId).
+	ListPriceTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*ListPriceTemplateStoresResponse, error)
+
+	// SetPriceTemplateStoresWithBodyWithResponse Bind this template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's
+	// store, a child can only bind its own template to stores it can see. A store can
+	// hold at most one template; submitting an id detaches it from any previous one.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+	SetPriceTemplateStoresWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetPriceTemplateStoresResponse, error)
+
+	// SetPriceTemplateStoresWithResponse Bind this template to a set of stores, replacing the previous set
+	//
+	// The template must belong to the caller's own group. Every store id must sit in
+	// the caller's visible subtree - a parent can bind its template to a child's
+	// store, a child can only bind its own template to stores it can see. A store can
+	// hold at most one template; submitting an id detaches it from any previous one.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+	SetPriceTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, body SetPriceTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*SetPriceTemplateStoresResponse, error)
 
 	// ListProductsWithResponse List products inside the visible subtree
 	//
@@ -6761,6 +8983,61 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/stores/{storeId} (the `UpdateStore` operationId).
 	UpdateStoreWithResponse(ctx context.Context, storeId StoreId, body UpdateStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateStoreResponse, error)
+
+	// GetStoreDisplayWithResponse The display layout this store uses
+	//
+	// Returns the categories and product ordering defined by the template bound to this
+	// store, or empty arrays when the store has no display template. The template defines
+	// categories and ordering only, not an assortment: which products are actually on sale
+	// is a separate concern, so all template items are returned here. The terminal applies
+	// the ordering rules and chooses its own layout.
+	//
+	// Categories are ordered by `sortOrder`; `items` are ordered by their global
+	// `sortOrder` (dimension 2); `categoryItems` carries category membership and, for a
+	// category with `customOrder` true, the per-category `sortOrder` (dimension 3). For a
+	// category with `customOrder` false, `sortOrder` is null and the terminal keeps the
+	// global order among that category's products.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/stores/{storeId}/display (the `GetStoreDisplay` operationId).
+	GetStoreDisplayWithResponse(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*GetStoreDisplayResponse, error)
+
+	// SetStoreDisplayTemplateWithBodyWithResponse Bind a display template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+	SetStoreDisplayTemplateWithBodyWithResponse(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStoreDisplayTemplateResponse, error)
+
+	// SetStoreDisplayTemplateWithResponse Bind a display template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+	SetStoreDisplayTemplateWithResponse(ctx context.Context, storeId StoreId, body SetStoreDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStoreDisplayTemplateResponse, error)
+
+	// SetStorePriceTemplateWithBodyWithResponse Bind a price template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+	SetStorePriceTemplateWithBodyWithResponse(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStorePriceTemplateResponse, error)
+
+	// SetStorePriceTemplateWithResponse Bind a price template to this store, or clear its binding
+	//
+	// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+	SetStorePriceTemplateWithResponse(ctx context.Context, storeId StoreId, body SetStorePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStorePriceTemplateResponse, error)
 
 	// ListStorePricesWithResponse The price list this store sells at
 	//
@@ -7870,6 +10147,438 @@ func (r SetDeviceStoreResponse) ContentType() string {
 	return ""
 }
 
+type ListDisplayTemplatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DisplayTemplatePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDisplayTemplatesResponse) GetJSON200() *DisplayTemplatePageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListDisplayTemplatesResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDisplayTemplatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDisplayTemplatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDisplayTemplatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDisplayTemplatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateDisplayTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DisplayTemplateDetailEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateDisplayTemplateResponse) GetJSON200() *DisplayTemplateDetailEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateDisplayTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateDisplayTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateDisplayTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateDisplayTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateDisplayTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteDisplayTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteDisplayTemplateResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteDisplayTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteDisplayTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteDisplayTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteDisplayTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteDisplayTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDisplayTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DisplayTemplateDetailEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDisplayTemplateResponse) GetJSON200() *DisplayTemplateDetailEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDisplayTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDisplayTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDisplayTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDisplayTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDisplayTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDisplayTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DisplayTemplateDetailEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateDisplayTemplateResponse) GetJSON200() *DisplayTemplateDetailEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateDisplayTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateDisplayTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDisplayTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDisplayTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDisplayTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ClearDisplayTemplateDefaultResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ClearDisplayTemplateDefaultResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ClearDisplayTemplateDefaultResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ClearDisplayTemplateDefaultResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ClearDisplayTemplateDefaultResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ClearDisplayTemplateDefaultResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ClearDisplayTemplateDefaultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetDisplayTemplateDefaultResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetDisplayTemplateDefaultResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetDisplayTemplateDefaultResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetDisplayTemplateDefaultResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetDisplayTemplateDefaultResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetDisplayTemplateDefaultResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetDisplayTemplateDefaultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListDisplayTemplateStoresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DisplayTemplateStoresEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDisplayTemplateStoresResponse) GetJSON200() *DisplayTemplateStoresEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListDisplayTemplateStoresResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDisplayTemplateStoresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDisplayTemplateStoresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDisplayTemplateStoresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDisplayTemplateStoresResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetDisplayTemplateStoresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetDisplayTemplateStoresResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetDisplayTemplateStoresResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetDisplayTemplateStoresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetDisplayTemplateStoresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetDisplayTemplateStoresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetDisplayTemplateStoresResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CreateGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -8296,6 +11005,342 @@ func (r ListPermissionsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListPermissionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListPriceTemplatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PriceTemplatePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListPriceTemplatesResponse) GetJSON200() *PriceTemplatePageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListPriceTemplatesResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListPriceTemplatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListPriceTemplatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListPriceTemplatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListPriceTemplatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreatePriceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PriceTemplateDetailEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreatePriceTemplateResponse) GetJSON200() *PriceTemplateDetailEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreatePriceTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreatePriceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreatePriceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreatePriceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreatePriceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeletePriceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeletePriceTemplateResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeletePriceTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeletePriceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeletePriceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeletePriceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeletePriceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPriceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PriceTemplateDetailEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPriceTemplateResponse) GetJSON200() *PriceTemplateDetailEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetPriceTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPriceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPriceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPriceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPriceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdatePriceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PriceTemplateDetailEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdatePriceTemplateResponse) GetJSON200() *PriceTemplateDetailEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdatePriceTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdatePriceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdatePriceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdatePriceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdatePriceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListPriceTemplateStoresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PriceTemplateStoresEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListPriceTemplateStoresResponse) GetJSON200() *PriceTemplateStoresEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListPriceTemplateStoresResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListPriceTemplateStoresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListPriceTemplateStoresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListPriceTemplateStoresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListPriceTemplateStoresResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetPriceTemplateStoresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetPriceTemplateStoresResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetPriceTemplateStoresResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetPriceTemplateStoresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetPriceTemplateStoresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetPriceTemplateStoresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetPriceTemplateStoresResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -9022,6 +12067,150 @@ func (r UpdateStoreResponse) ContentType() string {
 	return ""
 }
 
+type GetStoreDisplayResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StoreDisplayEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetStoreDisplayResponse) GetJSON200() *StoreDisplayEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetStoreDisplayResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetStoreDisplayResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetStoreDisplayResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetStoreDisplayResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetStoreDisplayResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetStoreDisplayTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetStoreDisplayTemplateResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetStoreDisplayTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetStoreDisplayTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetStoreDisplayTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetStoreDisplayTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetStoreDisplayTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetStorePriceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetStorePriceTemplateResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetStorePriceTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetStorePriceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetStorePriceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetStorePriceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetStorePriceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListStorePricesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -9742,6 +12931,194 @@ func (c *ClientWithResponses) SetDeviceStoreWithResponse(ctx context.Context, de
 	return ParseSetDeviceStoreResponse(rsp)
 }
 
+// ListDisplayTemplatesWithResponse Display templates owned by the caller's own group
+//
+// Only templates whose group is exactly the caller's group are listed. A parent
+// group does not see its children's templates and a child does not see its
+// parent's, even when the parent has bound its own template to the child's stores.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/display-templates (the `ListDisplayTemplates` operationId).
+func (c *ClientWithResponses) ListDisplayTemplatesWithResponse(ctx context.Context, params *ListDisplayTemplatesParams, reqEditors ...RequestEditorFn) (*ListDisplayTemplatesResponse, error) {
+	rsp, err := c.ListDisplayTemplates(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDisplayTemplatesResponse(rsp)
+}
+
+// CreateDisplayTemplateWithBodyWithResponse Create a display template in the caller's own group
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+func (c *ClientWithResponses) CreateDisplayTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDisplayTemplateResponse, error) {
+	rsp, err := c.CreateDisplayTemplateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDisplayTemplateResponse(rsp)
+}
+
+// CreateDisplayTemplateWithResponse Create a display template in the caller's own group
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/display-templates (the `CreateDisplayTemplate` operationId).
+func (c *ClientWithResponses) CreateDisplayTemplateWithResponse(ctx context.Context, body CreateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDisplayTemplateResponse, error) {
+	rsp, err := c.CreateDisplayTemplate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDisplayTemplateResponse(rsp)
+}
+
+// DeleteDisplayTemplateWithResponse Delete a display template and detach it from every store
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/display-templates/{templateId} (the `DeleteDisplayTemplate` operationId).
+func (c *ClientWithResponses) DeleteDisplayTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*DeleteDisplayTemplateResponse, error) {
+	rsp, err := c.DeleteDisplayTemplate(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDisplayTemplateResponse(rsp)
+}
+
+// GetDisplayTemplateWithResponse One display template with its categories and product ordering
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/display-templates/{templateId} (the `GetDisplayTemplate` operationId).
+func (c *ClientWithResponses) GetDisplayTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*GetDisplayTemplateResponse, error) {
+	rsp, err := c.GetDisplayTemplate(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDisplayTemplateResponse(rsp)
+}
+
+// UpdateDisplayTemplateWithBodyWithResponse Rename a display template or replace its categories, items and category items
+//
+// Each supplied field replaces the whole corresponding set in one request, so a
+// template never sits half updated. `categories` replaces all categories, `items`
+// replaces the global product order, and `categoryItems` replaces category membership
+// and per-category ordering. A category whose `customOrder` is false ignores its
+// category items' `sortOrder` and keeps the global order among its products.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+func (c *ClientWithResponses) UpdateDisplayTemplateWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDisplayTemplateResponse, error) {
+	rsp, err := c.UpdateDisplayTemplateWithBody(ctx, templateId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDisplayTemplateResponse(rsp)
+}
+
+// UpdateDisplayTemplateWithResponse Rename a display template or replace its categories, items and category items
+//
+// Each supplied field replaces the whole corresponding set in one request, so a
+// template never sits half updated. `categories` replaces all categories, `items`
+// replaces the global product order, and `categoryItems` replaces category membership
+// and per-category ordering. A category whose `customOrder` is false ignores its
+// category items' `sortOrder` and keeps the global order among its products.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/display-templates/{templateId} (the `UpdateDisplayTemplate` operationId).
+func (c *ClientWithResponses) UpdateDisplayTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdateDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDisplayTemplateResponse, error) {
+	rsp, err := c.UpdateDisplayTemplate(ctx, templateId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDisplayTemplateResponse(rsp)
+}
+
+// ClearDisplayTemplateDefaultWithResponse Remove this template's group default flag
+//
+// The template must belong to the caller's own group. Clearing the flag leaves the group without a default, so stores without an explicit binding resolve to an empty layout until another template is made default.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/display-templates/{templateId}/default (the `ClearDisplayTemplateDefault` operationId).
+func (c *ClientWithResponses) ClearDisplayTemplateDefaultWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*ClearDisplayTemplateDefaultResponse, error) {
+	rsp, err := c.ClearDisplayTemplateDefault(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseClearDisplayTemplateDefaultResponse(rsp)
+}
+
+// SetDisplayTemplateDefaultWithResponse Make this template the group's default display template
+//
+// The template must belong to the caller's own group. At most one template per group is the default; making this one default clears the previous holder. A store without an explicit binding resolves its layout through its group's default template.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/display-templates/{templateId}/default (the `SetDisplayTemplateDefault` operationId).
+func (c *ClientWithResponses) SetDisplayTemplateDefaultWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*SetDisplayTemplateDefaultResponse, error) {
+	rsp, err := c.SetDisplayTemplateDefault(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetDisplayTemplateDefaultResponse(rsp)
+}
+
+// ListDisplayTemplateStoresWithResponse Stores bound to this display template inside the caller's visible subtree
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/display-templates/{templateId}/stores (the `ListDisplayTemplateStores` operationId).
+func (c *ClientWithResponses) ListDisplayTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*ListDisplayTemplateStoresResponse, error) {
+	rsp, err := c.ListDisplayTemplateStores(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDisplayTemplateStoresResponse(rsp)
+}
+
+// SetDisplayTemplateStoresWithBodyWithResponse Bind this display template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's store,
+// a child can only bind its own template to stores it can see. A store can hold at
+// most one display template; submitting an id detaches it from any previous one.
+// This is independent of the store's price template.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+func (c *ClientWithResponses) SetDisplayTemplateStoresWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetDisplayTemplateStoresResponse, error) {
+	rsp, err := c.SetDisplayTemplateStoresWithBody(ctx, templateId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetDisplayTemplateStoresResponse(rsp)
+}
+
+// SetDisplayTemplateStoresWithResponse Bind this display template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's store,
+// a child can only bind its own template to stores it can see. A store can hold at
+// most one display template; submitting an id detaches it from any previous one.
+// This is independent of the store's price template.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/display-templates/{templateId}/stores (the `SetDisplayTemplateStores` operationId).
+func (c *ClientWithResponses) SetDisplayTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, body SetDisplayTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDisplayTemplateStoresResponse, error) {
+	rsp, err := c.SetDisplayTemplateStores(ctx, templateId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetDisplayTemplateStoresResponse(rsp)
+}
+
 // CreateGroupWithBodyWithResponse Create a child group
 //
 // When `code` is omitted the server allocates the next free three-digit slot under the parent. Deleted siblings keep their code, so numbers are never reused.
@@ -9945,6 +13322,161 @@ func (c *ClientWithResponses) ListPermissionsWithResponse(ctx context.Context, r
 		return nil, err
 	}
 	return ParseListPermissionsResponse(rsp)
+}
+
+// ListPriceTemplatesWithResponse Templates owned by the caller's own group
+//
+// Only templates whose group is exactly the caller's group are listed. A parent
+// group does not see its children's templates and a child does not see its
+// parent's, even when the parent has bound its own template to the child's stores.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/price-templates (the `ListPriceTemplates` operationId).
+func (c *ClientWithResponses) ListPriceTemplatesWithResponse(ctx context.Context, params *ListPriceTemplatesParams, reqEditors ...RequestEditorFn) (*ListPriceTemplatesResponse, error) {
+	rsp, err := c.ListPriceTemplates(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListPriceTemplatesResponse(rsp)
+}
+
+// CreatePriceTemplateWithBodyWithResponse Create a template in the caller's own group
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+func (c *ClientWithResponses) CreatePriceTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreatePriceTemplateResponse, error) {
+	rsp, err := c.CreatePriceTemplateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreatePriceTemplateResponse(rsp)
+}
+
+// CreatePriceTemplateWithResponse Create a template in the caller's own group
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/price-templates (the `CreatePriceTemplate` operationId).
+func (c *ClientWithResponses) CreatePriceTemplateWithResponse(ctx context.Context, body CreatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreatePriceTemplateResponse, error) {
+	rsp, err := c.CreatePriceTemplate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreatePriceTemplateResponse(rsp)
+}
+
+// DeletePriceTemplateWithResponse Delete a template and detach it from every store
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/price-templates/{templateId} (the `DeletePriceTemplate` operationId).
+func (c *ClientWithResponses) DeletePriceTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*DeletePriceTemplateResponse, error) {
+	rsp, err := c.DeletePriceTemplate(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeletePriceTemplateResponse(rsp)
+}
+
+// GetPriceTemplateWithResponse One template with its product entries
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/price-templates/{templateId} (the `GetPriceTemplate` operationId).
+func (c *ClientWithResponses) GetPriceTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*GetPriceTemplateResponse, error) {
+	rsp, err := c.GetPriceTemplate(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPriceTemplateResponse(rsp)
+}
+
+// UpdatePriceTemplateWithBodyWithResponse Rename a template or replace its product entries
+//
+// `items` replaces the whole entry set in one request, so a template never sits
+// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+// means that dimension falls through to the product's base value.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+func (c *ClientWithResponses) UpdatePriceTemplateWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePriceTemplateResponse, error) {
+	rsp, err := c.UpdatePriceTemplateWithBody(ctx, templateId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdatePriceTemplateResponse(rsp)
+}
+
+// UpdatePriceTemplateWithResponse Rename a template or replace its product entries
+//
+// `items` replaces the whole entry set in one request, so a template never sits
+// half updated. Each entry may set a price, a tax rate, or both; a null dimension
+// means that dimension falls through to the product's base value.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/price-templates/{templateId} (the `UpdatePriceTemplate` operationId).
+func (c *ClientWithResponses) UpdatePriceTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdatePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePriceTemplateResponse, error) {
+	rsp, err := c.UpdatePriceTemplate(ctx, templateId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdatePriceTemplateResponse(rsp)
+}
+
+// ListPriceTemplateStoresWithResponse Stores bound to this template inside the caller's visible subtree
+//
+// A parent binding its template to a child's store sees that store here; a child
+// never sees the parent's template at all.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/price-templates/{templateId}/stores (the `ListPriceTemplateStores` operationId).
+func (c *ClientWithResponses) ListPriceTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*ListPriceTemplateStoresResponse, error) {
+	rsp, err := c.ListPriceTemplateStores(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListPriceTemplateStoresResponse(rsp)
+}
+
+// SetPriceTemplateStoresWithBodyWithResponse Bind this template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's
+// store, a child can only bind its own template to stores it can see. A store can
+// hold at most one template; submitting an id detaches it from any previous one.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+func (c *ClientWithResponses) SetPriceTemplateStoresWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetPriceTemplateStoresResponse, error) {
+	rsp, err := c.SetPriceTemplateStoresWithBody(ctx, templateId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetPriceTemplateStoresResponse(rsp)
+}
+
+// SetPriceTemplateStoresWithResponse Bind this template to a set of stores, replacing the previous set
+//
+// The template must belong to the caller's own group. Every store id must sit in
+// the caller's visible subtree - a parent can bind its template to a child's
+// store, a child can only bind its own template to stores it can see. A store can
+// hold at most one template; submitting an id detaches it from any previous one.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/price-templates/{templateId}/stores (the `SetPriceTemplateStores` operationId).
+func (c *ClientWithResponses) SetPriceTemplateStoresWithResponse(ctx context.Context, templateId TemplateId, body SetPriceTemplateStoresJSONRequestBody, reqEditors ...RequestEditorFn) (*SetPriceTemplateStoresResponse, error) {
+	rsp, err := c.SetPriceTemplateStores(ctx, templateId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetPriceTemplateStoresResponse(rsp)
 }
 
 // ListProductsWithResponse List products inside the visible subtree
@@ -10291,6 +13823,91 @@ func (c *ClientWithResponses) UpdateStoreWithResponse(ctx context.Context, store
 		return nil, err
 	}
 	return ParseUpdateStoreResponse(rsp)
+}
+
+// GetStoreDisplayWithResponse The display layout this store uses
+//
+// Returns the categories and product ordering defined by the template bound to this
+// store, or empty arrays when the store has no display template. The template defines
+// categories and ordering only, not an assortment: which products are actually on sale
+// is a separate concern, so all template items are returned here. The terminal applies
+// the ordering rules and chooses its own layout.
+//
+// Categories are ordered by `sortOrder`; `items` are ordered by their global
+// `sortOrder` (dimension 2); `categoryItems` carries category membership and, for a
+// category with `customOrder` true, the per-category `sortOrder` (dimension 3). For a
+// category with `customOrder` false, `sortOrder` is null and the terminal keeps the
+// global order among that category's products.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/stores/{storeId}/display (the `GetStoreDisplay` operationId).
+func (c *ClientWithResponses) GetStoreDisplayWithResponse(ctx context.Context, storeId StoreId, reqEditors ...RequestEditorFn) (*GetStoreDisplayResponse, error) {
+	rsp, err := c.GetStoreDisplay(ctx, storeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetStoreDisplayResponse(rsp)
+}
+
+// SetStoreDisplayTemplateWithBodyWithResponse Bind a display template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+func (c *ClientWithResponses) SetStoreDisplayTemplateWithBodyWithResponse(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStoreDisplayTemplateResponse, error) {
+	rsp, err := c.SetStoreDisplayTemplateWithBody(ctx, storeId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStoreDisplayTemplateResponse(rsp)
+}
+
+// SetStoreDisplayTemplateWithResponse Bind a display template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. This is independent of the store's price template.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/display-template (the `SetStoreDisplayTemplate` operationId).
+func (c *ClientWithResponses) SetStoreDisplayTemplateWithResponse(ctx context.Context, storeId StoreId, body SetStoreDisplayTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStoreDisplayTemplateResponse, error) {
+	rsp, err := c.SetStoreDisplayTemplate(ctx, storeId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStoreDisplayTemplateResponse(rsp)
+}
+
+// SetStorePriceTemplateWithBodyWithResponse Bind a price template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+func (c *ClientWithResponses) SetStorePriceTemplateWithBodyWithResponse(ctx context.Context, storeId StoreId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStorePriceTemplateResponse, error) {
+	rsp, err := c.SetStorePriceTemplateWithBody(ctx, storeId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStorePriceTemplateResponse(rsp)
+}
+
+// SetStorePriceTemplateWithResponse Bind a price template to this store, or clear its binding
+//
+// The store must sit inside the caller's visible subtree. A non-null template id must belong to the caller's own group; null clears the binding. A store holds at most one price template, so this also detaches it from any previous one.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/stores/{storeId}/price-template (the `SetStorePriceTemplate` operationId).
+func (c *ClientWithResponses) SetStorePriceTemplateWithResponse(ctx context.Context, storeId StoreId, body SetStorePriceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStorePriceTemplateResponse, error) {
+	rsp, err := c.SetStorePriceTemplate(ctx, storeId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStorePriceTemplateResponse(rsp)
 }
 
 // ListStorePricesWithResponse The price list this store sells at
@@ -11094,6 +14711,303 @@ func ParseSetDeviceStoreResponse(rsp *http.Response) (*SetDeviceStoreResponse, e
 	return response, nil
 }
 
+// ParseListDisplayTemplatesResponse parses an HTTP response from a ListDisplayTemplatesWithResponse call
+func ParseListDisplayTemplatesResponse(rsp *http.Response) (*ListDisplayTemplatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDisplayTemplatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DisplayTemplatePageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateDisplayTemplateResponse parses an HTTP response from a CreateDisplayTemplateWithResponse call
+func ParseCreateDisplayTemplateResponse(rsp *http.Response) (*CreateDisplayTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateDisplayTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DisplayTemplateDetailEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteDisplayTemplateResponse parses an HTTP response from a DeleteDisplayTemplateWithResponse call
+func ParseDeleteDisplayTemplateResponse(rsp *http.Response) (*DeleteDisplayTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteDisplayTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDisplayTemplateResponse parses an HTTP response from a GetDisplayTemplateWithResponse call
+func ParseGetDisplayTemplateResponse(rsp *http.Response) (*GetDisplayTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDisplayTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DisplayTemplateDetailEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDisplayTemplateResponse parses an HTTP response from a UpdateDisplayTemplateWithResponse call
+func ParseUpdateDisplayTemplateResponse(rsp *http.Response) (*UpdateDisplayTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDisplayTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DisplayTemplateDetailEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseClearDisplayTemplateDefaultResponse parses an HTTP response from a ClearDisplayTemplateDefaultWithResponse call
+func ParseClearDisplayTemplateDefaultResponse(rsp *http.Response) (*ClearDisplayTemplateDefaultResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ClearDisplayTemplateDefaultResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetDisplayTemplateDefaultResponse parses an HTTP response from a SetDisplayTemplateDefaultWithResponse call
+func ParseSetDisplayTemplateDefaultResponse(rsp *http.Response) (*SetDisplayTemplateDefaultResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetDisplayTemplateDefaultResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListDisplayTemplateStoresResponse parses an HTTP response from a ListDisplayTemplateStoresWithResponse call
+func ParseListDisplayTemplateStoresResponse(rsp *http.Response) (*ListDisplayTemplateStoresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDisplayTemplateStoresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DisplayTemplateStoresEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetDisplayTemplateStoresResponse parses an HTTP response from a SetDisplayTemplateStoresWithResponse call
+func ParseSetDisplayTemplateStoresResponse(rsp *http.Response) (*SetDisplayTemplateStoresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetDisplayTemplateStoresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseCreateGroupResponse parses an HTTP response from a CreateGroupWithResponse call
 func ParseCreateGroupResponse(rsp *http.Response) (*CreateGroupResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11374,6 +15288,237 @@ func ParseListPermissionsResponse(rsp *http.Response) (*ListPermissionsResponse,
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PermissionListEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListPriceTemplatesResponse parses an HTTP response from a ListPriceTemplatesWithResponse call
+func ParseListPriceTemplatesResponse(rsp *http.Response) (*ListPriceTemplatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListPriceTemplatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PriceTemplatePageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreatePriceTemplateResponse parses an HTTP response from a CreatePriceTemplateWithResponse call
+func ParseCreatePriceTemplateResponse(rsp *http.Response) (*CreatePriceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreatePriceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PriceTemplateDetailEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeletePriceTemplateResponse parses an HTTP response from a DeletePriceTemplateWithResponse call
+func ParseDeletePriceTemplateResponse(rsp *http.Response) (*DeletePriceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeletePriceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPriceTemplateResponse parses an HTTP response from a GetPriceTemplateWithResponse call
+func ParseGetPriceTemplateResponse(rsp *http.Response) (*GetPriceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPriceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PriceTemplateDetailEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdatePriceTemplateResponse parses an HTTP response from a UpdatePriceTemplateWithResponse call
+func ParseUpdatePriceTemplateResponse(rsp *http.Response) (*UpdatePriceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdatePriceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PriceTemplateDetailEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListPriceTemplateStoresResponse parses an HTTP response from a ListPriceTemplateStoresWithResponse call
+func ParseListPriceTemplateStoresResponse(rsp *http.Response) (*ListPriceTemplateStoresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListPriceTemplateStoresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PriceTemplateStoresEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetPriceTemplateStoresResponse parses an HTTP response from a SetPriceTemplateStoresWithResponse call
+func ParseSetPriceTemplateStoresResponse(rsp *http.Response) (*SetPriceTemplateStoresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetPriceTemplateStoresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -11886,6 +16031,105 @@ func ParseUpdateStoreResponse(rsp *http.Response) (*UpdateStoreResponse, error) 
 	return response, nil
 }
 
+// ParseGetStoreDisplayResponse parses an HTTP response from a GetStoreDisplayWithResponse call
+func ParseGetStoreDisplayResponse(rsp *http.Response) (*GetStoreDisplayResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetStoreDisplayResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StoreDisplayEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetStoreDisplayTemplateResponse parses an HTTP response from a SetStoreDisplayTemplateWithResponse call
+func ParseSetStoreDisplayTemplateResponse(rsp *http.Response) (*SetStoreDisplayTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetStoreDisplayTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetStorePriceTemplateResponse parses an HTTP response from a SetStorePriceTemplateWithResponse call
+func ParseSetStorePriceTemplateResponse(rsp *http.Response) (*SetStorePriceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetStorePriceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListStorePricesResponse parses an HTTP response from a ListStorePricesWithResponse call
 func ParseListStorePricesResponse(rsp *http.Response) (*ListStorePricesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -12053,6 +16297,33 @@ type ServerInterface interface {
 	// SetDeviceStore Put this device in a store
 	// (PUT /api/v1/devices/{deviceId}/store)
 	SetDeviceStore(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// ListDisplayTemplates Display templates owned by the caller's own group
+	// (GET /api/v1/display-templates)
+	ListDisplayTemplates(w http.ResponseWriter, r *http.Request, params ListDisplayTemplatesParams)
+	// CreateDisplayTemplate Create a display template in the caller's own group
+	// (POST /api/v1/display-templates)
+	CreateDisplayTemplate(w http.ResponseWriter, r *http.Request)
+	// DeleteDisplayTemplate Delete a display template and detach it from every store
+	// (DELETE /api/v1/display-templates/{templateId})
+	DeleteDisplayTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// GetDisplayTemplate One display template with its categories and product ordering
+	// (GET /api/v1/display-templates/{templateId})
+	GetDisplayTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// UpdateDisplayTemplate Rename a display template or replace its categories, items and category items
+	// (PATCH /api/v1/display-templates/{templateId})
+	UpdateDisplayTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// ClearDisplayTemplateDefault Remove this template's group default flag
+	// (DELETE /api/v1/display-templates/{templateId}/default)
+	ClearDisplayTemplateDefault(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// SetDisplayTemplateDefault Make this template the group's default display template
+	// (PUT /api/v1/display-templates/{templateId}/default)
+	SetDisplayTemplateDefault(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// ListDisplayTemplateStores Stores bound to this display template inside the caller's visible subtree
+	// (GET /api/v1/display-templates/{templateId}/stores)
+	ListDisplayTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// SetDisplayTemplateStores Bind this display template to a set of stores, replacing the previous set
+	// (PUT /api/v1/display-templates/{templateId}/stores)
+	SetDisplayTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId)
 	// CreateGroup Create a child group
 	// (POST /api/v1/groups)
 	CreateGroup(w http.ResponseWriter, r *http.Request)
@@ -12080,6 +16351,27 @@ type ServerInterface interface {
 	// ListPermissions List every permission point this build enforces
 	// (GET /api/v1/permissions)
 	ListPermissions(w http.ResponseWriter, r *http.Request)
+	// ListPriceTemplates Templates owned by the caller's own group
+	// (GET /api/v1/price-templates)
+	ListPriceTemplates(w http.ResponseWriter, r *http.Request, params ListPriceTemplatesParams)
+	// CreatePriceTemplate Create a template in the caller's own group
+	// (POST /api/v1/price-templates)
+	CreatePriceTemplate(w http.ResponseWriter, r *http.Request)
+	// DeletePriceTemplate Delete a template and detach it from every store
+	// (DELETE /api/v1/price-templates/{templateId})
+	DeletePriceTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// GetPriceTemplate One template with its product entries
+	// (GET /api/v1/price-templates/{templateId})
+	GetPriceTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// UpdatePriceTemplate Rename a template or replace its product entries
+	// (PATCH /api/v1/price-templates/{templateId})
+	UpdatePriceTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// ListPriceTemplateStores Stores bound to this template inside the caller's visible subtree
+	// (GET /api/v1/price-templates/{templateId}/stores)
+	ListPriceTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// SetPriceTemplateStores Bind this template to a set of stores, replacing the previous set
+	// (PUT /api/v1/price-templates/{templateId}/stores)
+	SetPriceTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId)
 	// ListProducts List products inside the visible subtree
 	// (GET /api/v1/products)
 	ListProducts(w http.ResponseWriter, r *http.Request, params ListProductsParams)
@@ -12125,6 +16417,15 @@ type ServerInterface interface {
 	// UpdateStore Update a store's name, address, contact or status
 	// (PATCH /api/v1/stores/{storeId})
 	UpdateStore(w http.ResponseWriter, r *http.Request, storeId StoreId)
+	// GetStoreDisplay The display layout this store uses
+	// (GET /api/v1/stores/{storeId}/display)
+	GetStoreDisplay(w http.ResponseWriter, r *http.Request, storeId StoreId)
+	// SetStoreDisplayTemplate Bind a display template to this store, or clear its binding
+	// (PUT /api/v1/stores/{storeId}/display-template)
+	SetStoreDisplayTemplate(w http.ResponseWriter, r *http.Request, storeId StoreId)
+	// SetStorePriceTemplate Bind a price template to this store, or clear its binding
+	// (PUT /api/v1/stores/{storeId}/price-template)
+	SetStorePriceTemplate(w http.ResponseWriter, r *http.Request, storeId StoreId)
 	// ListStorePrices The price list this store sells at
 	// (GET /api/v1/stores/{storeId}/prices)
 	ListStorePrices(w http.ResponseWriter, r *http.Request, storeId StoreId, params ListStorePricesParams)
@@ -12272,6 +16573,60 @@ func (_ Unimplemented) SetDeviceStore(w http.ResponseWriter, r *http.Request, de
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListDisplayTemplates Display templates owned by the caller's own group
+// (GET /api/v1/display-templates)
+func (_ Unimplemented) ListDisplayTemplates(w http.ResponseWriter, r *http.Request, params ListDisplayTemplatesParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateDisplayTemplate Create a display template in the caller's own group
+// (POST /api/v1/display-templates)
+func (_ Unimplemented) CreateDisplayTemplate(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteDisplayTemplate Delete a display template and detach it from every store
+// (DELETE /api/v1/display-templates/{templateId})
+func (_ Unimplemented) DeleteDisplayTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetDisplayTemplate One display template with its categories and product ordering
+// (GET /api/v1/display-templates/{templateId})
+func (_ Unimplemented) GetDisplayTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateDisplayTemplate Rename a display template or replace its categories, items and category items
+// (PATCH /api/v1/display-templates/{templateId})
+func (_ Unimplemented) UpdateDisplayTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ClearDisplayTemplateDefault Remove this template's group default flag
+// (DELETE /api/v1/display-templates/{templateId}/default)
+func (_ Unimplemented) ClearDisplayTemplateDefault(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetDisplayTemplateDefault Make this template the group's default display template
+// (PUT /api/v1/display-templates/{templateId}/default)
+func (_ Unimplemented) SetDisplayTemplateDefault(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListDisplayTemplateStores Stores bound to this display template inside the caller's visible subtree
+// (GET /api/v1/display-templates/{templateId}/stores)
+func (_ Unimplemented) ListDisplayTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetDisplayTemplateStores Bind this display template to a set of stores, replacing the previous set
+// (PUT /api/v1/display-templates/{templateId}/stores)
+func (_ Unimplemented) SetDisplayTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // CreateGroup Create a child group
 // (POST /api/v1/groups)
 func (_ Unimplemented) CreateGroup(w http.ResponseWriter, r *http.Request) {
@@ -12323,6 +16678,48 @@ func (_ Unimplemented) GetIntegrationInfo(w http.ResponseWriter, r *http.Request
 // ListPermissions List every permission point this build enforces
 // (GET /api/v1/permissions)
 func (_ Unimplemented) ListPermissions(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListPriceTemplates Templates owned by the caller's own group
+// (GET /api/v1/price-templates)
+func (_ Unimplemented) ListPriceTemplates(w http.ResponseWriter, r *http.Request, params ListPriceTemplatesParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreatePriceTemplate Create a template in the caller's own group
+// (POST /api/v1/price-templates)
+func (_ Unimplemented) CreatePriceTemplate(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeletePriceTemplate Delete a template and detach it from every store
+// (DELETE /api/v1/price-templates/{templateId})
+func (_ Unimplemented) DeletePriceTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetPriceTemplate One template with its product entries
+// (GET /api/v1/price-templates/{templateId})
+func (_ Unimplemented) GetPriceTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdatePriceTemplate Rename a template or replace its product entries
+// (PATCH /api/v1/price-templates/{templateId})
+func (_ Unimplemented) UpdatePriceTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListPriceTemplateStores Stores bound to this template inside the caller's visible subtree
+// (GET /api/v1/price-templates/{templateId}/stores)
+func (_ Unimplemented) ListPriceTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetPriceTemplateStores Bind this template to a set of stores, replacing the previous set
+// (PUT /api/v1/price-templates/{templateId}/stores)
+func (_ Unimplemented) SetPriceTemplateStores(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -12413,6 +16810,24 @@ func (_ Unimplemented) GetStore(w http.ResponseWriter, r *http.Request, storeId 
 // UpdateStore Update a store's name, address, contact or status
 // (PATCH /api/v1/stores/{storeId})
 func (_ Unimplemented) UpdateStore(w http.ResponseWriter, r *http.Request, storeId StoreId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetStoreDisplay The display layout this store uses
+// (GET /api/v1/stores/{storeId}/display)
+func (_ Unimplemented) GetStoreDisplay(w http.ResponseWriter, r *http.Request, storeId StoreId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetStoreDisplayTemplate Bind a display template to this store, or clear its binding
+// (PUT /api/v1/stores/{storeId}/display-template)
+func (_ Unimplemented) SetStoreDisplayTemplate(w http.ResponseWriter, r *http.Request, storeId StoreId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetStorePriceTemplate Bind a price template to this store, or clear its binding
+// (PUT /api/v1/stores/{storeId}/price-template)
+func (_ Unimplemented) SetStorePriceTemplate(w http.ResponseWriter, r *http.Request, storeId StoreId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -13093,6 +17508,261 @@ func (siw *ServerInterfaceWrapper) SetDeviceStore(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// ListDisplayTemplates operation middleware
+func (siw *ServerInterfaceWrapper) ListDisplayTemplates(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDisplayTemplatesParams
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDisplayTemplates(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateDisplayTemplate operation middleware
+func (siw *ServerInterfaceWrapper) CreateDisplayTemplate(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateDisplayTemplate(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteDisplayTemplate operation middleware
+func (siw *ServerInterfaceWrapper) DeleteDisplayTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteDisplayTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDisplayTemplate operation middleware
+func (siw *ServerInterfaceWrapper) GetDisplayTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDisplayTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateDisplayTemplate operation middleware
+func (siw *ServerInterfaceWrapper) UpdateDisplayTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateDisplayTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ClearDisplayTemplateDefault operation middleware
+func (siw *ServerInterfaceWrapper) ClearDisplayTemplateDefault(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ClearDisplayTemplateDefault(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetDisplayTemplateDefault operation middleware
+func (siw *ServerInterfaceWrapper) SetDisplayTemplateDefault(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetDisplayTemplateDefault(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDisplayTemplateStores operation middleware
+func (siw *ServerInterfaceWrapper) ListDisplayTemplateStores(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDisplayTemplateStores(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetDisplayTemplateStores operation middleware
+func (siw *ServerInterfaceWrapper) SetDisplayTemplateStores(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetDisplayTemplateStores(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CreateGroup operation middleware
 func (siw *ServerInterfaceWrapper) CreateGroup(w http.ResponseWriter, r *http.Request) {
 
@@ -13270,6 +17940,209 @@ func (siw *ServerInterfaceWrapper) ListPermissions(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListPermissions(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPriceTemplates operation middleware
+func (siw *ServerInterfaceWrapper) ListPriceTemplates(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPriceTemplatesParams
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPriceTemplates(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreatePriceTemplate operation middleware
+func (siw *ServerInterfaceWrapper) CreatePriceTemplate(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreatePriceTemplate(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeletePriceTemplate operation middleware
+func (siw *ServerInterfaceWrapper) DeletePriceTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeletePriceTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPriceTemplate operation middleware
+func (siw *ServerInterfaceWrapper) GetPriceTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPriceTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdatePriceTemplate operation middleware
+func (siw *ServerInterfaceWrapper) UpdatePriceTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdatePriceTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPriceTemplateStores operation middleware
+func (siw *ServerInterfaceWrapper) ListPriceTemplateStores(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPriceTemplateStores(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetPriceTemplateStores operation middleware
+func (siw *ServerInterfaceWrapper) SetPriceTemplateStores(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetPriceTemplateStores(w, r, templateId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -13807,6 +18680,84 @@ func (siw *ServerInterfaceWrapper) UpdateStore(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetStoreDisplay operation middleware
+func (siw *ServerInterfaceWrapper) GetStoreDisplay(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetStoreDisplay(w, r, storeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetStoreDisplayTemplate operation middleware
+func (siw *ServerInterfaceWrapper) SetStoreDisplayTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetStoreDisplayTemplate(w, r, storeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetStorePriceTemplate operation middleware
+func (siw *ServerInterfaceWrapper) SetStorePriceTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "storeId" -------------
+	var storeId StoreId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "storeId", chi.URLParam(r, "storeId"), &storeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "storeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetStorePriceTemplate(w, r, storeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListStorePrices operation middleware
 func (siw *ServerInterfaceWrapper) ListStorePrices(w http.ResponseWriter, r *http.Request) {
 
@@ -14149,6 +19100,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Patch(options.BaseURL+"/api/v1/stores/{storeId}", wrapper.UpdateStore)
 	})
 	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/stores/{storeId}/price-template", wrapper.SetStorePriceTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/stores/{storeId}/display-template", wrapper.SetStoreDisplayTemplate)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/stores/{storeId}/prices", wrapper.ListStorePrices)
 	})
 	r.Group(func(r chi.Router) {
@@ -14156,6 +19113,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/api/v1/stores/{storeId}/prices/{productId}", wrapper.SetStorePrice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/stores/{storeId}/display", wrapper.GetStoreDisplay)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/products", wrapper.ListProducts)
@@ -14174,6 +19134,54 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/products/{productId}/prices", wrapper.ListProductPrices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/price-templates", wrapper.ListPriceTemplates)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/price-templates", wrapper.CreatePriceTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/price-templates/{templateId}", wrapper.DeletePriceTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/price-templates/{templateId}", wrapper.GetPriceTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/price-templates/{templateId}", wrapper.UpdatePriceTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/price-templates/{templateId}/stores", wrapper.ListPriceTemplateStores)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/price-templates/{templateId}/stores", wrapper.SetPriceTemplateStores)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/display-templates", wrapper.ListDisplayTemplates)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/display-templates", wrapper.CreateDisplayTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/display-templates/{templateId}", wrapper.DeleteDisplayTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/display-templates/{templateId}", wrapper.GetDisplayTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/display-templates/{templateId}", wrapper.UpdateDisplayTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/display-templates/{templateId}/default", wrapper.ClearDisplayTemplateDefault)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/display-templates/{templateId}/default", wrapper.SetDisplayTemplateDefault)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/display-templates/{templateId}/stores", wrapper.ListDisplayTemplateStores)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/display-templates/{templateId}/stores", wrapper.SetDisplayTemplateStores)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/device-api/bind", wrapper.BindDevice)
