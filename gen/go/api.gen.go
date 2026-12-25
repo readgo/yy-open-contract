@@ -166,6 +166,10 @@ const (
 	GROUPTREEUNAVAILABLE          ErrorCode = "GROUP_TREE_UNAVAILABLE"
 	INTERNALERROR                 ErrorCode = "INTERNAL_ERROR"
 	METHODNOTALLOWED              ErrorCode = "METHOD_NOT_ALLOWED"
+	OBJECTINVALID                 ErrorCode = "OBJECT_INVALID"
+	OBJECTNOTFOUND                ErrorCode = "OBJECT_NOT_FOUND"
+	OBJECTSTOREUNAVAILABLE        ErrorCode = "OBJECT_STORE_UNAVAILABLE"
+	OBJECTTOKENINVALID            ErrorCode = "OBJECT_TOKEN_INVALID"
 	PERMISSIONDENIED              ErrorCode = "PERMISSION_DENIED"
 	PERMISSIONEXCEEDED            ErrorCode = "PERMISSION_EXCEEDED"
 	PERMISSIONUNKNOWN             ErrorCode = "PERMISSION_UNKNOWN"
@@ -279,6 +283,14 @@ func (e ErrorCode) Valid() bool {
 	case INTERNALERROR:
 		return true
 	case METHODNOTALLOWED:
+		return true
+	case OBJECTINVALID:
+		return true
+	case OBJECTNOTFOUND:
+		return true
+	case OBJECTSTOREUNAVAILABLE:
+		return true
+	case OBJECTTOKENINVALID:
 		return true
 	case PERMISSIONDENIED:
 		return true
@@ -714,9 +726,12 @@ type CreateProductRequest struct {
 	CostCents *int64 `json:"costCents,omitempty"`
 
 	// GroupId The group that owns the product. Defaults to the caller's own group.
-	GroupId    *openapi_types.UUID `json:"groupId,omitempty"`
-	Name       string              `json:"name"`
-	PriceCents int64               `json:"priceCents"`
+	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+
+	// ImagePath Relative key returned by `POST /api/v1/objects`. Empty or omitted means no image.
+	ImagePath  *string `json:"imagePath,omitempty"`
+	Name       string  `json:"name"`
+	PriceCents int64   `json:"priceCents"`
 
 	// Sku Unique inside the group. When omitted or blank, the server generates one from a Snowflake ID.
 	Sku *string `json:"sku,omitempty"`
@@ -1345,7 +1360,13 @@ type Product struct {
 	GroupId   openapi_types.UUID `json:"groupId"`
 	GroupName string             `json:"groupName"`
 	Id        openapi_types.UUID `json:"id"`
-	Name      string             `json:"name"`
+
+	// ImagePath Relative object key of the product image; empty when no image is set.
+	ImagePath string `json:"imagePath"`
+
+	// ImageUrl Short-lived signed URL that renders this image anonymously; empty when no image is set.
+	ImageUrl string `json:"imageUrl"`
+	Name     string `json:"name"`
 
 	// PriceCents The base price, in cents. Stores with an override charge their own amount instead; changing this moves only the stores that have no override.
 	PriceCents int64 `json:"priceCents"`
@@ -1772,7 +1793,10 @@ type UpdatePriceTemplateRequest struct {
 
 // UpdateProductRequest defines model for UpdateProductRequest.
 type UpdateProductRequest struct {
-	CostCents  *int64  `json:"costCents,omitempty"`
+	CostCents *int64 `json:"costCents,omitempty"`
+
+	// ImagePath Relative key returned by `POST /api/v1/objects`; an empty string clears the image.
+	ImagePath  *string `json:"imagePath,omitempty"`
 	Name       *string `json:"name,omitempty"`
 	PriceCents *int64  `json:"priceCents,omitempty"`
 	Sku        *string `json:"sku,omitempty"`
@@ -1809,6 +1833,24 @@ type UpdateStoreRequest struct {
 
 	// Status DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 	Status *StoreStatus `json:"status,omitempty"`
+}
+
+// UploadedObject defines model for UploadedObject.
+type UploadedObject struct {
+	// Path Relative object key to store in the business table.
+	Path string `json:"path"`
+
+	// Url Short-lived signed URL that renders this object anonymously.
+	Url string `json:"url"`
+}
+
+// UploadedObjectEnvelope defines model for UploadedObjectEnvelope.
+type UploadedObjectEnvelope struct {
+	Data UploadedObject `json:"data"`
+	Ok   bool           `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
 }
 
 // AccountId defines model for AccountId.
@@ -1924,6 +1966,23 @@ type ListDisplayTemplatesParams struct {
 	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetObjectParams defines parameters for GetObject.
+type GetObjectParams struct {
+	Path string `form:"path" json:"path"`
+
+	// Exp Expiry time of the signed URL, as Unix seconds (UTC). Missing or invalid values are refused with `OBJECT_TOKEN_INVALID`.
+	Exp *int64 `form:"exp,omitempty" json:"exp,omitempty"`
+
+	// Sig Lowercase hex HMAC-SHA256 signature over `path` and `exp`. Missing or invalid values are refused with `OBJECT_TOKEN_INVALID`.
+	Sig *string `form:"sig,omitempty" json:"sig,omitempty"`
+}
+
+// UploadObjectMultipartBody defines parameters for UploadObject.
+type UploadObjectMultipartBody struct {
+	File  openapi_types.File `json:"file"`
+	Scope *string            `json:"scope,omitempty"`
+}
+
 // ListPriceTemplatesParams defines parameters for ListPriceTemplates.
 type ListPriceTemplatesParams struct {
 	// Keyword Case-insensitive match on template name.
@@ -2034,6 +2093,9 @@ type MoveGroupJSONRequestBody = MoveGroupRequest
 
 // ReorderGroupJSONRequestBody defines body for ReorderGroup for application/json ContentType.
 type ReorderGroupJSONRequestBody = ReorderGroupRequest
+
+// UploadObjectMultipartRequestBody defines body for UploadObject for multipart/form-data ContentType.
+type UploadObjectMultipartRequestBody UploadObjectMultipartBody
 
 // CreatePriceTemplateJSONRequestBody defines body for CreatePriceTemplate for application/json ContentType.
 type CreatePriceTemplateJSONRequestBody = CreatePriceTemplateRequest
@@ -2772,6 +2834,37 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
 	GetIntegrationInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetObject Read one object with a short-lived signed URL
+	//
+	// Returns the raw bytes of the object addressed by the relative `path`.
+	// No Authorization header is required: an `<img>` tag cannot send one. Instead
+	// the URL carries a short-lived HMAC token (`exp` as Unix seconds and `sig` as
+	// a 64-character lowercase hex SHA-256 HMAC over `path` and `exp`). Only URLs
+	// signed by this server and not yet expired are served; a missing, malformed,
+	// tampered or expired token is refused with `OBJECT_TOKEN_INVALID`. This keeps
+	// anonymous browser rendering while preventing other sites from hotlinking a
+	// copied image URL indefinitely. Only a relative server-generated key is
+	// accepted; any `..` segment or absolute path is refused with `OBJECT_INVALID`.
+	//
+	// Corresponds with GET /api/v1/objects (the `GetObject` operationId).
+	GetObject(ctx context.Context, params *GetObjectParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadObjectWithBody Upload one image or binary object
+	//
+	// Accepts `multipart/form-data` with one `file` part. The server generates a
+	// relative key of the form `<scope>/YYYY/MM/<uuid>.<ext>`, stores the bytes in
+	// the configured object store, and returns the relative `path` together with
+	// the ready-to-render `url` for the active provider. No business table is
+	// touched: the caller saves `path` in the product form afterwards. Requires
+	// the `object:upload` permission. A `scope` form field may narrow the prefix
+	// (`product` by default; `store`, `device` and similar names are accepted);
+	// the server always owns the generated key.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/objects (the `UploadObject` operationId).
+	UploadObjectWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListPermissions List every permission point this build enforces
 	//
@@ -4418,6 +4511,57 @@ func (c *Client) ReorderGroup(ctx context.Context, groupId GroupId, body Reorder
 // Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
 func (c *Client) GetIntegrationInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetIntegrationInfoRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetObject Read one object with a short-lived signed URL
+//
+// Returns the raw bytes of the object addressed by the relative `path`.
+// No Authorization header is required: an `<img>` tag cannot send one. Instead
+// the URL carries a short-lived HMAC token (`exp` as Unix seconds and `sig` as
+// a 64-character lowercase hex SHA-256 HMAC over `path` and `exp`). Only URLs
+// signed by this server and not yet expired are served; a missing, malformed,
+// tampered or expired token is refused with `OBJECT_TOKEN_INVALID`. This keeps
+// anonymous browser rendering while preventing other sites from hotlinking a
+// copied image URL indefinitely. Only a relative server-generated key is
+// accepted; any `..` segment or absolute path is refused with `OBJECT_INVALID`.
+//
+// Corresponds with GET /api/v1/objects (the `GetObject` operationId).
+func (c *Client) GetObject(ctx context.Context, params *GetObjectParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetObjectRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UploadObjectWithBody Upload one image or binary object
+//
+// Accepts `multipart/form-data` with one `file` part. The server generates a
+// relative key of the form `<scope>/YYYY/MM/<uuid>.<ext>`, stores the bytes in
+// the configured object store, and returns the relative `path` together with
+// the ready-to-render `url` for the active provider. No business table is
+// touched: the caller saves `path` in the product form afterwards. Requires
+// the `object:upload` permission. A `scope` form field may narrow the prefix
+// (`product` by default; `store`, `device` and similar names are accepted);
+// the server always owns the generated key.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/objects (the `UploadObject` operationId).
+func (c *Client) UploadObjectWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadObjectRequestWithBody(c.Server, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -7263,6 +7407,109 @@ func NewGetIntegrationInfoRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetObjectRequest constructs an http.Request for the GetObject method
+func NewGetObjectRequest(server string, params *GetObjectParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/objects")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "path", params.Path, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Exp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "exp", *params.Exp, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sig != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sig", *params.Sig, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUploadObjectRequestWithBody constructs an http.Request for the UploadObject method, with any body, and a specified content type
+func NewUploadObjectRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/objects")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListPermissionsRequest constructs an http.Request for the ListPermissions method
 func NewListPermissionsRequest(server string) (*http.Request, error) {
 	var err error
@@ -9404,6 +9651,39 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/integration (the `GetIntegrationInfo` operationId).
 	GetIntegrationInfoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetIntegrationInfoResponse, error)
+
+	// GetObjectWithResponse Read one object with a short-lived signed URL
+	//
+	// Returns the raw bytes of the object addressed by the relative `path`.
+	// No Authorization header is required: an `<img>` tag cannot send one. Instead
+	// the URL carries a short-lived HMAC token (`exp` as Unix seconds and `sig` as
+	// a 64-character lowercase hex SHA-256 HMAC over `path` and `exp`). Only URLs
+	// signed by this server and not yet expired are served; a missing, malformed,
+	// tampered or expired token is refused with `OBJECT_TOKEN_INVALID`. This keeps
+	// anonymous browser rendering while preventing other sites from hotlinking a
+	// copied image URL indefinitely. Only a relative server-generated key is
+	// accepted; any `..` segment or absolute path is refused with `OBJECT_INVALID`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/objects (the `GetObject` operationId).
+	GetObjectWithResponse(ctx context.Context, params *GetObjectParams, reqEditors ...RequestEditorFn) (*GetObjectResponse, error)
+
+	// UploadObjectWithBodyWithResponse Upload one image or binary object
+	//
+	// Accepts `multipart/form-data` with one `file` part. The server generates a
+	// relative key of the form `<scope>/YYYY/MM/<uuid>.<ext>`, stores the bytes in
+	// the configured object store, and returns the relative `path` together with
+	// the ready-to-render `url` for the active provider. No business table is
+	// touched: the caller saves `path` in the product form afterwards. Requires
+	// the `object:upload` permission. A `scope` form field may narrow the prefix
+	// (`product` by default; `store`, `device` and similar names are accepted);
+	// the server always owns the generated key.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/objects (the `UploadObject` operationId).
+	UploadObjectWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadObjectResponse, error)
 
 	// ListPermissionsWithResponse List every permission point this build enforces
 	//
@@ -11948,6 +12228,95 @@ func (r GetIntegrationInfoResponse) ContentType() string {
 	return ""
 }
 
+type GetObjectResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetObjectResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetObjectResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetObjectResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetObjectResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetObjectResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UploadObjectResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UploadedObjectEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UploadObjectResponse) GetJSON200() *UploadedObjectEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UploadObjectResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UploadObjectResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UploadObjectResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UploadObjectResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UploadObjectResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListPermissionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -14396,6 +14765,51 @@ func (c *ClientWithResponses) GetIntegrationInfoWithResponse(ctx context.Context
 	return ParseGetIntegrationInfoResponse(rsp)
 }
 
+// GetObjectWithResponse Read one object with a short-lived signed URL
+//
+// Returns the raw bytes of the object addressed by the relative `path`.
+// No Authorization header is required: an `<img>` tag cannot send one. Instead
+// the URL carries a short-lived HMAC token (`exp` as Unix seconds and `sig` as
+// a 64-character lowercase hex SHA-256 HMAC over `path` and `exp`). Only URLs
+// signed by this server and not yet expired are served; a missing, malformed,
+// tampered or expired token is refused with `OBJECT_TOKEN_INVALID`. This keeps
+// anonymous browser rendering while preventing other sites from hotlinking a
+// copied image URL indefinitely. Only a relative server-generated key is
+// accepted; any `..` segment or absolute path is refused with `OBJECT_INVALID`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/objects (the `GetObject` operationId).
+func (c *ClientWithResponses) GetObjectWithResponse(ctx context.Context, params *GetObjectParams, reqEditors ...RequestEditorFn) (*GetObjectResponse, error) {
+	rsp, err := c.GetObject(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetObjectResponse(rsp)
+}
+
+// UploadObjectWithBodyWithResponse Upload one image or binary object
+//
+// Accepts `multipart/form-data` with one `file` part. The server generates a
+// relative key of the form `<scope>/YYYY/MM/<uuid>.<ext>`, stores the bytes in
+// the configured object store, and returns the relative `path` together with
+// the ready-to-render `url` for the active provider. No business table is
+// touched: the caller saves `path` in the product form afterwards. Requires
+// the `object:upload` permission. A `scope` form field may narrow the prefix
+// (`product` by default; `store`, `device` and similar names are accepted);
+// the server always owns the generated key.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/objects (the `UploadObject` operationId).
+func (c *ClientWithResponses) UploadObjectWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadObjectResponse, error) {
+	rsp, err := c.UploadObjectWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadObjectResponse(rsp)
+}
+
 // ListPermissionsWithResponse List every permission point this build enforces
 //
 // The catalogue is what a role may grant, so a client renders its role editor from this list rather than from a hard-coded one: a permission the server does not enforce must not appear as a choice.
@@ -16524,6 +16938,65 @@ func ParseGetIntegrationInfoResponse(rsp *http.Response) (*GetIntegrationInfoRes
 	return response, nil
 }
 
+// ParseGetObjectResponse parses an HTTP response from a GetObjectWithResponse call
+func ParseGetObjectResponse(rsp *http.Response) (*GetObjectResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetObjectResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUploadObjectResponse parses an HTTP response from a UploadObjectWithResponse call
+func ParseUploadObjectResponse(rsp *http.Response) (*UploadObjectResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UploadObjectResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UploadedObjectEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListPermissionsResponse parses an HTTP response from a ListPermissionsWithResponse call
 func ParseListPermissionsResponse(rsp *http.Response) (*ListPermissionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -17615,6 +18088,12 @@ type ServerInterface interface {
 	// GetIntegrationInfo The address and the claim key a terminal deployment is configured with
 	// (GET /api/v1/integration)
 	GetIntegrationInfo(w http.ResponseWriter, r *http.Request)
+	// GetObject Read one object with a short-lived signed URL
+	// (GET /api/v1/objects)
+	GetObject(w http.ResponseWriter, r *http.Request, params GetObjectParams)
+	// UploadObject Upload one image or binary object
+	// (POST /api/v1/objects)
+	UploadObject(w http.ResponseWriter, r *http.Request)
 	// ListPermissions List every permission point this build enforces
 	// (GET /api/v1/permissions)
 	ListPermissions(w http.ResponseWriter, r *http.Request)
@@ -17969,6 +18448,18 @@ func (_ Unimplemented) ReorderGroup(w http.ResponseWriter, r *http.Request, grou
 // GetIntegrationInfo The address and the claim key a terminal deployment is configured with
 // (GET /api/v1/integration)
 func (_ Unimplemented) GetIntegrationInfo(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetObject Read one object with a short-lived signed URL
+// (GET /api/v1/objects)
+func (_ Unimplemented) GetObject(w http.ResponseWriter, r *http.Request, params GetObjectParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UploadObject Upload one image or binary object
+// (POST /api/v1/objects)
+func (_ Unimplemented) UploadObject(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -19456,6 +19947,79 @@ func (siw *ServerInterfaceWrapper) GetIntegrationInfo(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// GetObject operation middleware
+func (siw *ServerInterfaceWrapper) GetObject(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetObjectParams
+
+	// ------------- Required query parameter "path" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "path", r.URL.Query(), &params.Path, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "path"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "path", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "exp" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "exp", r.URL.Query(), &params.Exp, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "exp"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "exp", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "sig" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "sig", r.URL.Query(), &params.Sig, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "sig"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sig", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetObject(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UploadObject operation middleware
+func (siw *ServerInterfaceWrapper) UploadObject(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UploadObject(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPermissions operation middleware
 func (siw *ServerInterfaceWrapper) ListPermissions(w http.ResponseWriter, r *http.Request) {
 
@@ -20748,6 +21312,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/audit-logs", wrapper.ListAuditLogs)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/objects", wrapper.GetObject)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/objects", wrapper.UploadObject)
 	})
 
 	return r

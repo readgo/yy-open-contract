@@ -165,6 +165,13 @@ tags:
       source (`OPERATOR` for a signed-in person, `AI` for an AI access token,
       `ANONYMOUS` for unauthenticated requests such as sign-in), the actor, the
       request path, the outcome and the trace id. Rows are never updated or deleted.
+  - name: objects
+    description: |
+      Images and other binary objects. Uploads require the `object:upload`
+      permission and return a server-generated relative key; the business table
+      stores that key alone, never bytes or a full URL. Reads are anonymous so an
+      `<img>` tag can render them without an Authorization header, matching the
+      legacy object store. Guessing a key is prevented by the random UUID inside it.
   - name: deviceApi
     description: |
       Endpoints the machine calls, not a person. They do not use the bearer token:
@@ -2123,6 +2130,88 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/objects:
+    post:
+      operationId: uploadObject
+      summary: Upload one image or binary object
+      description: |
+        Accepts `multipart/form-data` with one `file` part. The server generates a
+        relative key of the form `<scope>/YYYY/MM/<uuid>.<ext>`, stores the bytes in
+        the configured object store, and returns the relative `path` together with
+        the ready-to-render `url` for the active provider. No business table is
+        touched: the caller saves `path` in the product form afterwards. Requires
+        the `object:upload` permission. A `scope` form field may narrow the prefix
+        (`product` by default; `store`, `device` and similar names are accepted);
+        the server always owns the generated key.
+      tags: [objects]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                scope:
+                  type: string
+                  maxLength: 32
+                  pattern: '^[a-z][a-z0-9-]*$'
+      responses:
+        '200':
+          description: Object stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadedObjectEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    get:
+      operationId: getObject
+      summary: Read one object with a short-lived signed URL
+      description: |
+        Returns the raw bytes of the object addressed by the relative `path`.
+        No Authorization header is required: an `<img>` tag cannot send one. Instead
+        the URL carries a short-lived HMAC token (`exp` as Unix seconds and `sig` as
+        a 64-character lowercase hex SHA-256 HMAC over `path` and `exp`). Only URLs
+        signed by this server and not yet expired are served; a missing, malformed,
+        tampered or expired token is refused with `OBJECT_TOKEN_INVALID`. This keeps
+        anonymous browser rendering while preventing other sites from hotlinking a
+        copied image URL indefinitely. Only a relative server-generated key is
+        accepted; any `..` segment or absolute path is refused with `OBJECT_INVALID`.
+      tags: [objects]
+      security: []
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 256
+        - name: exp
+          in: query
+          description: Expiry time of the signed URL, as Unix seconds (UTC). Missing or invalid values are refused with `OBJECT_TOKEN_INVALID`.
+          schema:
+            type: integer
+            format: int64
+        - name: sig
+          in: query
+          description: Lowercase hex HMAC-SHA256 signature over `path` and `exp`. Missing or invalid values are refused with `OBJECT_TOKEN_INVALID`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Raw object bytes
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
 components:
 
   securitySchemes:
@@ -2343,6 +2432,10 @@ components:
         - GROUP_TREE_UNAVAILABLE
         - INTERNAL_ERROR
         - METHOD_NOT_ALLOWED
+        - OBJECT_INVALID
+        - OBJECT_NOT_FOUND
+        - OBJECT_STORE_UNAVAILABLE
+        - OBJECT_TOKEN_INVALID
         - PERMISSION_DENIED
         - PERMISSION_EXCEEDED
         - PERMISSION_UNKNOWN
@@ -2408,6 +2501,10 @@ components:
         GROUP_TREE_UNAVAILABLE: The organisation tree is too large to return in one response.
         INTERNAL_ERROR: An unexpected failure. Details are in the log, keyed by traceId.
         METHOD_NOT_ALLOWED: The path exists but does not accept this HTTP method.
+        OBJECT_INVALID: The upload is empty, too large, of an unsupported type, or the requested key is malformed.
+        OBJECT_NOT_FOUND: No object exists at the requested relative path.
+        OBJECT_STORE_UNAVAILABLE: The configured object store refused or could not complete the operation.
+        OBJECT_TOKEN_INVALID: The signed object URL is missing, malformed, expired, or does not match its signature.
         PERMISSION_DENIED: The caller is authenticated but holds no permission point for this action.
         PERMISSION_EXCEEDED: A role change would grant a point the caller does not hold.
         PERMISSION_UNKNOWN: The permission point does not exist in the catalogue.
@@ -4137,7 +4234,7 @@ components:
 
     Product:
       type: object
-      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, taxRateBp, status, createdAt, updatedAt]
+      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, taxRateBp, status, imagePath, imageUrl, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -4178,6 +4275,13 @@ components:
             instead; changing this moves only the stores that have no override.
         status:
           $ref: '#/components/schemas/ProductStatus'
+        imagePath:
+          type: string
+          maxLength: 256
+          description: Relative object key of the product image; empty when no image is set.
+        imageUrl:
+          type: string
+          description: Short-lived signed URL that renders this image anonymously; empty when no image is set.
         createdAt:
           type: string
           format: date-time
@@ -4250,6 +4354,10 @@ components:
           type: integer
           format: int64
           minimum: 0
+        imagePath:
+          type: string
+          maxLength: 256
+          description: Relative key returned by `POST /api/v1/objects`. Empty or omitted means no image.
         status:
           $ref: '#/components/schemas/ProductStatus'
 
@@ -4277,6 +4385,10 @@ components:
           type: integer
           format: int64
           minimum: 0
+        imagePath:
+          type: string
+          maxLength: 256
+          description: Relative key returned by `POST /api/v1/objects`; an empty string clears the image.
         status:
           $ref: '#/components/schemas/ProductStatus'
 
@@ -4514,3 +4626,23 @@ components:
           properties:
             data:
               $ref: '#/components/schemas/AuditLogPage'
+
+    UploadedObject:
+      type: object
+      required: [path, url]
+      properties:
+        path:
+          type: string
+          description: Relative object key to store in the business table.
+        url:
+          type: string
+          description: Short-lived signed URL that renders this object anonymously.
+
+    UploadedObjectEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/UploadedObject'
