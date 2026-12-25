@@ -41,6 +41,27 @@ func (e AccountStatus) Valid() bool {
 	}
 }
 
+// Defines values for AuditEntrySource.
+const (
+	AuditEntrySourceAI        AuditEntrySource = "AI"
+	AuditEntrySourceANONYMOUS AuditEntrySource = "ANONYMOUS"
+	AuditEntrySourceOPERATOR  AuditEntrySource = "OPERATOR"
+)
+
+// Valid indicates whether the value is a known member of the AuditEntrySource enum.
+func (e AuditEntrySource) Valid() bool {
+	switch e {
+	case AuditEntrySourceAI:
+		return true
+	case AuditEntrySourceANONYMOUS:
+		return true
+	case AuditEntrySourceOPERATOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DeviceBindingEventAction.
 const (
 	BIND   DeviceBindingEventAction = "BIND"
@@ -61,16 +82,16 @@ func (e DeviceBindingEventAction) Valid() bool {
 
 // Defines values for DeviceBindingEventActorType.
 const (
-	DEVICE   DeviceBindingEventActorType = "DEVICE"
-	OPERATOR DeviceBindingEventActorType = "OPERATOR"
+	DeviceBindingEventActorTypeDEVICE   DeviceBindingEventActorType = "DEVICE"
+	DeviceBindingEventActorTypeOPERATOR DeviceBindingEventActorType = "OPERATOR"
 )
 
 // Valid indicates whether the value is a known member of the DeviceBindingEventActorType enum.
 func (e DeviceBindingEventActorType) Valid() bool {
 	switch e {
-	case DEVICE:
+	case DeviceBindingEventActorTypeDEVICE:
 		return true
-	case OPERATOR:
+	case DeviceBindingEventActorTypeOPERATOR:
 		return true
 	default:
 		return false
@@ -110,6 +131,7 @@ const (
 	ACCOUNTSELFDISABLE            ErrorCode = "ACCOUNT_SELF_DISABLE"
 	ACCOUNTTIMEZONEINVALID        ErrorCode = "ACCOUNT_TIMEZONE_INVALID"
 	ACCOUNTUSERNAMEDUPLICATED     ErrorCode = "ACCOUNT_USERNAME_DUPLICATED"
+	AITOKENNOTFOUND               ErrorCode = "AI_TOKEN_NOT_FOUND"
 	AUTHCURRENTPASSWORDINVALID    ErrorCode = "AUTH_CURRENT_PASSWORD_INVALID"
 	AUTHINVALIDCREDENTIALS        ErrorCode = "AUTH_INVALID_CREDENTIALS"
 	AUTHREQUIRED                  ErrorCode = "AUTH_REQUIRED"
@@ -187,6 +209,8 @@ func (e ErrorCode) Valid() bool {
 	case ACCOUNTTIMEZONEINVALID:
 		return true
 	case ACCOUNTUSERNAMEDUPLICATED:
+		return true
+	case AITOKENNOTFOUND:
 		return true
 	case AUTHCURRENTPASSWORDINVALID:
 		return true
@@ -425,6 +449,27 @@ func (e StoreStatus) Valid() bool {
 	}
 }
 
+// Defines values for ListAuditLogsParamsSource.
+const (
+	ListAuditLogsParamsSourceAI        ListAuditLogsParamsSource = "AI"
+	ListAuditLogsParamsSourceANONYMOUS ListAuditLogsParamsSource = "ANONYMOUS"
+	ListAuditLogsParamsSourceOPERATOR  ListAuditLogsParamsSource = "OPERATOR"
+)
+
+// Valid indicates whether the value is a known member of the ListAuditLogsParamsSource enum.
+func (e ListAuditLogsParamsSource) Valid() bool {
+	switch e {
+	case ListAuditLogsParamsSourceAI:
+		return true
+	case ListAuditLogsParamsSourceANONYMOUS:
+		return true
+	case ListAuditLogsParamsSourceOPERATOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Account defines model for Account.
 type Account struct {
 	CreatedAt   time.Time          `json:"createdAt"`
@@ -480,6 +525,115 @@ type AccountPageEnvelope struct {
 // AccountStatus defines model for AccountStatus.
 type AccountStatus string
 
+// AiSkill defines model for AiSkill.
+type AiSkill struct {
+	// Content Generic Markdown skill document for AI agents.
+	Content string `json:"content"`
+}
+
+// AiSkillEnvelope defines model for AiSkillEnvelope.
+type AiSkillEnvelope struct {
+	Data AiSkill `json:"data"`
+	Ok   bool    `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// AiToken defines model for AiToken.
+type AiToken struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedByName The account that created this token.
+	CreatedByName *string            `json:"createdByName,omitempty"`
+	Id            openapi_types.UUID `json:"id"`
+	LastUsedAt    *time.Time         `json:"lastUsedAt,omitempty"`
+	Name          string             `json:"name"`
+
+	// TokenPrefix First characters of the token, enough to identify it without revealing it.
+	TokenPrefix string `json:"tokenPrefix"`
+}
+
+// AiTokenCreated defines model for AiTokenCreated.
+type AiTokenCreated struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedByName The account that created this token.
+	CreatedByName *string            `json:"createdByName,omitempty"`
+	Id            openapi_types.UUID `json:"id"`
+	LastUsedAt    *time.Time         `json:"lastUsedAt,omitempty"`
+	Name          string             `json:"name"`
+
+	// Token The full token, returned once at creation and never stored in plain text.
+	Token string `json:"token"`
+
+	// TokenPrefix First characters of the token, enough to identify it without revealing it.
+	TokenPrefix string `json:"tokenPrefix"`
+}
+
+// AiTokenCreatedEnvelope defines model for AiTokenCreatedEnvelope.
+type AiTokenCreatedEnvelope struct {
+	Data AiTokenCreated `json:"data"`
+	Ok   bool           `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// AiTokenPage defines model for AiTokenPage.
+type AiTokenPage struct {
+	Items  []AiToken `json:"items"`
+	Limit  int       `json:"limit"`
+	Offset int       `json:"offset"`
+	Total  int       `json:"total"`
+}
+
+// AiTokenPageEnvelope defines model for AiTokenPageEnvelope.
+type AiTokenPageEnvelope struct {
+	Data AiTokenPage `json:"data"`
+	Ok   bool        `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// AuditEntry defines model for AuditEntry.
+type AuditEntry struct {
+	// ActorName Username for an operator, token name for an AI token, empty for anonymous.
+	ActorName *string            `json:"actorName,omitempty"`
+	CreatedAt time.Time          `json:"createdAt"`
+	ErrorCode *string            `json:"errorCode,omitempty"`
+	Id        openapi_types.UUID `json:"id"`
+	Ip        *string            `json:"ip,omitempty"`
+	Method    string             `json:"method"`
+	Path      string             `json:"path"`
+
+	// Source Which kind of caller made the request.
+	Source  AuditEntrySource `json:"source"`
+	Status  int              `json:"status"`
+	TraceId string           `json:"traceId"`
+}
+
+// AuditEntrySource Which kind of caller made the request.
+type AuditEntrySource string
+
+// AuditLogPage defines model for AuditLogPage.
+type AuditLogPage struct {
+	Items  []AuditEntry `json:"items"`
+	Limit  int          `json:"limit"`
+	Offset int          `json:"offset"`
+	Total  int          `json:"total"`
+}
+
+// AuditLogPageEnvelope defines model for AuditLogPageEnvelope.
+type AuditLogPageEnvelope struct {
+	Data AuditLogPage `json:"data"`
+	Ok   bool         `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // BindDeviceEnvelope defines model for BindDeviceEnvelope.
 type BindDeviceEnvelope struct {
 	Data BindDeviceResult `json:"data"`
@@ -517,6 +671,12 @@ type CreateAccountRequest struct {
 	RoleIds  *[]openapi_types.UUID `json:"roleIds,omitempty"`
 	Timezone *string               `json:"timezone,omitempty"`
 	Username string                `json:"username"`
+}
+
+// CreateAiTokenRequest defines model for CreateAiTokenRequest.
+type CreateAiTokenRequest struct {
+	// Name A label shown to operators so they can tell tokens apart.
+	Name string `json:"name"`
 }
 
 // CreateDeviceRequest defines model for CreateDeviceRequest.
@@ -1654,6 +1814,9 @@ type UpdateStoreRequest struct {
 // AccountId defines model for AccountId.
 type AccountId = openapi_types.UUID
 
+// AiTokenId defines model for AiTokenId.
+type AiTokenId = openapi_types.UUID
+
 // DeviceId defines model for DeviceId.
 type DeviceId = openapi_types.UUID
 
@@ -1694,6 +1857,38 @@ type ListAccountsParams struct {
 	// Limit Rows per page.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
+
+// ListAiTokensParams defines parameters for ListAiTokens.
+type ListAiTokensParams struct {
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListAuditLogsParams defines parameters for ListAuditLogs.
+type ListAuditLogsParams struct {
+	// Source Restrict to one actor source.
+	Source *ListAuditLogsParamsSource `form:"source,omitempty" json:"source,omitempty"`
+
+	// Actor Case-insensitive substring match on actor name.
+	Actor *string `form:"actor,omitempty" json:"actor,omitempty"`
+
+	// Keyword Case-insensitive substring match on path, trace id or error code.
+	Keyword *string `form:"keyword,omitempty" json:"keyword,omitempty"`
+
+	// From Inclusive start calendar day (YYYY-MM-DD), interpreted in `tz`.
+	From *string `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Inclusive end calendar day (YYYY-MM-DD), interpreted in `tz`.
+	To *string `form:"to,omitempty" json:"to,omitempty"`
+
+	// Tz IANA time zone used to interpret `from` and `to` calendar days. Defaults to UTC.
+	Tz     *string `form:"tz,omitempty" json:"tz,omitempty"`
+	Offset *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListAuditLogsParamsSource defines parameters for ListAuditLogs.
+type ListAuditLogsParamsSource string
 
 // ListDevicesParams defines parameters for ListDevices.
 type ListDevicesParams struct {
@@ -1794,6 +1989,9 @@ type ResetAccountPasswordJSONRequestBody = ResetPasswordRequest
 
 // SetAccountRolesJSONRequestBody defines body for SetAccountRoles for application/json ContentType.
 type SetAccountRolesJSONRequestBody = SetAccountRolesRequest
+
+// CreateAiTokenJSONRequestBody defines body for CreateAiToken for application/json ContentType.
+type CreateAiTokenJSONRequestBody = CreateAiTokenRequest
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
@@ -2038,6 +2236,64 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/accounts/{accountId}/roles (the `SetAccountRoles` operationId).
 	SetAccountRoles(ctx context.Context, accountId AccountId, body SetAccountRolesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAiSkill Download the AI operator skill document
+	//
+	// Returns a generic Markdown document describing how an AI agent operates this
+	// console through its HTTP API. It carries no server address and no credentials:
+	// the agent fills in the API base and its own access token from its local
+	// configuration. Requires the `ai:read` permission so it can be refreshed with
+	// an AI access token; the content is identical for every permitted caller.
+	//
+	// Corresponds with GET /api/v1/ai-skill (the `GetAiSkill` operationId).
+	GetAiSkill(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAiTokens List AI access tokens inside the caller's scope
+	//
+	// Corresponds with GET /api/v1/ai-tokens (the `ListAiTokens` operationId).
+	ListAiTokens(ctx context.Context, params *ListAiTokensParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAiTokenWithBody Create a long-lived AI access token
+	//
+	// The token is returned in full only in this response; only a hash and a short
+	// display prefix are stored. It does not expire and stays valid until deleted.
+	// It carries the caller's own permissions and group scope, resolved on every
+	// request like any other credential.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+	CreateAiTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAiToken Create a long-lived AI access token
+	//
+	// The token is returned in full only in this response; only a hash and a short
+	// display prefix are stored. It does not expire and stays valid until deleted.
+	// It carries the caller's own permissions and group scope, resolved on every
+	// request like any other credential.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+	CreateAiToken(ctx context.Context, body CreateAiTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAiToken Revoke an AI access token
+	//
+	// Deletes the token immediately. Any agent using it gets `AUTH_TOKEN_INVALID`
+	// on its next call.
+	//
+	// Corresponds with DELETE /api/v1/ai-tokens/{tokenId} (the `DeleteAiToken` operationId).
+	DeleteAiToken(ctx context.Context, tokenId AiTokenId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAuditLogs Query the operation audit log
+	//
+	// Returns the append-only log newest first, inside the caller's visible group
+	// scope. Filter by source (`OPERATOR`, `AI`, `ANONYMOUS`), actor name, method,
+	// path, trace id or error code, and an inclusive calendar-day range (`from`,
+	// `to`) interpreted in `tz`.
+	//
+	// Corresponds with GET /api/v1/audit-logs (the `ListAuditLogs` operationId).
+	ListAuditLogs(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoginWithBody Exchange credentials for an access token
 	//
@@ -3096,6 +3352,124 @@ func (c *Client) SetAccountRolesWithBody(ctx context.Context, accountId AccountI
 // Corresponds with PUT /api/v1/accounts/{accountId}/roles (the `SetAccountRoles` operationId).
 func (c *Client) SetAccountRoles(ctx context.Context, accountId AccountId, body SetAccountRolesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetAccountRolesRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAiSkill Download the AI operator skill document
+//
+// Returns a generic Markdown document describing how an AI agent operates this
+// console through its HTTP API. It carries no server address and no credentials:
+// the agent fills in the API base and its own access token from its local
+// configuration. Requires the `ai:read` permission so it can be refreshed with
+// an AI access token; the content is identical for every permitted caller.
+//
+// Corresponds with GET /api/v1/ai-skill (the `GetAiSkill` operationId).
+func (c *Client) GetAiSkill(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAiSkillRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAiTokens List AI access tokens inside the caller's scope
+//
+// Corresponds with GET /api/v1/ai-tokens (the `ListAiTokens` operationId).
+func (c *Client) ListAiTokens(ctx context.Context, params *ListAiTokensParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAiTokensRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAiTokenWithBody Create a long-lived AI access token
+//
+// The token is returned in full only in this response; only a hash and a short
+// display prefix are stored. It does not expire and stays valid until deleted.
+// It carries the caller's own permissions and group scope, resolved on every
+// request like any other credential.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+func (c *Client) CreateAiTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAiTokenRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAiToken Create a long-lived AI access token
+//
+// The token is returned in full only in this response; only a hash and a short
+// display prefix are stored. It does not expire and stays valid until deleted.
+// It carries the caller's own permissions and group scope, resolved on every
+// request like any other credential.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+func (c *Client) CreateAiToken(ctx context.Context, body CreateAiTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAiTokenRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAiToken Revoke an AI access token
+//
+// Deletes the token immediately. Any agent using it gets `AUTH_TOKEN_INVALID`
+// on its next call.
+//
+// Corresponds with DELETE /api/v1/ai-tokens/{tokenId} (the `DeleteAiToken` operationId).
+func (c *Client) DeleteAiToken(ctx context.Context, tokenId AiTokenId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAiTokenRequest(c.Server, tokenId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAuditLogs Query the operation audit log
+//
+// Returns the append-only log newest first, inside the caller's visible group
+// scope. Filter by source (`OPERATOR`, `AI`, `ANONYMOUS`), actor name, method,
+// path, trace id or error code, and an inclusive calendar-day range (`from`,
+// `to`) interpreted in `tz`.
+//
+// Corresponds with GET /api/v1/audit-logs (the `ListAuditLogs` operationId).
+func (c *Client) ListAuditLogs(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAuditLogsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5185,6 +5559,311 @@ func NewSetAccountRolesRequestWithBody(server string, accountId AccountId, conte
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAiSkillRequest constructs an http.Request for the GetAiSkill method
+func NewGetAiSkillRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/ai-skill")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAiTokensRequest constructs an http.Request for the ListAiTokens method
+func NewListAiTokensRequest(server string, params *ListAiTokensParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/ai-tokens")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAiTokenRequest calls the generic CreateAiToken builder with application/json body
+func NewCreateAiTokenRequest(server string, body CreateAiTokenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAiTokenRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateAiTokenRequestWithBody constructs an http.Request for the CreateAiToken method, with any body, and a specified content type
+func NewCreateAiTokenRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/ai-tokens")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAiTokenRequest constructs an http.Request for the DeleteAiToken method
+func NewDeleteAiTokenRequest(server string, tokenId AiTokenId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "tokenId", tokenId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/ai-tokens/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAuditLogsRequest constructs an http.Request for the ListAuditLogs method
+func NewListAuditLogsRequest(server string, params *ListAuditLogsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/audit-logs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Source != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source", *params.Source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Actor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "actor", *params.Actor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.From != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.To != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Tz != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tz", *params.Tz, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -8144,6 +8823,72 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/accounts/{accountId}/roles (the `SetAccountRoles` operationId).
 	SetAccountRolesWithResponse(ctx context.Context, accountId AccountId, body SetAccountRolesJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAccountRolesResponse, error)
 
+	// GetAiSkillWithResponse Download the AI operator skill document
+	//
+	// Returns a generic Markdown document describing how an AI agent operates this
+	// console through its HTTP API. It carries no server address and no credentials:
+	// the agent fills in the API base and its own access token from its local
+	// configuration. Requires the `ai:read` permission so it can be refreshed with
+	// an AI access token; the content is identical for every permitted caller.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/ai-skill (the `GetAiSkill` operationId).
+	GetAiSkillWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAiSkillResponse, error)
+
+	// ListAiTokensWithResponse List AI access tokens inside the caller's scope
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/ai-tokens (the `ListAiTokens` operationId).
+	ListAiTokensWithResponse(ctx context.Context, params *ListAiTokensParams, reqEditors ...RequestEditorFn) (*ListAiTokensResponse, error)
+
+	// CreateAiTokenWithBodyWithResponse Create a long-lived AI access token
+	//
+	// The token is returned in full only in this response; only a hash and a short
+	// display prefix are stored. It does not expire and stays valid until deleted.
+	// It carries the caller's own permissions and group scope, resolved on every
+	// request like any other credential.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+	CreateAiTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAiTokenResponse, error)
+
+	// CreateAiTokenWithResponse Create a long-lived AI access token
+	//
+	// The token is returned in full only in this response; only a hash and a short
+	// display prefix are stored. It does not expire and stays valid until deleted.
+	// It carries the caller's own permissions and group scope, resolved on every
+	// request like any other credential.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+	CreateAiTokenWithResponse(ctx context.Context, body CreateAiTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAiTokenResponse, error)
+
+	// DeleteAiTokenWithResponse Revoke an AI access token
+	//
+	// Deletes the token immediately. Any agent using it gets `AUTH_TOKEN_INVALID`
+	// on its next call.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/ai-tokens/{tokenId} (the `DeleteAiToken` operationId).
+	DeleteAiTokenWithResponse(ctx context.Context, tokenId AiTokenId, reqEditors ...RequestEditorFn) (*DeleteAiTokenResponse, error)
+
+	// ListAuditLogsWithResponse Query the operation audit log
+	//
+	// Returns the append-only log newest first, inside the caller's visible group
+	// scope. Filter by source (`OPERATOR`, `AI`, `ANONYMOUS`), actor name, method,
+	// path, trace id or error code, and an inclusive calendar-day range (`from`,
+	// `to`) interpreted in `tz`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/audit-logs (the `ListAuditLogs` operationId).
+	ListAuditLogsWithResponse(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*ListAuditLogsResponse, error)
+
 	// LoginWithBodyWithResponse Exchange credentials for an access token
 	//
 	// The only endpoint that does not require a token. Wrong credentials answer
@@ -9373,6 +10118,246 @@ func (r SetAccountRolesResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SetAccountRolesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAiSkillResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AiSkillEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAiSkillResponse) GetJSON200() *AiSkillEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetAiSkillResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAiSkillResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAiSkillResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAiSkillResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAiSkillResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAiTokensResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AiTokenPageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAiTokensResponse) GetJSON200() *AiTokenPageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListAiTokensResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAiTokensResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAiTokensResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAiTokensResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAiTokensResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAiTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AiTokenCreatedEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateAiTokenResponse) GetJSON200() *AiTokenCreatedEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateAiTokenResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAiTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAiTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAiTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAiTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAiTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteAiTokenResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteAiTokenResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAiTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAiTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAiTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAiTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAuditLogsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AuditLogPageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAuditLogsResponse) GetJSON200() *AuditLogPageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListAuditLogsResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAuditLogsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAuditLogsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAuditLogsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAuditLogsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -12511,6 +13496,108 @@ func (c *ClientWithResponses) SetAccountRolesWithResponse(ctx context.Context, a
 	return ParseSetAccountRolesResponse(rsp)
 }
 
+// GetAiSkillWithResponse Download the AI operator skill document
+//
+// Returns a generic Markdown document describing how an AI agent operates this
+// console through its HTTP API. It carries no server address and no credentials:
+// the agent fills in the API base and its own access token from its local
+// configuration. Requires the `ai:read` permission so it can be refreshed with
+// an AI access token; the content is identical for every permitted caller.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/ai-skill (the `GetAiSkill` operationId).
+func (c *ClientWithResponses) GetAiSkillWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAiSkillResponse, error) {
+	rsp, err := c.GetAiSkill(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAiSkillResponse(rsp)
+}
+
+// ListAiTokensWithResponse List AI access tokens inside the caller's scope
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/ai-tokens (the `ListAiTokens` operationId).
+func (c *ClientWithResponses) ListAiTokensWithResponse(ctx context.Context, params *ListAiTokensParams, reqEditors ...RequestEditorFn) (*ListAiTokensResponse, error) {
+	rsp, err := c.ListAiTokens(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAiTokensResponse(rsp)
+}
+
+// CreateAiTokenWithBodyWithResponse Create a long-lived AI access token
+//
+// The token is returned in full only in this response; only a hash and a short
+// display prefix are stored. It does not expire and stays valid until deleted.
+// It carries the caller's own permissions and group scope, resolved on every
+// request like any other credential.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+func (c *ClientWithResponses) CreateAiTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAiTokenResponse, error) {
+	rsp, err := c.CreateAiTokenWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAiTokenResponse(rsp)
+}
+
+// CreateAiTokenWithResponse Create a long-lived AI access token
+//
+// The token is returned in full only in this response; only a hash and a short
+// display prefix are stored. It does not expire and stays valid until deleted.
+// It carries the caller's own permissions and group scope, resolved on every
+// request like any other credential.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/ai-tokens (the `CreateAiToken` operationId).
+func (c *ClientWithResponses) CreateAiTokenWithResponse(ctx context.Context, body CreateAiTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAiTokenResponse, error) {
+	rsp, err := c.CreateAiToken(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAiTokenResponse(rsp)
+}
+
+// DeleteAiTokenWithResponse Revoke an AI access token
+//
+// Deletes the token immediately. Any agent using it gets `AUTH_TOKEN_INVALID`
+// on its next call.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/ai-tokens/{tokenId} (the `DeleteAiToken` operationId).
+func (c *ClientWithResponses) DeleteAiTokenWithResponse(ctx context.Context, tokenId AiTokenId, reqEditors ...RequestEditorFn) (*DeleteAiTokenResponse, error) {
+	rsp, err := c.DeleteAiToken(ctx, tokenId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAiTokenResponse(rsp)
+}
+
+// ListAuditLogsWithResponse Query the operation audit log
+//
+// Returns the append-only log newest first, inside the caller's visible group
+// scope. Filter by source (`OPERATOR`, `AI`, `ANONYMOUS`), actor name, method,
+// path, trace id or error code, and an inclusive calendar-day range (`from`,
+// `to`) interpreted in `tz`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/audit-logs (the `ListAuditLogs` operationId).
+func (c *ClientWithResponses) ListAuditLogsWithResponse(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*ListAuditLogsResponse, error) {
+	rsp, err := c.ListAuditLogs(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAuditLogsResponse(rsp)
+}
+
 // LoginWithBodyWithResponse Exchange credentials for an access token
 //
 // The only endpoint that does not require a token. Wrong credentials answer
@@ -14166,6 +15253,171 @@ func ParseSetAccountRolesResponse(rsp *http.Response) (*SetAccountRolesResponse,
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AccountEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAiSkillResponse parses an HTTP response from a GetAiSkillWithResponse call
+func ParseGetAiSkillResponse(rsp *http.Response) (*GetAiSkillResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAiSkillResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AiSkillEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAiTokensResponse parses an HTTP response from a ListAiTokensWithResponse call
+func ParseListAiTokensResponse(rsp *http.Response) (*ListAiTokensResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAiTokensResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AiTokenPageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAiTokenResponse parses an HTTP response from a CreateAiTokenWithResponse call
+func ParseCreateAiTokenResponse(rsp *http.Response) (*CreateAiTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAiTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AiTokenCreatedEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAiTokenResponse parses an HTTP response from a DeleteAiTokenWithResponse call
+func ParseDeleteAiTokenResponse(rsp *http.Response) (*DeleteAiTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAiTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAuditLogsResponse parses an HTTP response from a ListAuditLogsWithResponse call
+func ParseListAuditLogsResponse(rsp *http.Response) (*ListAuditLogsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAuditLogsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AuditLogPageEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -16249,6 +17501,21 @@ type ServerInterface interface {
 	// SetAccountRoles Replace the roles an account holds
 	// (PUT /api/v1/accounts/{accountId}/roles)
 	SetAccountRoles(w http.ResponseWriter, r *http.Request, accountId AccountId)
+	// GetAiSkill Download the AI operator skill document
+	// (GET /api/v1/ai-skill)
+	GetAiSkill(w http.ResponseWriter, r *http.Request)
+	// ListAiTokens List AI access tokens inside the caller's scope
+	// (GET /api/v1/ai-tokens)
+	ListAiTokens(w http.ResponseWriter, r *http.Request, params ListAiTokensParams)
+	// CreateAiToken Create a long-lived AI access token
+	// (POST /api/v1/ai-tokens)
+	CreateAiToken(w http.ResponseWriter, r *http.Request)
+	// DeleteAiToken Revoke an AI access token
+	// (DELETE /api/v1/ai-tokens/{tokenId})
+	DeleteAiToken(w http.ResponseWriter, r *http.Request, tokenId AiTokenId)
+	// ListAuditLogs Query the operation audit log
+	// (GET /api/v1/audit-logs)
+	ListAuditLogs(w http.ResponseWriter, r *http.Request, params ListAuditLogsParams)
 	// Login Exchange credentials for an access token
 	// (POST /api/v1/auth/login)
 	Login(w http.ResponseWriter, r *http.Request)
@@ -16474,6 +17741,36 @@ func (_ Unimplemented) ResetAccountPassword(w http.ResponseWriter, r *http.Reque
 // SetAccountRoles Replace the roles an account holds
 // (PUT /api/v1/accounts/{accountId}/roles)
 func (_ Unimplemented) SetAccountRoles(w http.ResponseWriter, r *http.Request, accountId AccountId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetAiSkill Download the AI operator skill document
+// (GET /api/v1/ai-skill)
+func (_ Unimplemented) GetAiSkill(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListAiTokens List AI access tokens inside the caller's scope
+// (GET /api/v1/ai-tokens)
+func (_ Unimplemented) ListAiTokens(w http.ResponseWriter, r *http.Request, params ListAiTokensParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateAiToken Create a long-lived AI access token
+// (POST /api/v1/ai-tokens)
+func (_ Unimplemented) CreateAiToken(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteAiToken Revoke an AI access token
+// (DELETE /api/v1/ai-tokens/{tokenId})
+func (_ Unimplemented) DeleteAiToken(w http.ResponseWriter, r *http.Request, tokenId AiTokenId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListAuditLogs Query the operation audit log
+// (GET /api/v1/audit-logs)
+func (_ Unimplemented) ListAuditLogs(w http.ResponseWriter, r *http.Request, params ListAuditLogsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -17065,6 +18362,230 @@ func (siw *ServerInterfaceWrapper) SetAccountRoles(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SetAccountRoles(w, r, accountId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAiSkill operation middleware
+func (siw *ServerInterfaceWrapper) GetAiSkill(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAiSkill(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAiTokens operation middleware
+func (siw *ServerInterfaceWrapper) ListAiTokens(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAiTokensParams
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAiTokens(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateAiToken operation middleware
+func (siw *ServerInterfaceWrapper) CreateAiToken(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateAiToken(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteAiToken operation middleware
+func (siw *ServerInterfaceWrapper) DeleteAiToken(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tokenId" -------------
+	var tokenId AiTokenId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tokenId", chi.URLParam(r, "tokenId"), &tokenId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tokenId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteAiToken(w, r, tokenId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAuditLogs operation middleware
+func (siw *ServerInterfaceWrapper) ListAuditLogs(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAuditLogsParams
+
+	// ------------- Optional query parameter "source" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "source", r.URL.Query(), &params.Source, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "source"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "source", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "actor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "actor", r.URL.Query(), &params.Actor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "actor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "actor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "keyword" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "keyword", r.URL.Query(), &params.Keyword, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "keyword"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "keyword", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "tz" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tz", r.URL.Query(), &params.Tz, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "tz"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tz", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAuditLogs(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -19212,6 +20733,21 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/api/v1/roles/{roleId}", wrapper.UpdateRole)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/ai-skill", wrapper.GetAiSkill)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/ai-tokens", wrapper.ListAiTokens)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/ai-tokens", wrapper.CreateAiToken)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/ai-tokens/{tokenId}", wrapper.DeleteAiToken)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/audit-logs", wrapper.ListAuditLogs)
 	})
 
 	return r
