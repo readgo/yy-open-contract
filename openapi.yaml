@@ -3629,7 +3629,7 @@ components:
 
     DeviceModelCabinetSpec:
       type: object
-      required: [cabinetNo, cabinetKind, rows, cols, slotType]
+      required: [cabinetNo, cabinetKind, rows, cols, slotTypes]
       properties:
         cabinetNo:
           type: integer
@@ -3645,8 +3645,16 @@ components:
           type: integer
           minimum: 1
           maximum: 32
-        slotType:
-          $ref: '#/components/schemas/SlotType'
+        slotTypes:
+          type: array
+          description: >-
+            One type per slot, row-major: row 1 left to right, then row 2, and so on.
+            Length must equal rows * cols. This lets a single cabinet mix drive types
+            within a layer as well as between layers.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/SlotType'
         templateId:
           type: string
           format: uuid
@@ -3659,7 +3667,7 @@ components:
       properties:
         code:
           type: string
-          description: Model code, for example S6 for the built-in retail machine.
+          description: Model code, uppercase letters, digits and hyphens, for example S4, S6, T4.
         name:
           type: string
           description: |
@@ -3680,14 +3688,14 @@ components:
 
     CabinetTemplate:
       type: object
-      required: [id, code, name, builtin, cabinetKind, rows, cols, slotType]
+      required: [id, code, name, builtin, cabinetKind, rows, cols, slotTypes]
       properties:
         id:
           type: string
           format: uuid
         code:
           type: string
-          description: Stable template code, lowercase letters, digits and hyphens.
+          description: Stable template code, letters, digits and hyphens.
         name:
           type: string
           description: |
@@ -3706,8 +3714,13 @@ components:
           type: integer
         cols:
           type: integer
-        slotType:
-          $ref: '#/components/schemas/SlotType'
+        slotTypes:
+          type: array
+          description: One type per slot in row-major order; length equals rows * cols.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/SlotType'
 
     CabinetTemplatePage:
       type: object
@@ -3749,12 +3762,12 @@ components:
 
     CreateCabinetTemplateRequest:
       type: object
-      required: [code, name, cabinetKind, rows, cols, slotType]
+      required: [code, name, cabinetKind, rows, cols, slotTypes]
       properties:
         code:
           type: string
-          pattern: '^[a-z][a-z0-9-]{1,63}$'
-          description: Stable code, lowercase; immutable once created.
+          pattern: '^[A-Za-z][A-Za-z0-9-]{1,63}$'
+          description: Stable code, letters, digits and hyphens; immutable once created.
         name:
           type: string
           minLength: 1
@@ -3769,8 +3782,13 @@ components:
           type: integer
           minimum: 1
           maximum: 32
-        slotType:
-          $ref: '#/components/schemas/SlotType'
+        slotTypes:
+          type: array
+          description: One type per slot in row-major order; length equals rows * cols.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/SlotType'
         groupId:
           type: string
           format: uuid
@@ -3793,8 +3811,13 @@ components:
           type: integer
           minimum: 1
           maximum: 32
-        slotType:
-          $ref: '#/components/schemas/SlotType'
+        slotTypes:
+          type: array
+          description: One type per slot in row-major order; length equals rows * cols.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/SlotType'
 
     CreateDeviceModelRequest:
       type: object
@@ -3802,8 +3825,8 @@ components:
       properties:
         code:
           type: string
-          pattern: '^[a-z][a-z0-9-]{1,63}$'
-          description: Stable code, lowercase; immutable once created.
+          pattern: '^[A-Za-z][A-Za-z0-9-]{1,63}$'
+          description: Stable code, letters, digits and hyphens; immutable once created.
         name:
           type: string
           minLength: 1

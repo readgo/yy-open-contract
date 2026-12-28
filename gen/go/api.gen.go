@@ -847,7 +847,7 @@ type CabinetTemplate struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind CabinetKind `json:"cabinetKind"`
 
-	// Code Stable template code, lowercase letters, digits and hyphens.
+	// Code Stable template code, letters, digits and hyphens.
 	Code string `json:"code"`
 	Cols int    `json:"cols"`
 
@@ -860,8 +860,8 @@ type CabinetTemplate struct {
 	Name string `json:"name"`
 	Rows int    `json:"rows"`
 
-	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
-	SlotType SlotType `json:"slotType"`
+	// SlotTypes One type per slot in row-major order; length equals rows * cols.
+	SlotTypes []SlotType `json:"slotTypes"`
 }
 
 // CabinetTemplateEnvelope defines model for CabinetTemplateEnvelope.
@@ -917,7 +917,7 @@ type CreateCabinetTemplateRequest struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind CabinetKind `json:"cabinetKind"`
 
-	// Code Stable code, lowercase; immutable once created.
+	// Code Stable code, letters, digits and hyphens; immutable once created.
 	Code string `json:"code"`
 	Cols int    `json:"cols"`
 
@@ -926,15 +926,15 @@ type CreateCabinetTemplateRequest struct {
 	Name    string              `json:"name"`
 	Rows    int                 `json:"rows"`
 
-	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
-	SlotType SlotType `json:"slotType"`
+	// SlotTypes One type per slot in row-major order; length equals rows * cols.
+	SlotTypes []SlotType `json:"slotTypes"`
 }
 
 // CreateDeviceModelRequest defines model for CreateDeviceModelRequest.
 type CreateDeviceModelRequest struct {
 	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
 
-	// Code Stable code, lowercase; immutable once created.
+	// Code Stable code, letters, digits and hyphens; immutable once created.
 	Code string `json:"code"`
 
 	// GroupId Owning group; omit to use the caller's own group.
@@ -1193,7 +1193,7 @@ type DeviceModel struct {
 	Builtin  bool                     `json:"builtin"`
 	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
 
-	// Code Model code, for example S6 for the built-in retail machine.
+	// Code Model code, uppercase letters, digits and hyphens, for example S4, S6, T4.
 	Code string `json:"code"`
 
 	// GroupId Owning group for a custom model; null for built-in seeds.
@@ -1212,8 +1212,8 @@ type DeviceModelCabinetSpec struct {
 	Cols        int         `json:"cols"`
 	Rows        int         `json:"rows"`
 
-	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
-	SlotType SlotType `json:"slotType"`
+	// SlotTypes One type per slot, row-major: row 1 left to right, then row 2, and so on. Length must equal rows * cols. This lets a single cabinet mix drive types within a layer as well as between layers.
+	SlotTypes []SlotType `json:"slotTypes"`
 
 	// TemplateId Optional source cabinet template, kept only for traceability.
 	TemplateId *openapi_types.UUID `json:"templateId,omitempty"`
@@ -2164,8 +2164,8 @@ type UpdateCabinetTemplateRequest struct {
 	Name        *string      `json:"name,omitempty"`
 	Rows        *int         `json:"rows,omitempty"`
 
-	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
-	SlotType *SlotType `json:"slotType,omitempty"`
+	// SlotTypes One type per slot in row-major order; length equals rows * cols.
+	SlotTypes *[]SlotType `json:"slotTypes,omitempty"`
 }
 
 // UpdateDeviceLayoutRequest defines model for UpdateDeviceLayoutRequest.
