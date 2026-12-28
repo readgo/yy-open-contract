@@ -161,7 +161,7 @@ tags:
       separate virtual shelf. Sale state is two orthogonal axes: connection admission
       (store status and device lifecycle) governs whether a machine may register,
       while sale_enabled on store, device, cabinet and slot governs whether goods may
-      trade without touching the connection. A product's fulfillment_kind constrains
+      trade without touching the connection. A slot's type decides
       which slot type it may occupy. Delivery execution and order taking belong to a
       later phase; this tag only manages layout, placement and sale state.
       Cabinet templates are reusable single-cabinet specifications (kind, rows,
@@ -1087,10 +1087,9 @@ paths:
       summary: Place or remove a product and toggle a slot's sale state
       description: |
         Placing a product writes productId; removing it sends productId null and keeps
-        the slot row. The product's fulfillmentKind must match the slot's kind: a
-        PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-        virtual delivery slot. toggling saleEnabled does not touch the connection or
-        device commands.
+        the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+        how the product is delivered at sale time, not the product itself. Toggling
+        saleEnabled does not touch the connection or device commands.
       tags: [placement]
       parameters:
         - $ref: '#/components/parameters/DeviceId'
@@ -1119,8 +1118,8 @@ paths:
         Replaces a device's cabinet combination from a list of cabinet specifications,
         aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
         keep their id, product and sale state. A slot whose type changes keeps its id
-        but loses its product if the fulfillment kind no longer matches; a slot whose
-        coordinate disappears is deleted. Everything runs in one transaction. This
+        and its product; a slot whose coordinate disappears is deleted together with
+        its product binding. Everything runs in one transaction. This
         never touches the device's code, serial number, store binding, connection
         admission or the store/device sale flags.
       tags: [placement]
@@ -2765,7 +2764,6 @@ components:
         - MODEL_IN_USE
         - DISPLAY_TEMPLATE_NAME_DUPLICATED
         - DISPLAY_TEMPLATE_NOT_FOUND
-        - FULFILLMENT_MISMATCH
         - GROUP_CODE_ALREADY_USED
         - GROUP_CODE_INVALID
         - GROUP_HAS_ACCOUNTS
@@ -2802,7 +2800,6 @@ components:
         - ROUTE_NOT_FOUND
         - SERVICE_NOT_READY
         - SLOT_NOT_FOUND
-        - SLOT_TYPE_MISMATCH
         - STORE_DISABLED
         - STORE_HAS_DEVICES
         - STORE_NAME_DUPLICATED
@@ -2847,7 +2844,6 @@ components:
         MODEL_IN_USE: At least one device still uses this model and it cannot be deleted.
         DISPLAY_TEMPLATE_NAME_DUPLICATED: Another display template in this group already uses that name.
         DISPLAY_TEMPLATE_NOT_FOUND: No display template with that id in the caller's own group.
-        FULFILLMENT_MISMATCH: The product's fulfillment kind does not match the slot type it is being placed on.
         GROUP_CODE_ALREADY_USED: The code is taken by another group.
         GROUP_CODE_INVALID: The code does not match the numbering rule of its level.
         GROUP_HAS_ACCOUNTS: The group still holds accounts and cannot be deleted.
@@ -3561,17 +3557,18 @@ components:
           description: Sale state for this device. Does not affect connection or device commands.
 
     # --- placement -------------------------------------------------------
-    FulfillmentKind:
+    ProductType:
       type: string
-      enum: [PHYSICAL, VIRTUAL]
+      enum: [CARE_MACHINE, MEDICINE, NORMAL, SHOPPING_BAG, FORMULA]
       description: >-
-        How a product is delivered, independent of its business category. PHYSICAL
-        occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product
-        and used only to validate placement, leaving room for a future product_type with
-        category-specific attributes.
+        Business category of the product. This release only records the category;
+        category-specific attributes (attachments per type) are added later.
       x-enum-descriptions:
-        PHYSICAL: A tangible item that occupies a physical drive slot.
-        VIRTUAL: A service or entitlement that never drives a physical lane.
+        CARE_MACHINE: Care machine product.
+        MEDICINE: Medicine product.
+        NORMAL: Ordinary retail product. This is the default.
+        SHOPPING_BAG: Shopping bag product.
+        FORMULA: Formula product.
 
     CabinetKind:
       type: string
@@ -3899,8 +3896,7 @@ components:
         clearedProducts:
           type: integer
           description: |
-            Slot rows whose product binding was cleared because the slot disappeared or
-            its new slot type is incompatible with the product's fulfillment kind.
+            Slot rows whose product binding was cleared because the slot disappeared.
 
     DeviceLayoutResult:
       type: object
@@ -3942,7 +3938,7 @@ components:
 
     Slot:
       type: object
-      required: [id, cabinetId, rowNo, colNo, slotType, dispenseOrder, saleEnabled]
+      required: [id, cabinetId, rowNo, colNo, slotType, dispenseOrder, capacity, saleEnabled, imageUrl]
       properties:
         id:
           type: string
@@ -3958,6 +3954,11 @@ components:
           $ref: '#/components/schemas/SlotType'
         dispenseOrder:
           $ref: '#/components/schemas/DispenseOrder'
+        capacity:
+          type: integer
+          description: Number of items the lane holds; defaults to 10.
+          minimum: 0
+          maximum: 999
         productId:
           type: string
           format: uuid
@@ -3965,9 +3966,9 @@ components:
         productName:
           type: string
           nullable: true
-        fulfillmentKind:
-          $ref: '#/components/schemas/FulfillmentKind'
-          nullable: true
+        imageUrl:
+          type: string
+          description: Short-lived signed URL of the placed product's image; empty when none.
         saleEnabled:
           type: boolean
 
@@ -4045,6 +4046,13 @@ components:
         clearProduct:
           type: boolean
           description: Remove the product from this slot while keeping the slot row.
+        capacity:
+          type: integer
+          description: New lane capacity; omitted leaves the current value.
+          minimum: 0
+          maximum: 999
+        dispenseOrder:
+          $ref: '#/components/schemas/DispenseOrder'
         saleEnabled:
           type: boolean
 
@@ -4064,8 +4072,6 @@ components:
           type: string
         name:
           type: string
-        fulfillmentKind:
-          $ref: '#/components/schemas/FulfillmentKind'
         priceCents:
           type: integer
           format: int64
@@ -5143,7 +5149,7 @@ components:
 
     Product:
       type: object
-      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, taxRateBp, status, imagePath, imageUrl, createdAt, updatedAt]
+      required: [id, groupId, groupCode, groupName, sku, name, priceCents, costCents, taxRateBp, status, productType, imagePath, imageUrl, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -5184,8 +5190,8 @@ components:
             instead; changing this moves only the stores that have no override.
         status:
           $ref: '#/components/schemas/ProductStatus'
-        fulfillmentKind:
-          $ref: '#/components/schemas/FulfillmentKind'
+        productType:
+          $ref: '#/components/schemas/ProductType'
         imagePath:
           type: string
           maxLength: 256
@@ -5269,10 +5275,10 @@ components:
           type: string
           maxLength: 256
           description: Relative key returned by `POST /api/v1/objects`. Empty or omitted means no image.
+        productType:
+          $ref: '#/components/schemas/ProductType'
         status:
           $ref: '#/components/schemas/ProductStatus'
-        fulfillmentKind:
-          $ref: '#/components/schemas/FulfillmentKind'
 
     UpdateProductRequest:
       type: object
@@ -5302,10 +5308,10 @@ components:
           type: string
           maxLength: 256
           description: Relative key returned by `POST /api/v1/objects`; an empty string clears the image.
+        productType:
+          $ref: '#/components/schemas/ProductType'
         status:
           $ref: '#/components/schemas/ProductStatus'
-        fulfillmentKind:
-          $ref: '#/components/schemas/FulfillmentKind'
 
     ProductPrice:
       type: object

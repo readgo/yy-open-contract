@@ -64,16 +64,16 @@ func (e AuditEntrySource) Valid() bool {
 
 // Defines values for CabinetKind.
 const (
-	CabinetKindPHYSICAL CabinetKind = "PHYSICAL"
-	CabinetKindVIRTUAL  CabinetKind = "VIRTUAL"
+	PHYSICAL CabinetKind = "PHYSICAL"
+	VIRTUAL  CabinetKind = "VIRTUAL"
 )
 
 // Valid indicates whether the value is a known member of the CabinetKind enum.
 func (e CabinetKind) Valid() bool {
 	switch e {
-	case CabinetKindPHYSICAL:
+	case PHYSICAL:
 		return true
-	case CabinetKindVIRTUAL:
+	case VIRTUAL:
 		return true
 	default:
 		return false
@@ -191,7 +191,6 @@ const (
 	DEVICEUNBINDREASONINVALID       ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
 	DISPLAYTEMPLATENAMEDUPLICATED   ErrorCode = "DISPLAY_TEMPLATE_NAME_DUPLICATED"
 	DISPLAYTEMPLATENOTFOUND         ErrorCode = "DISPLAY_TEMPLATE_NOT_FOUND"
-	FULFILLMENTMISMATCH             ErrorCode = "FULFILLMENT_MISMATCH"
 	GROUPCODEALREADYUSED            ErrorCode = "GROUP_CODE_ALREADY_USED"
 	GROUPCODEINVALID                ErrorCode = "GROUP_CODE_INVALID"
 	GROUPHASACCOUNTS                ErrorCode = "GROUP_HAS_ACCOUNTS"
@@ -231,7 +230,6 @@ const (
 	ROUTENOTFOUND                   ErrorCode = "ROUTE_NOT_FOUND"
 	SERVICENOTREADY                 ErrorCode = "SERVICE_NOT_READY"
 	SLOTNOTFOUND                    ErrorCode = "SLOT_NOT_FOUND"
-	SLOTTYPEMISMATCH                ErrorCode = "SLOT_TYPE_MISMATCH"
 	STOREDISABLED                   ErrorCode = "STORE_DISABLED"
 	STOREHASDEVICES                 ErrorCode = "STORE_HAS_DEVICES"
 	STORENAMEDUPLICATED             ErrorCode = "STORE_NAME_DUPLICATED"
@@ -311,8 +309,6 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case DISPLAYTEMPLATENOTFOUND:
 		return true
-	case FULFILLMENTMISMATCH:
-		return true
 	case GROUPCODEALREADYUSED:
 		return true
 	case GROUPCODEINVALID:
@@ -391,8 +387,6 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case SLOTNOTFOUND:
 		return true
-	case SLOTTYPEMISMATCH:
-		return true
 	case STOREDISABLED:
 		return true
 	case STOREHASDEVICES:
@@ -404,24 +398,6 @@ func (e ErrorCode) Valid() bool {
 	case UPLINKNOTREADY:
 		return true
 	case VALIDATIONFAILED:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for FulfillmentKind.
-const (
-	FulfillmentKindPHYSICAL FulfillmentKind = "PHYSICAL"
-	FulfillmentKindVIRTUAL  FulfillmentKind = "VIRTUAL"
-)
-
-// Valid indicates whether the value is a known member of the FulfillmentKind enum.
-func (e FulfillmentKind) Valid() bool {
-	switch e {
-	case FulfillmentKindPHYSICAL:
-		return true
-	case FulfillmentKindVIRTUAL:
 		return true
 	default:
 		return false
@@ -512,6 +488,33 @@ func (e ProductStatus) Valid() bool {
 	case ProductStatusACTIVE:
 		return true
 	case ProductStatusDISABLED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProductType.
+const (
+	CAREMACHINE ProductType = "CARE_MACHINE"
+	FORMULA     ProductType = "FORMULA"
+	MEDICINE    ProductType = "MEDICINE"
+	NORMAL      ProductType = "NORMAL"
+	SHOPPINGBAG ProductType = "SHOPPING_BAG"
+)
+
+// Valid indicates whether the value is a known member of the ProductType enum.
+func (e ProductType) Valid() bool {
+	switch e {
+	case CAREMACHINE:
+		return true
+	case FORMULA:
+		return true
+	case MEDICINE:
+		return true
+	case NORMAL:
+		return true
+	case SHOPPINGBAG:
 		return true
 	default:
 		return false
@@ -748,13 +751,11 @@ type AssortmentEnvelope struct {
 
 // AssortmentItem defines model for AssortmentItem.
 type AssortmentItem struct {
-	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
-	FulfillmentKind *FulfillmentKind   `json:"fulfillmentKind,omitempty"`
-	Name            string             `json:"name"`
-	PriceCents      int64              `json:"priceCents"`
-	ProductId       openapi_types.UUID `json:"productId"`
-	Sku             string             `json:"sku"`
-	SlotId          openapi_types.UUID `json:"slotId"`
+	Name       string             `json:"name"`
+	PriceCents int64              `json:"priceCents"`
+	ProductId  openapi_types.UUID `json:"productId"`
+	Sku        string             `json:"sku"`
+	SlotId     openapi_types.UUID `json:"slotId"`
 
 	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
 	SlotType SlotType `json:"slotType"`
@@ -983,9 +984,6 @@ type CreateProductRequest struct {
 	// CostCents Defaults to zero when omitted.
 	CostCents *int64 `json:"costCents,omitempty"`
 
-	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
-	FulfillmentKind *FulfillmentKind `json:"fulfillmentKind,omitempty"`
-
 	// GroupId The group that owns the product. Defaults to the caller's own group.
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
 
@@ -993,6 +991,9 @@ type CreateProductRequest struct {
 	ImagePath  *string `json:"imagePath,omitempty"`
 	Name       string  `json:"name"`
 	PriceCents int64   `json:"priceCents"`
+
+	// ProductType Business category of the product. This release only records the category; category-specific attributes (attachments per type) are added later.
+	ProductType *ProductType `json:"productType,omitempty"`
 
 	// Sku Unique inside the group. When omitted or blank, the server generates one from a Snowflake ID.
 	Sku *string `json:"sku,omitempty"`
@@ -1174,8 +1175,7 @@ type DeviceLayoutImpact struct {
 	// AddedSlots New slot rows inserted.
 	AddedSlots int `json:"addedSlots"`
 
-	// ClearedProducts Slot rows whose product binding was cleared because the slot disappeared or
-	// its new slot type is incompatible with the product's fulfillment kind.
+	// ClearedProducts Slot rows whose product binding was cleared because the slot disappeared.
 	ClearedProducts int `json:"clearedProducts"`
 
 	// RemovedSlots Slot rows deleted because their coordinate disappeared.
@@ -1484,9 +1484,6 @@ type ErrorEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
-// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
-type FulfillmentKind string
-
 // GroupChildren defines model for GroupChildren.
 type GroupChildren struct {
 	Items []GroupNode `json:"items"`
@@ -1731,15 +1728,12 @@ type PriceTemplateStoresEnvelope struct {
 // Product defines model for Product.
 type Product struct {
 	// CostCents What the product costs us, in cents. Zero means no cost has been entered yet. It is allowed to exceed `priceCents`: selling below cost is a real price, not a data error.
-	CostCents int64     `json:"costCents"`
-	CreatedAt time.Time `json:"createdAt"`
-
-	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
-	FulfillmentKind *FulfillmentKind   `json:"fulfillmentKind,omitempty"`
-	GroupCode       string             `json:"groupCode"`
-	GroupId         openapi_types.UUID `json:"groupId"`
-	GroupName       string             `json:"groupName"`
-	Id              openapi_types.UUID `json:"id"`
+	CostCents int64              `json:"costCents"`
+	CreatedAt time.Time          `json:"createdAt"`
+	GroupCode string             `json:"groupCode"`
+	GroupId   openapi_types.UUID `json:"groupId"`
+	GroupName string             `json:"groupName"`
+	Id        openapi_types.UUID `json:"id"`
 
 	// ImagePath Relative object key of the product image; empty when no image is set.
 	ImagePath string `json:"imagePath"`
@@ -1750,6 +1744,9 @@ type Product struct {
 
 	// PriceCents The base price, in cents. Stores with an override charge their own amount instead; changing this moves only the stores that have no override.
 	PriceCents int64 `json:"priceCents"`
+
+	// ProductType Business category of the product. This release only records the category; category-specific attributes (attachments per type) are added later.
+	ProductType ProductType `json:"productType"`
 
 	// Sku Unique inside the product's own group, not across the installation.
 	Sku string `json:"sku"`
@@ -1855,6 +1852,9 @@ type ProductPricePageEnvelope struct {
 
 // ProductStatus DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
 type ProductStatus string
+
+// ProductType Business category of the product. This release only records the category; category-specific attributes (attachments per type) are added later.
+type ProductType string
 
 // ReorderGroupRequest defines model for ReorderGroupRequest.
 type ReorderGroupRequest struct {
@@ -1982,18 +1982,21 @@ type SetStorePriceTemplateRequest struct {
 // Slot defines model for Slot.
 type Slot struct {
 	CabinetId openapi_types.UUID `json:"cabinetId"`
-	ColNo     int                `json:"colNo"`
+
+	// Capacity Number of items the lane holds; defaults to 10.
+	Capacity int `json:"capacity"`
+	ColNo    int `json:"colNo"`
 
 	// DispenseOrder Dispensing order of a physical slot. LIFO (last-in, first-out) is the default: the mechanism presents the front item first. FIFO dispenses the rearmost item first. Virtual slots have no mechanism and carry LIFO as a placeholder.
-	DispenseOrder DispenseOrder `json:"dispenseOrder"`
+	DispenseOrder DispenseOrder      `json:"dispenseOrder"`
+	Id            openapi_types.UUID `json:"id"`
 
-	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
-	FulfillmentKind *FulfillmentKind    `json:"fulfillmentKind,omitempty"`
-	Id              openapi_types.UUID  `json:"id"`
-	ProductId       *openapi_types.UUID `json:"productId,omitempty"`
-	ProductName     *string             `json:"productName,omitempty"`
-	RowNo           int                 `json:"rowNo"`
-	SaleEnabled     bool                `json:"saleEnabled"`
+	// ImageUrl Short-lived signed URL of the placed product's image; empty when none.
+	ImageUrl    string              `json:"imageUrl"`
+	ProductId   *openapi_types.UUID `json:"productId,omitempty"`
+	ProductName *string             `json:"productName,omitempty"`
+	RowNo       int                 `json:"rowNo"`
+	SaleEnabled bool                `json:"saleEnabled"`
 
 	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
 	SlotType SlotType `json:"slotType"`
@@ -2248,14 +2251,14 @@ type UpdatePriceTemplateRequest struct {
 type UpdateProductRequest struct {
 	CostCents *int64 `json:"costCents,omitempty"`
 
-	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
-	FulfillmentKind *FulfillmentKind `json:"fulfillmentKind,omitempty"`
-
 	// ImagePath Relative key returned by `POST /api/v1/objects`; an empty string clears the image.
 	ImagePath  *string `json:"imagePath,omitempty"`
 	Name       *string `json:"name,omitempty"`
 	PriceCents *int64  `json:"priceCents,omitempty"`
-	Sku        *string `json:"sku,omitempty"`
+
+	// ProductType Business category of the product. This release only records the category; category-specific attributes (attachments per type) are added later.
+	ProductType *ProductType `json:"productType,omitempty"`
+	Sku         *string      `json:"sku,omitempty"`
 
 	// Status DISABLED keeps the product and every override that references it, and stops it from being offered for a new listing.
 	Status *ProductStatus `json:"status,omitempty"`
@@ -2283,8 +2286,14 @@ type UpdateRoleRequest struct {
 
 // UpdateSlotRequest defines model for UpdateSlotRequest.
 type UpdateSlotRequest struct {
+	// Capacity New lane capacity; omitted leaves the current value.
+	Capacity *int `json:"capacity,omitempty"`
+
 	// ClearProduct Remove the product from this slot while keeping the slot row.
 	ClearProduct *bool `json:"clearProduct,omitempty"`
+
+	// DispenseOrder Dispensing order of a physical slot. LIFO (last-in, first-out) is the default: the mechanism presents the front item first. FIFO dispenses the rearmost item first. Virtual slots have no mechanism and carry LIFO as a placeholder.
+	DispenseOrder *DispenseOrder `json:"dispenseOrder,omitempty"`
 
 	// ProductId Product to place on this slot. Ignored when clearProduct is true.
 	ProductId   *openapi_types.UUID `json:"productId,omitempty"`
@@ -3224,8 +3233,8 @@ type ClientInterface interface {
 	// Replaces a device's cabinet combination from a list of cabinet specifications,
 	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 	// keep their id, product and sale state. A slot whose type changes keeps its id
-	// but loses its product if the fulfillment kind no longer matches; a slot whose
-	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// and its product; a slot whose coordinate disappears is deleted together with
+	// its product binding. Everything runs in one transaction. This
 	// never touches the device's code, serial number, store binding, connection
 	// admission or the store/device sale flags.
 	//
@@ -3239,8 +3248,8 @@ type ClientInterface interface {
 	// Replaces a device's cabinet combination from a list of cabinet specifications,
 	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 	// keep their id, product and sale state. A slot whose type changes keeps its id
-	// but loses its product if the fulfillment kind no longer matches; a slot whose
-	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// and its product; a slot whose coordinate disappears is deleted together with
+	// its product binding. Everything runs in one transaction. This
 	// never touches the device's code, serial number, store binding, connection
 	// admission or the store/device sale flags.
 	//
@@ -3264,10 +3273,9 @@ type ClientInterface interface {
 	// UpdateSlotWithBody Place or remove a product and toggle a slot's sale state
 	//
 	// Placing a product writes productId; removing it sends productId null and keeps
-	// the slot row. The product's fulfillmentKind must match the slot's kind: a
-	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-	// virtual delivery slot. toggling saleEnabled does not touch the connection or
-	// device commands.
+	// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+	// how the product is delivered at sale time, not the product itself. Toggling
+	// saleEnabled does not touch the connection or device commands.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3277,10 +3285,9 @@ type ClientInterface interface {
 	// UpdateSlot Place or remove a product and toggle a slot's sale state
 	//
 	// Placing a product writes productId; removing it sends productId null and keeps
-	// the slot row. The product's fulfillmentKind must match the slot's kind: a
-	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-	// virtual delivery slot. toggling saleEnabled does not touch the connection or
-	// device commands.
+	// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+	// how the product is delivered at sale time, not the product itself. Toggling
+	// saleEnabled does not touch the connection or device commands.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4996,8 +5003,8 @@ func (c *Client) UpdateCabinet(ctx context.Context, deviceId DeviceId, cabinetId
 // Replaces a device's cabinet combination from a list of cabinet specifications,
 // aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 // keep their id, product and sale state. A slot whose type changes keeps its id
-// but loses its product if the fulfillment kind no longer matches; a slot whose
-// coordinate disappears is deleted. Everything runs in one transaction. This
+// and its product; a slot whose coordinate disappears is deleted together with
+// its product binding. Everything runs in one transaction. This
 // never touches the device's code, serial number, store binding, connection
 // admission or the store/device sale flags.
 //
@@ -5021,8 +5028,8 @@ func (c *Client) UpdateDeviceLayoutWithBody(ctx context.Context, deviceId Device
 // Replaces a device's cabinet combination from a list of cabinet specifications,
 // aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 // keep their id, product and sale state. A slot whose type changes keeps its id
-// but loses its product if the fulfillment kind no longer matches; a slot whose
-// coordinate disappears is deleted. Everything runs in one transaction. This
+// and its product; a slot whose coordinate disappears is deleted together with
+// its product binding. Everything runs in one transaction. This
 // never touches the device's code, serial number, store binding, connection
 // admission or the store/device sale flags.
 //
@@ -5066,10 +5073,9 @@ func (c *Client) ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqE
 // UpdateSlotWithBody Place or remove a product and toggle a slot's sale state
 //
 // Placing a product writes productId; removing it sends productId null and keeps
-// the slot row. The product's fulfillmentKind must match the slot's kind: a
-// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-// virtual delivery slot. toggling saleEnabled does not touch the connection or
-// device commands.
+// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+// how the product is delivered at sale time, not the product itself. Toggling
+// saleEnabled does not touch the connection or device commands.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5089,10 +5095,9 @@ func (c *Client) UpdateSlotWithBody(ctx context.Context, deviceId DeviceId, slot
 // UpdateSlot Place or remove a product and toggle a slot's sale state
 //
 // Placing a product writes productId; removing it sends productId null and keeps
-// the slot row. The product's fulfillmentKind must match the slot's kind: a
-// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-// virtual delivery slot. toggling saleEnabled does not touch the connection or
-// device commands.
+// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+// how the product is delivered at sale time, not the product itself. Toggling
+// saleEnabled does not touch the connection or device commands.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -11160,8 +11165,8 @@ type ClientWithResponsesInterface interface {
 	// Replaces a device's cabinet combination from a list of cabinet specifications,
 	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 	// keep their id, product and sale state. A slot whose type changes keeps its id
-	// but loses its product if the fulfillment kind no longer matches; a slot whose
-	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// and its product; a slot whose coordinate disappears is deleted together with
+	// its product binding. Everything runs in one transaction. This
 	// never touches the device's code, serial number, store binding, connection
 	// admission or the store/device sale flags.
 	//
@@ -11175,8 +11180,8 @@ type ClientWithResponsesInterface interface {
 	// Replaces a device's cabinet combination from a list of cabinet specifications,
 	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 	// keep their id, product and sale state. A slot whose type changes keeps its id
-	// but loses its product if the fulfillment kind no longer matches; a slot whose
-	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// and its product; a slot whose coordinate disappears is deleted together with
+	// its product binding. Everything runs in one transaction. This
 	// never touches the device's code, serial number, store binding, connection
 	// admission or the store/device sale flags.
 	//
@@ -11202,10 +11207,9 @@ type ClientWithResponsesInterface interface {
 	// UpdateSlotWithBodyWithResponse Place or remove a product and toggle a slot's sale state
 	//
 	// Placing a product writes productId; removing it sends productId null and keeps
-	// the slot row. The product's fulfillmentKind must match the slot's kind: a
-	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-	// virtual delivery slot. toggling saleEnabled does not touch the connection or
-	// device commands.
+	// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+	// how the product is delivered at sale time, not the product itself. Toggling
+	// saleEnabled does not touch the connection or device commands.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11215,10 +11219,9 @@ type ClientWithResponsesInterface interface {
 	// UpdateSlotWithResponse Place or remove a product and toggle a slot's sale state
 	//
 	// Placing a product writes productId; removing it sends productId null and keeps
-	// the slot row. The product's fulfillmentKind must match the slot's kind: a
-	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-	// virtual delivery slot. toggling saleEnabled does not touch the connection or
-	// device commands.
+	// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+	// how the product is delivered at sale time, not the product itself. Toggling
+	// saleEnabled does not touch the connection or device commands.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17043,8 +17046,8 @@ func (c *ClientWithResponses) UpdateCabinetWithResponse(ctx context.Context, dev
 // Replaces a device's cabinet combination from a list of cabinet specifications,
 // aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 // keep their id, product and sale state. A slot whose type changes keeps its id
-// but loses its product if the fulfillment kind no longer matches; a slot whose
-// coordinate disappears is deleted. Everything runs in one transaction. This
+// and its product; a slot whose coordinate disappears is deleted together with
+// its product binding. Everything runs in one transaction. This
 // never touches the device's code, serial number, store binding, connection
 // admission or the store/device sale flags.
 //
@@ -17064,8 +17067,8 @@ func (c *ClientWithResponses) UpdateDeviceLayoutWithBodyWithResponse(ctx context
 // Replaces a device's cabinet combination from a list of cabinet specifications,
 // aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
 // keep their id, product and sale state. A slot whose type changes keeps its id
-// but loses its product if the fulfillment kind no longer matches; a slot whose
-// coordinate disappears is deleted. Everything runs in one transaction. This
+// and its product; a slot whose coordinate disappears is deleted together with
+// its product binding. Everything runs in one transaction. This
 // never touches the device's code, serial number, store binding, connection
 // admission or the store/device sale flags.
 //
@@ -17103,10 +17106,9 @@ func (c *ClientWithResponses) ResetDeviceBindingWithResponse(ctx context.Context
 // UpdateSlotWithBodyWithResponse Place or remove a product and toggle a slot's sale state
 //
 // Placing a product writes productId; removing it sends productId null and keeps
-// the slot row. The product's fulfillmentKind must match the slot's kind: a
-// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-// virtual delivery slot. toggling saleEnabled does not touch the connection or
-// device commands.
+// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+// how the product is delivered at sale time, not the product itself. Toggling
+// saleEnabled does not touch the connection or device commands.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17122,10 +17124,9 @@ func (c *ClientWithResponses) UpdateSlotWithBodyWithResponse(ctx context.Context
 // UpdateSlotWithResponse Place or remove a product and toggle a slot's sale state
 //
 // Placing a product writes productId; removing it sends productId null and keeps
-// the slot row. The product's fulfillmentKind must match the slot's kind: a
-// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
-// virtual delivery slot. toggling saleEnabled does not touch the connection or
-// device commands.
+// the slot row. Any ACTIVE product can occupy any slot: the slot's type decides
+// how the product is delivered at sale time, not the product itself. Toggling
+// saleEnabled does not touch the connection or device commands.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
