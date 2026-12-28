@@ -849,6 +849,9 @@ type CabinetTemplate struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind CabinetKind `json:"cabinetKind"`
 
+	// Capacities One lane capacity per slot, same row-major order as slotTypes. Zero means unlimited.
+	Capacities []int `json:"capacities"`
+
 	// Code Stable template code, letters, digits and hyphens.
 	Code string `json:"code"`
 	Cols int    `json:"cols"`
@@ -921,6 +924,9 @@ type CreateAiTokenRequest struct {
 type CreateCabinetTemplateRequest struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind CabinetKind `json:"cabinetKind"`
+
+	// Capacities One lane capacity per slot, same row-major order as slotTypes. Zero means unlimited.
+	Capacities []int `json:"capacities"`
 
 	// Code Stable code, letters, digits and hyphens; immutable once created.
 	Code string `json:"code"`
@@ -1216,7 +1222,10 @@ type DeviceModelCabinetSpec struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind CabinetKind `json:"cabinetKind"`
 	CabinetNo   int         `json:"cabinetNo"`
-	Cols        int         `json:"cols"`
+
+	// Capacities One lane capacity per slot, same row-major order as slotTypes. Length must equal rows * cols. Zero means unlimited.
+	Capacities []int `json:"capacities"`
+	Cols       int   `json:"cols"`
 
 	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes. Length must equal rows * cols. Only physical slots have a mechanism; virtual slots carry LIFO as a placeholder.
 	DispenseOrders []DispenseOrder `json:"dispenseOrders"`
@@ -1983,7 +1992,7 @@ type SetStorePriceTemplateRequest struct {
 type Slot struct {
 	CabinetId openapi_types.UUID `json:"cabinetId"`
 
-	// Capacity Number of items the lane holds; defaults to 10.
+	// Capacity Number of items the lane holds; zero means unlimited. Defaults to 10.
 	Capacity int `json:"capacity"`
 	ColNo    int `json:"colNo"`
 
@@ -2179,7 +2188,10 @@ type UpdateCabinetRequest struct {
 type UpdateCabinetTemplateRequest struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind *CabinetKind `json:"cabinetKind,omitempty"`
-	Cols        *int         `json:"cols,omitempty"`
+
+	// Capacities One lane capacity per slot, same row-major order as slotTypes. Zero means unlimited.
+	Capacities *[]int `json:"capacities,omitempty"`
+	Cols       *int   `json:"cols,omitempty"`
 
 	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes.
 	DispenseOrders *[]DispenseOrder `json:"dispenseOrders,omitempty"`
@@ -2286,7 +2298,7 @@ type UpdateRoleRequest struct {
 
 // UpdateSlotRequest defines model for UpdateSlotRequest.
 type UpdateSlotRequest struct {
-	// Capacity New lane capacity; omitted leaves the current value.
+	// Capacity New lane capacity; zero means unlimited. Omitted leaves the current value.
 	Capacity *int `json:"capacity,omitempty"`
 
 	// ClearProduct Remove the product from this slot while keeping the slot row.

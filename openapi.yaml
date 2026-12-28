@@ -3608,7 +3608,7 @@ components:
 
     DeviceModelCabinetSpec:
       type: object
-      required: [cabinetNo, cabinetKind, rows, cols, slotTypes, dispenseOrders]
+      required: [cabinetNo, cabinetKind, rows, cols, slotTypes, dispenseOrders, capacities]
       properties:
         cabinetNo:
           type: integer
@@ -3644,6 +3644,17 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/DispenseOrder'
+        capacities:
+          type: array
+          description: >-
+            One lane capacity per slot, same row-major order as slotTypes. Length must
+            equal rows * cols. Zero means unlimited.
+          minItems: 1
+          maxItems: 1024
+          items:
+            type: integer
+            minimum: 0
+            maximum: 999
         templateId:
           type: string
           format: uuid
@@ -3677,7 +3688,7 @@ components:
 
     CabinetTemplate:
       type: object
-      required: [id, code, name, builtin, cabinetKind, rows, cols, slotTypes, dispenseOrders]
+      required: [id, code, name, builtin, cabinetKind, rows, cols, slotTypes, dispenseOrders, capacities]
       properties:
         id:
           type: string
@@ -3717,6 +3728,15 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/DispenseOrder'
+        capacities:
+          type: array
+          description: One lane capacity per slot, same row-major order as slotTypes. Zero means unlimited.
+          minItems: 1
+          maxItems: 1024
+          items:
+            type: integer
+            minimum: 0
+            maximum: 999
 
     CabinetTemplatePage:
       type: object
@@ -3758,7 +3778,7 @@ components:
 
     CreateCabinetTemplateRequest:
       type: object
-      required: [code, name, cabinetKind, rows, cols, slotTypes, dispenseOrders]
+      required: [code, name, cabinetKind, rows, cols, slotTypes, dispenseOrders, capacities]
       properties:
         code:
           type: string
@@ -3792,6 +3812,15 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/DispenseOrder'
+        capacities:
+          type: array
+          description: One lane capacity per slot, same row-major order as slotTypes. Zero means unlimited.
+          minItems: 1
+          maxItems: 1024
+          items:
+            type: integer
+            minimum: 0
+            maximum: 999
         groupId:
           type: string
           format: uuid
@@ -3828,6 +3857,15 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/DispenseOrder'
+        capacities:
+          type: array
+          description: One lane capacity per slot, same row-major order as slotTypes. Zero means unlimited.
+          minItems: 1
+          maxItems: 1024
+          items:
+            type: integer
+            minimum: 0
+            maximum: 999
 
     CreateDeviceModelRequest:
       type: object
@@ -3956,7 +3994,7 @@ components:
           $ref: '#/components/schemas/DispenseOrder'
         capacity:
           type: integer
-          description: Number of items the lane holds; defaults to 10.
+          description: Number of items the lane holds; zero means unlimited. Defaults to 10.
           minimum: 0
           maximum: 999
         productId:
@@ -4048,7 +4086,7 @@ components:
           description: Remove the product from this slot while keeping the slot row.
         capacity:
           type: integer
-          description: New lane capacity; omitted leaves the current value.
+          description: New lane capacity; zero means unlimited. Omitted leaves the current value.
           minimum: 0
           maximum: 999
         dispenseOrder:
