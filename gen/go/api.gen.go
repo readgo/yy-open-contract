@@ -62,6 +62,24 @@ func (e AuditEntrySource) Valid() bool {
 	}
 }
 
+// Defines values for CabinetKind.
+const (
+	CabinetKindPHYSICAL CabinetKind = "PHYSICAL"
+	CabinetKindVIRTUAL  CabinetKind = "VIRTUAL"
+)
+
+// Valid indicates whether the value is a known member of the CabinetKind enum.
+func (e CabinetKind) Valid() bool {
+	switch e {
+	case CabinetKindPHYSICAL:
+		return true
+	case CabinetKindVIRTUAL:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DeviceBindingEventAction.
 const (
 	BIND   DeviceBindingEventAction = "BIND"
@@ -137,11 +155,13 @@ const (
 	AUTHREQUIRED                  ErrorCode = "AUTH_REQUIRED"
 	AUTHTOKENEXPIRED              ErrorCode = "AUTH_TOKEN_EXPIRED"
 	AUTHTOKENINVALID              ErrorCode = "AUTH_TOKEN_INVALID"
+	CABINETNOTFOUND               ErrorCode = "CABINET_NOT_FOUND"
 	DEVICEALREADYBOUND            ErrorCode = "DEVICE_ALREADY_BOUND"
 	DEVICEAUTHINVALID             ErrorCode = "DEVICE_AUTH_INVALID"
 	DEVICEAUTHMALFORMED           ErrorCode = "DEVICE_AUTH_MALFORMED"
 	DEVICEBOUNDCANNOTDELETE       ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
 	DEVICEDISABLED                ErrorCode = "DEVICE_DISABLED"
+	DEVICEMODELNOTFOUND           ErrorCode = "DEVICE_MODEL_NOT_FOUND"
 	DEVICENOTBOUND                ErrorCode = "DEVICE_NOT_BOUND"
 	DEVICENOTFOUND                ErrorCode = "DEVICE_NOT_FOUND"
 	DEVICESNINUSE                 ErrorCode = "DEVICE_SN_IN_USE"
@@ -149,6 +169,7 @@ const (
 	DEVICEUNBINDREASONINVALID     ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
 	DISPLAYTEMPLATENAMEDUPLICATED ErrorCode = "DISPLAY_TEMPLATE_NAME_DUPLICATED"
 	DISPLAYTEMPLATENOTFOUND       ErrorCode = "DISPLAY_TEMPLATE_NOT_FOUND"
+	FULFILLMENTMISMATCH           ErrorCode = "FULFILLMENT_MISMATCH"
 	GROUPCODEALREADYUSED          ErrorCode = "GROUP_CODE_ALREADY_USED"
 	GROUPCODEINVALID              ErrorCode = "GROUP_CODE_INVALID"
 	GROUPHASACCOUNTS              ErrorCode = "GROUP_HAS_ACCOUNTS"
@@ -184,6 +205,9 @@ const (
 	ROLESYSTEMPROTECTED           ErrorCode = "ROLE_SYSTEM_PROTECTED"
 	ROUTENOTFOUND                 ErrorCode = "ROUTE_NOT_FOUND"
 	SERVICENOTREADY               ErrorCode = "SERVICE_NOT_READY"
+	SLOTNOTFOUND                  ErrorCode = "SLOT_NOT_FOUND"
+	SLOTTYPEMISMATCH              ErrorCode = "SLOT_TYPE_MISMATCH"
+	STOREDISABLED                 ErrorCode = "STORE_DISABLED"
 	STOREHASDEVICES               ErrorCode = "STORE_HAS_DEVICES"
 	STORENAMEDUPLICATED           ErrorCode = "STORE_NAME_DUPLICATED"
 	STORENOTFOUND                 ErrorCode = "STORE_NOT_FOUND"
@@ -226,6 +250,8 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case AUTHTOKENINVALID:
 		return true
+	case CABINETNOTFOUND:
+		return true
 	case DEVICEALREADYBOUND:
 		return true
 	case DEVICEAUTHINVALID:
@@ -235,6 +261,8 @@ func (e ErrorCode) Valid() bool {
 	case DEVICEBOUNDCANNOTDELETE:
 		return true
 	case DEVICEDISABLED:
+		return true
+	case DEVICEMODELNOTFOUND:
 		return true
 	case DEVICENOTBOUND:
 		return true
@@ -249,6 +277,8 @@ func (e ErrorCode) Valid() bool {
 	case DISPLAYTEMPLATENAMEDUPLICATED:
 		return true
 	case DISPLAYTEMPLATENOTFOUND:
+		return true
+	case FULFILLMENTMISMATCH:
 		return true
 	case GROUPCODEALREADYUSED:
 		return true
@@ -320,6 +350,12 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case SERVICENOTREADY:
 		return true
+	case SLOTNOTFOUND:
+		return true
+	case SLOTTYPEMISMATCH:
+		return true
+	case STOREDISABLED:
+		return true
 	case STOREHASDEVICES:
 		return true
 	case STORENAMEDUPLICATED:
@@ -329,6 +365,24 @@ func (e ErrorCode) Valid() bool {
 	case UPLINKNOTREADY:
 		return true
 	case VALIDATIONFAILED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FulfillmentKind.
+const (
+	FulfillmentKindPHYSICAL FulfillmentKind = "PHYSICAL"
+	FulfillmentKindVIRTUAL  FulfillmentKind = "VIRTUAL"
+)
+
+// Valid indicates whether the value is a known member of the FulfillmentKind enum.
+func (e FulfillmentKind) Valid() bool {
+	switch e {
+	case FulfillmentKindPHYSICAL:
+		return true
+	case FulfillmentKindVIRTUAL:
 		return true
 	default:
 		return false
@@ -437,6 +491,36 @@ func (e RoleScope) Valid() bool {
 	case GROUP:
 		return true
 	case SYSTEM:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SlotType.
+const (
+	DEVICEDECIDED   SlotType = "DEVICE_DECIDED"
+	DIRECTGRANT     SlotType = "DIRECT_GRANT"
+	PRINTREDEEMCODE SlotType = "PRINT_REDEEM_CODE"
+	PUSHER          SlotType = "PUSHER"
+	SHOWPICKUPURL   SlotType = "SHOW_PICKUP_URL"
+	SPRING          SlotType = "SPRING"
+)
+
+// Valid indicates whether the value is a known member of the SlotType enum.
+func (e SlotType) Valid() bool {
+	switch e {
+	case DEVICEDECIDED:
+		return true
+	case DIRECTGRANT:
+		return true
+	case PRINTREDEEMCODE:
+		return true
+	case PUSHER:
+		return true
+	case SHOWPICKUPURL:
+		return true
+	case SPRING:
 		return true
 	default:
 		return false
@@ -609,6 +693,34 @@ type AiTokenPageEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// Assortment defines model for Assortment.
+type Assortment struct {
+	Items []AssortmentItem `json:"items"`
+}
+
+// AssortmentEnvelope defines model for AssortmentEnvelope.
+type AssortmentEnvelope struct {
+	Data Assortment `json:"data"`
+	Ok   bool       `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// AssortmentItem defines model for AssortmentItem.
+type AssortmentItem struct {
+	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
+	FulfillmentKind *FulfillmentKind   `json:"fulfillmentKind,omitempty"`
+	Name            string             `json:"name"`
+	PriceCents      int64              `json:"priceCents"`
+	ProductId       openapi_types.UUID `json:"productId"`
+	Sku             string             `json:"sku"`
+	SlotId          openapi_types.UUID `json:"slotId"`
+
+	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+	SlotType SlotType `json:"slotType"`
+}
+
 // AuditEntry defines model for AuditEntry.
 type AuditEntry struct {
 	// ActorName Username for an operator, token name for an AI token, empty for anonymous.
@@ -646,6 +758,23 @@ type AuditLogPageEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// BatchCreateDevicesRequest defines model for BatchCreateDevicesRequest.
+type BatchCreateDevicesRequest struct {
+	Count int `json:"count"`
+
+	// GroupId The group the devices belong to. Must be inside the caller's visible scope.
+	GroupId openapi_types.UUID `json:"groupId"`
+
+	// ModelCode Code of a built-in model to materialise cabinets and slots from.
+	ModelCode string `json:"modelCode"`
+
+	// NamePrefix Optional prefix for generated device names; sequence is appended.
+	NamePrefix *string `json:"namePrefix,omitempty"`
+
+	// StoreId Optional store to install every created device in. Must be visible.
+	StoreId *openapi_types.UUID `json:"storeId,omitempty"`
+}
+
 // BindDeviceEnvelope defines model for BindDeviceEnvelope.
 type BindDeviceEnvelope struct {
 	Data BindDeviceResult `json:"data"`
@@ -666,6 +795,29 @@ type BindDeviceResult struct {
 	// ServerTime The server's own clock at the moment of binding. A machine that has just been powered on for the first time has no reliable time source, and this is where it gets one.
 	ServerTime time.Time `json:"serverTime"`
 }
+
+// Cabinet defines model for Cabinet.
+type Cabinet struct {
+	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
+	CabinetKind CabinetKind        `json:"cabinetKind"`
+	CabinetNo   int                `json:"cabinetNo"`
+	DeviceId    openapi_types.UUID `json:"deviceId"`
+	Id          openapi_types.UUID `json:"id"`
+	SaleEnabled bool               `json:"saleEnabled"`
+	Slots       []Slot             `json:"slots"`
+}
+
+// CabinetEnvelope defines model for CabinetEnvelope.
+type CabinetEnvelope struct {
+	Data Cabinet `json:"data"`
+	Ok   bool    `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
+type CabinetKind string
 
 // ChangePasswordRequest defines model for ChangePasswordRequest.
 type ChangePasswordRequest struct {
@@ -725,6 +877,9 @@ type CreateProductRequest struct {
 	// CostCents Defaults to zero when omitted.
 	CostCents *int64 `json:"costCents,omitempty"`
 
+	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
+	FulfillmentKind *FulfillmentKind `json:"fulfillmentKind,omitempty"`
+
 	// GroupId The group that owns the product. Defaults to the caller's own group.
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
 
@@ -765,6 +920,9 @@ type CreateStoreRequest struct {
 	// GroupId The group the store belongs to. Defaults to the caller's own group.
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
 	Name    string              `json:"name"`
+
+	// SaleEnabled Defaults to true when omitted.
+	SaleEnabled *bool `json:"saleEnabled,omitempty"`
 }
 
 // CurrentUser defines model for CurrentUser.
@@ -815,6 +973,9 @@ type Device struct {
 	Lifecycle DeviceLifecycle `json:"lifecycle"`
 	Model     string          `json:"model"`
 	Name      string          `json:"name"`
+
+	// SaleEnabled Sale state for this device, independent of connection admission.
+	SaleEnabled bool `json:"saleEnabled"`
 
 	// Sn Serial number the machine reported when it bound. Read-only.
 	Sn *string `json:"sn,omitempty"`
@@ -870,6 +1031,20 @@ type DeviceBindingEventPageEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// DeviceCabinets defines model for DeviceCabinets.
+type DeviceCabinets struct {
+	Cabinets []Cabinet `json:"cabinets"`
+}
+
+// DeviceCabinetsEnvelope defines model for DeviceCabinetsEnvelope.
+type DeviceCabinetsEnvelope struct {
+	Data DeviceCabinets `json:"data"`
+	Ok   bool           `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // DeviceEnvelope defines model for DeviceEnvelope.
 type DeviceEnvelope struct {
 	Data Device `json:"data"`
@@ -881,6 +1056,44 @@ type DeviceEnvelope struct {
 
 // DeviceLifecycle ENABLED serves requests. DISABLED and RETIRED both refuse every device-side request alike; RETIRED additionally says the machine is out of service, and it is the only state a bound device can reach instead of being deleted.
 type DeviceLifecycle string
+
+// DeviceModel defines model for DeviceModel.
+type DeviceModel struct {
+	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
+
+	// Code Built-in model code, for example S6.
+	Code string `json:"code"`
+
+	// Name Pre-translated i18n key for the model name, not customer data.
+	Name string `json:"name"`
+}
+
+// DeviceModelCabinetSpec defines model for DeviceModelCabinetSpec.
+type DeviceModelCabinetSpec struct {
+	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
+	CabinetKind CabinetKind `json:"cabinetKind"`
+	CabinetNo   int         `json:"cabinetNo"`
+	Cols        int         `json:"cols"`
+	Rows        int         `json:"rows"`
+
+	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+	SlotType SlotType `json:"slotType"`
+}
+
+// DeviceModelPage defines model for DeviceModelPage.
+type DeviceModelPage struct {
+	Items []DeviceModel `json:"items"`
+	Total int           `json:"total"`
+}
+
+// DeviceModelPageEnvelope defines model for DeviceModelPageEnvelope.
+type DeviceModelPageEnvelope struct {
+	Data DeviceModelPage `json:"data"`
+	Ok   bool            `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
 
 // DevicePage defines model for DevicePage.
 type DevicePage struct {
@@ -1109,6 +1322,9 @@ type ErrorEnvelope struct {
 	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
 	TraceId string `json:"traceId"`
 }
+
+// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
+type FulfillmentKind string
 
 // GroupChildren defines model for GroupChildren.
 type GroupChildren struct {
@@ -1354,12 +1570,15 @@ type PriceTemplateStoresEnvelope struct {
 // Product defines model for Product.
 type Product struct {
 	// CostCents What the product costs us, in cents. Zero means no cost has been entered yet. It is allowed to exceed `priceCents`: selling below cost is a real price, not a data error.
-	CostCents int64              `json:"costCents"`
-	CreatedAt time.Time          `json:"createdAt"`
-	GroupCode string             `json:"groupCode"`
-	GroupId   openapi_types.UUID `json:"groupId"`
-	GroupName string             `json:"groupName"`
-	Id        openapi_types.UUID `json:"id"`
+	CostCents int64     `json:"costCents"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
+	FulfillmentKind *FulfillmentKind   `json:"fulfillmentKind,omitempty"`
+	GroupCode       string             `json:"groupCode"`
+	GroupId         openapi_types.UUID `json:"groupId"`
+	GroupName       string             `json:"groupName"`
+	Id              openapi_types.UUID `json:"id"`
 
 	// ImagePath Relative object key of the product image; empty when no image is set.
 	ImagePath string `json:"imagePath"`
@@ -1599,6 +1818,35 @@ type SetStorePriceTemplateRequest struct {
 	TemplateId *openapi_types.UUID `json:"templateId"`
 }
 
+// Slot defines model for Slot.
+type Slot struct {
+	CabinetId openapi_types.UUID `json:"cabinetId"`
+	ColNo     int                `json:"colNo"`
+
+	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
+	FulfillmentKind *FulfillmentKind    `json:"fulfillmentKind,omitempty"`
+	Id              openapi_types.UUID  `json:"id"`
+	ProductId       *openapi_types.UUID `json:"productId,omitempty"`
+	ProductName     *string             `json:"productName,omitempty"`
+	RowNo           int                 `json:"rowNo"`
+	SaleEnabled     bool                `json:"saleEnabled"`
+
+	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+	SlotType SlotType `json:"slotType"`
+}
+
+// SlotEnvelope defines model for SlotEnvelope.
+type SlotEnvelope struct {
+	Data Slot `json:"data"`
+	Ok   bool `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+type SlotType string
+
 // Store defines model for Store.
 type Store struct {
 	Address string `json:"address"`
@@ -1629,6 +1877,9 @@ type Store struct {
 
 	// PriceTemplateName Name of the bound price template, visible even when bound by a parent group.
 	PriceTemplateName *string `json:"priceTemplateName,omitempty"`
+
+	// SaleEnabled Sale state for this store, independent of connection admission (status).
+	SaleEnabled bool `json:"saleEnabled"`
 
 	// Status DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 	Status    StoreStatus `json:"status"`
@@ -1752,6 +2003,11 @@ type UpdateAccountRequest struct {
 	Timezone    *string             `json:"timezone,omitempty"`
 }
 
+// UpdateCabinetRequest defines model for UpdateCabinetRequest.
+type UpdateCabinetRequest struct {
+	SaleEnabled bool `json:"saleEnabled"`
+}
+
 // UpdateDeviceRequest defines model for UpdateDeviceRequest.
 type UpdateDeviceRequest struct {
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
@@ -1760,6 +2016,9 @@ type UpdateDeviceRequest struct {
 	Lifecycle *DeviceLifecycle `json:"lifecycle,omitempty"`
 	Model     *string          `json:"model,omitempty"`
 	Name      *string          `json:"name,omitempty"`
+
+	// SaleEnabled Sale state for this device. Does not affect connection or device commands.
+	SaleEnabled *bool `json:"saleEnabled,omitempty"`
 }
 
 // UpdateDisplayTemplateRequest defines model for UpdateDisplayTemplateRequest.
@@ -1795,6 +2054,9 @@ type UpdatePriceTemplateRequest struct {
 type UpdateProductRequest struct {
 	CostCents *int64 `json:"costCents,omitempty"`
 
+	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
+	FulfillmentKind *FulfillmentKind `json:"fulfillmentKind,omitempty"`
+
 	// ImagePath Relative key returned by `POST /api/v1/objects`; an empty string clears the image.
 	ImagePath  *string `json:"imagePath,omitempty"`
 	Name       *string `json:"name,omitempty"`
@@ -1825,11 +2087,22 @@ type UpdateRoleRequest struct {
 	Permissions *[]string `json:"permissions,omitempty"`
 }
 
+// UpdateSlotRequest defines model for UpdateSlotRequest.
+type UpdateSlotRequest struct {
+	// ClearProduct Remove the product from this slot while keeping the slot row.
+	ClearProduct *bool `json:"clearProduct,omitempty"`
+
+	// ProductId Product to place on this slot. Ignored when clearProduct is true.
+	ProductId   *openapi_types.UUID `json:"productId,omitempty"`
+	SaleEnabled *bool               `json:"saleEnabled,omitempty"`
+}
+
 // UpdateStoreRequest defines model for UpdateStoreRequest.
 type UpdateStoreRequest struct {
-	Address *string `json:"address,omitempty"`
-	Contact *string `json:"contact,omitempty"`
-	Name    *string `json:"name,omitempty"`
+	Address     *string `json:"address,omitempty"`
+	Contact     *string `json:"contact,omitempty"`
+	Name        *string `json:"name,omitempty"`
+	SaleEnabled *bool   `json:"saleEnabled,omitempty"`
 
 	// Status DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 	Status *StoreStatus `json:"status,omitempty"`
@@ -1859,6 +2132,9 @@ type AccountId = openapi_types.UUID
 // AiTokenId defines model for AiTokenId.
 type AiTokenId = openapi_types.UUID
 
+// CabinetId defines model for CabinetId.
+type CabinetId = openapi_types.UUID
+
 // DeviceId defines model for DeviceId.
 type DeviceId = openapi_types.UUID
 
@@ -1870,6 +2146,9 @@ type ProductId = openapi_types.UUID
 
 // RoleId defines model for RoleId.
 type RoleId = openapi_types.UUID
+
+// SlotId defines model for SlotId.
+type SlotId = openapi_types.UUID
 
 // StoreId defines model for StoreId.
 type StoreId = openapi_types.UUID
@@ -2067,8 +2346,17 @@ type UnbindDeviceJSONRequestBody = DeviceUnbindRequest
 // CreateDeviceJSONRequestBody defines body for CreateDevice for application/json ContentType.
 type CreateDeviceJSONRequestBody = CreateDeviceRequest
 
+// BatchCreateDevicesJSONRequestBody defines body for BatchCreateDevices for application/json ContentType.
+type BatchCreateDevicesJSONRequestBody = BatchCreateDevicesRequest
+
 // UpdateDeviceJSONRequestBody defines body for UpdateDevice for application/json ContentType.
 type UpdateDeviceJSONRequestBody = UpdateDeviceRequest
+
+// UpdateCabinetJSONRequestBody defines body for UpdateCabinet for application/json ContentType.
+type UpdateCabinetJSONRequestBody = UpdateCabinetRequest
+
+// UpdateSlotJSONRequestBody defines body for UpdateSlot for application/json ContentType.
+type UpdateSlotJSONRequestBody = UpdateSlotRequest
 
 // SetDeviceStoreJSONRequestBody defines body for SetDeviceStore for application/json ContentType.
 type SetDeviceStoreJSONRequestBody = SetDeviceStoreRequest
@@ -2498,6 +2786,18 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 	UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListDeviceModels List built-in device models and their cabinet specifications
+	//
+	// Built-in models are read-only seeds describing the common cabinet combinations
+	// customers order in bulk, for example S6 = three rows of seven springs plus four
+	// rows of nine pushers. A virtual cabinet's slots default to DEVICE_DECIDED, so
+	// the server does not prescribe a delivery action and the device chooses from its
+	// model or the product's attributes. A model's name is a pre-translated i18n key,
+	// not customer data; the console resolves it from the locale files.
+	//
+	// Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
+	ListDeviceModels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListDevices List devices inside the visible subtree
 	//
 	// Corresponds with GET /api/v1/devices (the `ListDevices` operationId).
@@ -2529,6 +2829,36 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/devices (the `CreateDevice` operationId).
 	CreateDevice(ctx context.Context, body CreateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// BatchCreateDevicesWithBody Create a batch of device records from a built-in model
+	//
+	// The customer receives a batch of machines of one model, creates the records in
+	// one call, and materialises each machine's cabinets and slots from the model's
+	// specifications. Device numbers are generated by the server from the daily
+	// counter, never accepted from the caller; no credential is minted until a machine
+	// claims its number. Materialising rather than referencing the spec means a later
+	// change to the built-in model never rewrites a delivered machine, and each slot
+	// can independently hold a product and toggle sale state.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+	BatchCreateDevicesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BatchCreateDevices Create a batch of device records from a built-in model
+	//
+	// The customer receives a batch of machines of one model, creates the records in
+	// one call, and materialises each machine's cabinets and slots from the model's
+	// specifications. Device numbers are generated by the server from the daily
+	// counter, never accepted from the caller; no credential is minted until a machine
+	// claims its number. Materialising rather than referencing the spec means a later
+	// change to the built-in model never rewrites a delivered machine, and each slot
+	// can independently hold a product and toggle sale state.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+	BatchCreateDevices(ctx context.Context, body BatchCreateDevicesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteDevice Delete a device that has never been bound
 	//
 	// A bound device cannot be deleted, only retired: its serial number is the physical anchor, and dropping the row would leave a machine on site producing orders with nothing behind it.
@@ -2559,6 +2889,16 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 	UpdateDevice(ctx context.Context, deviceId DeviceId, body UpdateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetDeviceAssortment Read the device's currently sellable assortment
+	//
+	// Single source of truth for "what can this device sell right now": slots with a
+	// bound, active product and every sale gate open across store, device, cabinet and
+	// slot. Snapshot only, never historical rows. Delivery execution belongs to a
+	// later phase; this endpoint is how the machine reads its sellable set.
+	//
+	// Corresponds with GET /api/v1/devices/{deviceId}/assortment (the `GetDeviceAssortment` operationId).
+	GetDeviceAssortment(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListDeviceBindings Every bind and release this machine has been through
 	//
 	// Newest first. Covers three things a single `boundAt` column cannot: a machine
@@ -2572,6 +2912,30 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/devices/{deviceId}/bindings (the `ListDeviceBindings` operationId).
 	ListDeviceBindings(ctx context.Context, deviceId DeviceId, params *ListDeviceBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetDeviceCabinets Read a device's cabinets, slots, bound products and sale state
+	//
+	// Returns the materialised cabinet tree with every slot's row, column, slot type,
+	// bound product and sale flags. The device must be inside the caller's visible
+	// subtree. Physical and virtual cabinets share the same shape, differing only in
+	// cabinetKind and slotType.
+	//
+	// Corresponds with GET /api/v1/devices/{deviceId}/cabinets (the `GetDeviceCabinets` operationId).
+	GetDeviceCabinets(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCabinetWithBody Toggle a cabinet's sale state
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+	UpdateCabinetWithBody(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCabinet Toggle a cabinet's sale state
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+	UpdateCabinet(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	//
 	// Clears the serial number and the credential and returns the device to the
@@ -2583,6 +2947,32 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
 	ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSlotWithBody Place or remove a product and toggle a slot's sale state
+	//
+	// Placing a product writes productId; removing it sends productId null and keeps
+	// the slot row. The product's fulfillmentKind must match the slot's kind: a
+	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+	// virtual delivery slot. toggling saleEnabled does not touch the connection or
+	// device commands.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+	UpdateSlotWithBody(ctx context.Context, deviceId DeviceId, slotId SlotId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSlot Place or remove a product and toggle a slot's sale state
+	//
+	// Placing a product writes productId; removing it sends productId null and keeps
+	// the slot row. The product's fulfillmentKind must match the slot's kind: a
+	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+	// virtual delivery slot. toggling saleEnabled does not touch the connection or
+	// device commands.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+	UpdateSlot(ctx context.Context, deviceId DeviceId, slotId SlotId, body UpdateSlotJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ClearDeviceStore Take this device out of its store
 	//
@@ -3824,6 +4214,28 @@ func (c *Client) UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestB
 	return c.Client.Do(req)
 }
 
+// ListDeviceModels List built-in device models and their cabinet specifications
+//
+// Built-in models are read-only seeds describing the common cabinet combinations
+// customers order in bulk, for example S6 = three rows of seven springs plus four
+// rows of nine pushers. A virtual cabinet's slots default to DEVICE_DECIDED, so
+// the server does not prescribe a delivery action and the device chooses from its
+// model or the product's attributes. A model's name is a pre-translated i18n key,
+// not customer data; the console resolves it from the locale files.
+//
+// Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
+func (c *Client) ListDeviceModels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDeviceModelsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListDevices List devices inside the visible subtree
 //
 // Corresponds with GET /api/v1/devices (the `ListDevices` operationId).
@@ -3875,6 +4287,56 @@ func (c *Client) CreateDeviceWithBody(ctx context.Context, contentType string, b
 // Corresponds with POST /api/v1/devices (the `CreateDevice` operationId).
 func (c *Client) CreateDevice(ctx context.Context, body CreateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateDeviceRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BatchCreateDevicesWithBody Create a batch of device records from a built-in model
+//
+// The customer receives a batch of machines of one model, creates the records in
+// one call, and materialises each machine's cabinets and slots from the model's
+// specifications. Device numbers are generated by the server from the daily
+// counter, never accepted from the caller; no credential is minted until a machine
+// claims its number. Materialising rather than referencing the spec means a later
+// change to the built-in model never rewrites a delivered machine, and each slot
+// can independently hold a product and toggle sale state.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+func (c *Client) BatchCreateDevicesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBatchCreateDevicesRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BatchCreateDevices Create a batch of device records from a built-in model
+//
+// The customer receives a batch of machines of one model, creates the records in
+// one call, and materialises each machine's cabinets and slots from the model's
+// specifications. Device numbers are generated by the server from the daily
+// counter, never accepted from the caller; no credential is minted until a machine
+// claims its number. Materialising rather than referencing the spec means a later
+// change to the built-in model never rewrites a delivered machine, and each slot
+// can independently hold a product and toggle sale state.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+func (c *Client) BatchCreateDevices(ctx context.Context, body BatchCreateDevicesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBatchCreateDevicesRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3955,6 +4417,26 @@ func (c *Client) UpdateDevice(ctx context.Context, deviceId DeviceId, body Updat
 	return c.Client.Do(req)
 }
 
+// GetDeviceAssortment Read the device's currently sellable assortment
+//
+// Single source of truth for "what can this device sell right now": slots with a
+// bound, active product and every sale gate open across store, device, cabinet and
+// slot. Snapshot only, never historical rows. Delivery execution belongs to a
+// later phase; this endpoint is how the machine reads its sellable set.
+//
+// Corresponds with GET /api/v1/devices/{deviceId}/assortment (the `GetDeviceAssortment` operationId).
+func (c *Client) GetDeviceAssortment(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDeviceAssortmentRequest(c.Server, deviceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListDeviceBindings Every bind and release this machine has been through
 //
 // Newest first. Covers three things a single `boundAt` column cannot: a machine
@@ -3978,6 +4460,60 @@ func (c *Client) ListDeviceBindings(ctx context.Context, deviceId DeviceId, para
 	return c.Client.Do(req)
 }
 
+// GetDeviceCabinets Read a device's cabinets, slots, bound products and sale state
+//
+// Returns the materialised cabinet tree with every slot's row, column, slot type,
+// bound product and sale flags. The device must be inside the caller's visible
+// subtree. Physical and virtual cabinets share the same shape, differing only in
+// cabinetKind and slotType.
+//
+// Corresponds with GET /api/v1/devices/{deviceId}/cabinets (the `GetDeviceCabinets` operationId).
+func (c *Client) GetDeviceCabinets(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDeviceCabinetsRequest(c.Server, deviceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateCabinetWithBody Toggle a cabinet's sale state
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+func (c *Client) UpdateCabinetWithBody(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCabinetRequestWithBody(c.Server, deviceId, cabinetId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateCabinet Toggle a cabinet's sale state
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+func (c *Client) UpdateCabinet(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCabinetRequest(c.Server, deviceId, cabinetId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ResetDeviceBinding Release the binding so the machine can claim the number again
 //
 // Clears the serial number and the credential and returns the device to the
@@ -3990,6 +4526,52 @@ func (c *Client) ListDeviceBindings(ctx context.Context, deviceId DeviceId, para
 // Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
 func (c *Client) ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewResetDeviceBindingRequest(c.Server, deviceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSlotWithBody Place or remove a product and toggle a slot's sale state
+//
+// Placing a product writes productId; removing it sends productId null and keeps
+// the slot row. The product's fulfillmentKind must match the slot's kind: a
+// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+// virtual delivery slot. toggling saleEnabled does not touch the connection or
+// device commands.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+func (c *Client) UpdateSlotWithBody(ctx context.Context, deviceId DeviceId, slotId SlotId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSlotRequestWithBody(c.Server, deviceId, slotId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSlot Place or remove a product and toggle a slot's sale state
+//
+// Placing a product writes productId; removing it sends productId null and keeps
+// the slot row. The product's fulfillmentKind must match the slot's kind: a
+// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+// virtual delivery slot. toggling saleEnabled does not touch the connection or
+// device commands.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+func (c *Client) UpdateSlot(ctx context.Context, deviceId DeviceId, slotId SlotId, body UpdateSlotJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSlotRequest(c.Server, deviceId, slotId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6253,6 +6835,33 @@ func NewUnbindDeviceRequestWithBody(server string, contentType string, body io.R
 	return req, nil
 }
 
+// NewListDeviceModelsRequest constructs an http.Request for the ListDeviceModels method
+func NewListDeviceModelsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-models")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListDevicesRequest constructs an http.Request for the ListDevices method
 func NewListDevicesRequest(server string, params *ListDevicesParams) (*http.Request, error) {
 	var err error
@@ -6431,6 +7040,46 @@ func NewCreateDeviceRequestWithBody(server string, contentType string, body io.R
 	return req, nil
 }
 
+// NewBatchCreateDevicesRequest calls the generic BatchCreateDevices builder with application/json body
+func NewBatchCreateDevicesRequest(server string, body BatchCreateDevicesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBatchCreateDevicesRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewBatchCreateDevicesRequestWithBody constructs an http.Request for the BatchCreateDevices method, with any body, and a specified content type
+func NewBatchCreateDevicesRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/batch")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewDeleteDeviceRequest constructs an http.Request for the DeleteDevice method
 func NewDeleteDeviceRequest(server string, deviceId DeviceId) (*http.Request, error) {
 	var err error
@@ -6546,6 +7195,40 @@ func NewUpdateDeviceRequestWithBody(server string, deviceId DeviceId, contentTyp
 	return req, nil
 }
 
+// NewGetDeviceAssortmentRequest constructs an http.Request for the GetDeviceAssortment method
+func NewGetDeviceAssortmentRequest(server string, deviceId DeviceId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/assortment", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListDeviceBindingsRequest constructs an http.Request for the ListDeviceBindings method
 func NewListDeviceBindingsRequest(server string, deviceId DeviceId, params *ListDeviceBindingsParams) (*http.Request, error) {
 	var err error
@@ -6607,6 +7290,94 @@ func NewListDeviceBindingsRequest(server string, deviceId DeviceId, params *List
 	return req, nil
 }
 
+// NewGetDeviceCabinetsRequest constructs an http.Request for the GetDeviceCabinets method
+func NewGetDeviceCabinetsRequest(server string, deviceId DeviceId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/cabinets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateCabinetRequest calls the generic UpdateCabinet builder with application/json body
+func NewUpdateCabinetRequest(server string, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateCabinetRequestWithBody(server, deviceId, cabinetId, "application/json", bodyReader)
+}
+
+// NewUpdateCabinetRequestWithBody constructs an http.Request for the UpdateCabinet method, with any body, and a specified content type
+func NewUpdateCabinetRequestWithBody(server string, deviceId DeviceId, cabinetId CabinetId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "cabinetId", cabinetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/cabinets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewResetDeviceBindingRequest constructs an http.Request for the ResetDeviceBinding method
 func NewResetDeviceBindingRequest(server string, deviceId DeviceId) (*http.Request, error) {
 	var err error
@@ -6637,6 +7408,60 @@ func NewResetDeviceBindingRequest(server string, deviceId DeviceId) (*http.Reque
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewUpdateSlotRequest calls the generic UpdateSlot builder with application/json body
+func NewUpdateSlotRequest(server string, deviceId DeviceId, slotId SlotId, body UpdateSlotJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSlotRequestWithBody(server, deviceId, slotId, "application/json", bodyReader)
+}
+
+// NewUpdateSlotRequestWithBody constructs an http.Request for the UpdateSlot method, with any body, and a specified content type
+func NewUpdateSlotRequestWithBody(server string, deviceId DeviceId, slotId SlotId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "slotId", slotId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/slots/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -9283,6 +10108,20 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 	UnbindDeviceWithResponse(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error)
 
+	// ListDeviceModelsWithResponse List built-in device models and their cabinet specifications
+	//
+	// Built-in models are read-only seeds describing the common cabinet combinations
+	// customers order in bulk, for example S6 = three rows of seven springs plus four
+	// rows of nine pushers. A virtual cabinet's slots default to DEVICE_DECIDED, so
+	// the server does not prescribe a delivery action and the device chooses from its
+	// model or the product's attributes. A model's name is a pre-translated i18n key,
+	// not customer data; the console resolves it from the locale files.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
+	ListDeviceModelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListDeviceModelsResponse, error)
+
 	// ListDevicesWithResponse List devices inside the visible subtree
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -9315,6 +10154,36 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/devices (the `CreateDevice` operationId).
 	CreateDeviceWithResponse(ctx context.Context, body CreateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDeviceResponse, error)
+
+	// BatchCreateDevicesWithBodyWithResponse Create a batch of device records from a built-in model
+	//
+	// The customer receives a batch of machines of one model, creates the records in
+	// one call, and materialises each machine's cabinets and slots from the model's
+	// specifications. Device numbers are generated by the server from the daily
+	// counter, never accepted from the caller; no credential is minted until a machine
+	// claims its number. Materialising rather than referencing the spec means a later
+	// change to the built-in model never rewrites a delivered machine, and each slot
+	// can independently hold a product and toggle sale state.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+	BatchCreateDevicesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BatchCreateDevicesResponse, error)
+
+	// BatchCreateDevicesWithResponse Create a batch of device records from a built-in model
+	//
+	// The customer receives a batch of machines of one model, creates the records in
+	// one call, and materialises each machine's cabinets and slots from the model's
+	// specifications. Device numbers are generated by the server from the daily
+	// counter, never accepted from the caller; no credential is minted until a machine
+	// claims its number. Materialising rather than referencing the spec means a later
+	// change to the built-in model never rewrites a delivered machine, and each slot
+	// can independently hold a product and toggle sale state.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+	BatchCreateDevicesWithResponse(ctx context.Context, body BatchCreateDevicesJSONRequestBody, reqEditors ...RequestEditorFn) (*BatchCreateDevicesResponse, error)
 
 	// DeleteDeviceWithResponse Delete a device that has never been bound
 	//
@@ -9350,6 +10219,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 	UpdateDeviceWithResponse(ctx context.Context, deviceId DeviceId, body UpdateDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceResponse, error)
 
+	// GetDeviceAssortmentWithResponse Read the device's currently sellable assortment
+	//
+	// Single source of truth for "what can this device sell right now": slots with a
+	// bound, active product and every sale gate open across store, device, cabinet and
+	// slot. Snapshot only, never historical rows. Delivery execution belongs to a
+	// later phase; this endpoint is how the machine reads its sellable set.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/devices/{deviceId}/assortment (the `GetDeviceAssortment` operationId).
+	GetDeviceAssortmentWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*GetDeviceAssortmentResponse, error)
+
 	// ListDeviceBindingsWithResponse Every bind and release this machine has been through
 	//
 	// Newest first. Covers three things a single `boundAt` column cannot: a machine
@@ -9365,6 +10246,32 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/devices/{deviceId}/bindings (the `ListDeviceBindings` operationId).
 	ListDeviceBindingsWithResponse(ctx context.Context, deviceId DeviceId, params *ListDeviceBindingsParams, reqEditors ...RequestEditorFn) (*ListDeviceBindingsResponse, error)
 
+	// GetDeviceCabinetsWithResponse Read a device's cabinets, slots, bound products and sale state
+	//
+	// Returns the materialised cabinet tree with every slot's row, column, slot type,
+	// bound product and sale flags. The device must be inside the caller's visible
+	// subtree. Physical and virtual cabinets share the same shape, differing only in
+	// cabinetKind and slotType.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/devices/{deviceId}/cabinets (the `GetDeviceCabinets` operationId).
+	GetDeviceCabinetsWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*GetDeviceCabinetsResponse, error)
+
+	// UpdateCabinetWithBodyWithResponse Toggle a cabinet's sale state
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+	UpdateCabinetWithBodyWithResponse(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCabinetResponse, error)
+
+	// UpdateCabinetWithResponse Toggle a cabinet's sale state
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+	UpdateCabinetWithResponse(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCabinetResponse, error)
+
 	// ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
 	//
 	// Clears the serial number and the credential and returns the device to the
@@ -9378,6 +10285,32 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
 	ResetDeviceBindingWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error)
+
+	// UpdateSlotWithBodyWithResponse Place or remove a product and toggle a slot's sale state
+	//
+	// Placing a product writes productId; removing it sends productId null and keeps
+	// the slot row. The product's fulfillmentKind must match the slot's kind: a
+	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+	// virtual delivery slot. toggling saleEnabled does not touch the connection or
+	// device commands.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+	UpdateSlotWithBodyWithResponse(ctx context.Context, deviceId DeviceId, slotId SlotId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSlotResponse, error)
+
+	// UpdateSlotWithResponse Place or remove a product and toggle a slot's sale state
+	//
+	// Placing a product writes productId; removing it sends productId null and keeps
+	// the slot row. The product's fulfillmentKind must match the slot's kind: a
+	// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+	// virtual delivery slot. toggling saleEnabled does not touch the connection or
+	// device commands.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+	UpdateSlotWithResponse(ctx context.Context, deviceId DeviceId, slotId SlotId, body UpdateSlotJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSlotResponse, error)
 
 	// ClearDeviceStoreWithResponse Take this device out of its store
 	//
@@ -10980,6 +11913,54 @@ func (r UnbindDeviceResponse) ContentType() string {
 	return ""
 }
 
+type ListDeviceModelsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceModelPageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDeviceModelsResponse) GetJSON200() *DeviceModelPageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListDeviceModelsResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDeviceModelsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDeviceModelsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDeviceModelsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDeviceModelsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListDevicesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11070,6 +12051,54 @@ func (r CreateDeviceResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateDeviceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type BatchCreateDevicesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *DevicePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r BatchCreateDevicesResponse) GetJSON201() *DevicePageEnvelope {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r BatchCreateDevicesResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r BatchCreateDevicesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r BatchCreateDevicesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BatchCreateDevicesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r BatchCreateDevicesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11220,6 +12249,54 @@ func (r UpdateDeviceResponse) ContentType() string {
 	return ""
 }
 
+type GetDeviceAssortmentResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AssortmentEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDeviceAssortmentResponse) GetJSON200() *AssortmentEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDeviceAssortmentResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDeviceAssortmentResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDeviceAssortmentResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDeviceAssortmentResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDeviceAssortmentResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListDeviceBindingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11268,6 +12345,102 @@ func (r ListDeviceBindingsResponse) ContentType() string {
 	return ""
 }
 
+type GetDeviceCabinetsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceCabinetsEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDeviceCabinetsResponse) GetJSON200() *DeviceCabinetsEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDeviceCabinetsResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDeviceCabinetsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDeviceCabinetsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDeviceCabinetsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDeviceCabinetsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateCabinetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CabinetEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateCabinetResponse) GetJSON200() *CabinetEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateCabinetResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateCabinetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateCabinetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateCabinetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateCabinetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ResetDeviceBindingResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11310,6 +12483,54 @@ func (r ResetDeviceBindingResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ResetDeviceBindingResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateSlotResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SlotEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateSlotResponse) GetJSON200() *SlotEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateSlotResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateSlotResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateSlotResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateSlotResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateSlotResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -14180,6 +15401,26 @@ func (c *ClientWithResponses) UnbindDeviceWithResponse(ctx context.Context, body
 	return ParseUnbindDeviceResponse(rsp)
 }
 
+// ListDeviceModelsWithResponse List built-in device models and their cabinet specifications
+//
+// Built-in models are read-only seeds describing the common cabinet combinations
+// customers order in bulk, for example S6 = three rows of seven springs plus four
+// rows of nine pushers. A virtual cabinet's slots default to DEVICE_DECIDED, so
+// the server does not prescribe a delivery action and the device chooses from its
+// model or the product's attributes. A model's name is a pre-translated i18n key,
+// not customer data; the console resolves it from the locale files.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
+func (c *ClientWithResponses) ListDeviceModelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListDeviceModelsResponse, error) {
+	rsp, err := c.ListDeviceModels(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDeviceModelsResponse(rsp)
+}
+
 // ListDevicesWithResponse List devices inside the visible subtree
 //
 // Returns a wrapper object for the known response body format(s).
@@ -14229,6 +15470,48 @@ func (c *ClientWithResponses) CreateDeviceWithResponse(ctx context.Context, body
 		return nil, err
 	}
 	return ParseCreateDeviceResponse(rsp)
+}
+
+// BatchCreateDevicesWithBodyWithResponse Create a batch of device records from a built-in model
+//
+// The customer receives a batch of machines of one model, creates the records in
+// one call, and materialises each machine's cabinets and slots from the model's
+// specifications. Device numbers are generated by the server from the daily
+// counter, never accepted from the caller; no credential is minted until a machine
+// claims its number. Materialising rather than referencing the spec means a later
+// change to the built-in model never rewrites a delivered machine, and each slot
+// can independently hold a product and toggle sale state.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+func (c *ClientWithResponses) BatchCreateDevicesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BatchCreateDevicesResponse, error) {
+	rsp, err := c.BatchCreateDevicesWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBatchCreateDevicesResponse(rsp)
+}
+
+// BatchCreateDevicesWithResponse Create a batch of device records from a built-in model
+//
+// The customer receives a batch of machines of one model, creates the records in
+// one call, and materialises each machine's cabinets and slots from the model's
+// specifications. Device numbers are generated by the server from the daily
+// counter, never accepted from the caller; no credential is minted until a machine
+// claims its number. Materialising rather than referencing the spec means a later
+// change to the built-in model never rewrites a delivered machine, and each slot
+// can independently hold a product and toggle sale state.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/devices/batch (the `BatchCreateDevices` operationId).
+func (c *ClientWithResponses) BatchCreateDevicesWithResponse(ctx context.Context, body BatchCreateDevicesJSONRequestBody, reqEditors ...RequestEditorFn) (*BatchCreateDevicesResponse, error) {
+	rsp, err := c.BatchCreateDevices(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBatchCreateDevicesResponse(rsp)
 }
 
 // DeleteDeviceWithResponse Delete a device that has never been bound
@@ -14289,6 +15572,24 @@ func (c *ClientWithResponses) UpdateDeviceWithResponse(ctx context.Context, devi
 	return ParseUpdateDeviceResponse(rsp)
 }
 
+// GetDeviceAssortmentWithResponse Read the device's currently sellable assortment
+//
+// Single source of truth for "what can this device sell right now": slots with a
+// bound, active product and every sale gate open across store, device, cabinet and
+// slot. Snapshot only, never historical rows. Delivery execution belongs to a
+// later phase; this endpoint is how the machine reads its sellable set.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/devices/{deviceId}/assortment (the `GetDeviceAssortment` operationId).
+func (c *ClientWithResponses) GetDeviceAssortmentWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*GetDeviceAssortmentResponse, error) {
+	rsp, err := c.GetDeviceAssortment(ctx, deviceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDeviceAssortmentResponse(rsp)
+}
+
 // ListDeviceBindingsWithResponse Every bind and release this machine has been through
 //
 // Newest first. Covers three things a single `boundAt` column cannot: a machine
@@ -14310,6 +15611,50 @@ func (c *ClientWithResponses) ListDeviceBindingsWithResponse(ctx context.Context
 	return ParseListDeviceBindingsResponse(rsp)
 }
 
+// GetDeviceCabinetsWithResponse Read a device's cabinets, slots, bound products and sale state
+//
+// Returns the materialised cabinet tree with every slot's row, column, slot type,
+// bound product and sale flags. The device must be inside the caller's visible
+// subtree. Physical and virtual cabinets share the same shape, differing only in
+// cabinetKind and slotType.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/devices/{deviceId}/cabinets (the `GetDeviceCabinets` operationId).
+func (c *ClientWithResponses) GetDeviceCabinetsWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*GetDeviceCabinetsResponse, error) {
+	rsp, err := c.GetDeviceCabinets(ctx, deviceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDeviceCabinetsResponse(rsp)
+}
+
+// UpdateCabinetWithBodyWithResponse Toggle a cabinet's sale state
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+func (c *ClientWithResponses) UpdateCabinetWithBodyWithResponse(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCabinetResponse, error) {
+	rsp, err := c.UpdateCabinetWithBody(ctx, deviceId, cabinetId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateCabinetResponse(rsp)
+}
+
+// UpdateCabinetWithResponse Toggle a cabinet's sale state
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
+func (c *ClientWithResponses) UpdateCabinetWithResponse(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCabinetResponse, error) {
+	rsp, err := c.UpdateCabinet(ctx, deviceId, cabinetId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateCabinetResponse(rsp)
+}
+
 // ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
 //
 // Clears the serial number and the credential and returns the device to the
@@ -14328,6 +15673,44 @@ func (c *ClientWithResponses) ResetDeviceBindingWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseResetDeviceBindingResponse(rsp)
+}
+
+// UpdateSlotWithBodyWithResponse Place or remove a product and toggle a slot's sale state
+//
+// Placing a product writes productId; removing it sends productId null and keeps
+// the slot row. The product's fulfillmentKind must match the slot's kind: a
+// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+// virtual delivery slot. toggling saleEnabled does not touch the connection or
+// device commands.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+func (c *ClientWithResponses) UpdateSlotWithBodyWithResponse(ctx context.Context, deviceId DeviceId, slotId SlotId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSlotResponse, error) {
+	rsp, err := c.UpdateSlotWithBody(ctx, deviceId, slotId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSlotResponse(rsp)
+}
+
+// UpdateSlotWithResponse Place or remove a product and toggle a slot's sale state
+//
+// Placing a product writes productId; removing it sends productId null and keeps
+// the slot row. The product's fulfillmentKind must match the slot's kind: a
+// PHYSICAL product may only occupy a physical drive slot, a VIRTUAL product only a
+// virtual delivery slot. toggling saleEnabled does not touch the connection or
+// device commands.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/devices/{deviceId}/slots/{slotId} (the `UpdateSlot` operationId).
+func (c *ClientWithResponses) UpdateSlotWithResponse(ctx context.Context, deviceId DeviceId, slotId SlotId, body UpdateSlotJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSlotResponse, error) {
+	rsp, err := c.UpdateSlot(ctx, deviceId, slotId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSlotResponse(rsp)
 }
 
 // ClearDeviceStoreWithResponse Take this device out of its store
@@ -16080,6 +17463,39 @@ func ParseUnbindDeviceResponse(rsp *http.Response) (*UnbindDeviceResponse, error
 	return response, nil
 }
 
+// ParseListDeviceModelsResponse parses an HTTP response from a ListDeviceModelsWithResponse call
+func ParseListDeviceModelsResponse(rsp *http.Response) (*ListDeviceModelsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDeviceModelsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceModelPageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListDevicesResponse parses an HTTP response from a ListDevicesWithResponse call
 func ParseListDevicesResponse(rsp *http.Response) (*ListDevicesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -16129,6 +17545,39 @@ func ParseCreateDeviceResponse(rsp *http.Response) (*CreateDeviceResponse, error
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest DeviceEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBatchCreateDevicesResponse parses an HTTP response from a BatchCreateDevicesWithResponse call
+func ParseBatchCreateDevicesResponse(rsp *http.Response) (*BatchCreateDevicesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BatchCreateDevicesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest DevicePageEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -16245,6 +17694,39 @@ func ParseUpdateDeviceResponse(rsp *http.Response) (*UpdateDeviceResponse, error
 	return response, nil
 }
 
+// ParseGetDeviceAssortmentResponse parses an HTTP response from a GetDeviceAssortmentWithResponse call
+func ParseGetDeviceAssortmentResponse(rsp *http.Response) (*GetDeviceAssortmentResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDeviceAssortmentResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AssortmentEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListDeviceBindingsResponse parses an HTTP response from a ListDeviceBindingsWithResponse call
 func ParseListDeviceBindingsResponse(rsp *http.Response) (*ListDeviceBindingsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -16278,6 +17760,72 @@ func ParseListDeviceBindingsResponse(rsp *http.Response) (*ListDeviceBindingsRes
 	return response, nil
 }
 
+// ParseGetDeviceCabinetsResponse parses an HTTP response from a GetDeviceCabinetsWithResponse call
+func ParseGetDeviceCabinetsResponse(rsp *http.Response) (*GetDeviceCabinetsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDeviceCabinetsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceCabinetsEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateCabinetResponse parses an HTTP response from a UpdateCabinetWithResponse call
+func ParseUpdateCabinetResponse(rsp *http.Response) (*UpdateCabinetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateCabinetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CabinetEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseResetDeviceBindingResponse parses an HTTP response from a ResetDeviceBindingWithResponse call
 func ParseResetDeviceBindingResponse(rsp *http.Response) (*ResetDeviceBindingResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -16294,6 +17842,39 @@ func ParseResetDeviceBindingResponse(rsp *http.Response) (*ResetDeviceBindingRes
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DeviceEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateSlotResponse parses an HTTP response from a UpdateSlotWithResponse call
+func ParseUpdateSlotResponse(rsp *http.Response) (*UpdateSlotResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateSlotResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SlotEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -18010,12 +19591,18 @@ type ServerInterface interface {
 	// UnbindDevice Release this machine's own binding
 	// (POST /api/v1/device-api/unbind)
 	UnbindDevice(w http.ResponseWriter, r *http.Request)
+	// ListDeviceModels List built-in device models and their cabinet specifications
+	// (GET /api/v1/device-models)
+	ListDeviceModels(w http.ResponseWriter, r *http.Request)
 	// ListDevices List devices inside the visible subtree
 	// (GET /api/v1/devices)
 	ListDevices(w http.ResponseWriter, r *http.Request, params ListDevicesParams)
 	// CreateDevice Create a device record
 	// (POST /api/v1/devices)
 	CreateDevice(w http.ResponseWriter, r *http.Request)
+	// BatchCreateDevices Create a batch of device records from a built-in model
+	// (POST /api/v1/devices/batch)
+	BatchCreateDevices(w http.ResponseWriter, r *http.Request)
 	// DeleteDevice Delete a device that has never been bound
 	// (DELETE /api/v1/devices/{deviceId})
 	DeleteDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
@@ -18025,12 +19612,24 @@ type ServerInterface interface {
 	// UpdateDevice Update name, model, group or lifecycle
 	// (PATCH /api/v1/devices/{deviceId})
 	UpdateDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// GetDeviceAssortment Read the device's currently sellable assortment
+	// (GET /api/v1/devices/{deviceId}/assortment)
+	GetDeviceAssortment(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
 	// ListDeviceBindings Every bind and release this machine has been through
 	// (GET /api/v1/devices/{deviceId}/bindings)
 	ListDeviceBindings(w http.ResponseWriter, r *http.Request, deviceId DeviceId, params ListDeviceBindingsParams)
+	// GetDeviceCabinets Read a device's cabinets, slots, bound products and sale state
+	// (GET /api/v1/devices/{deviceId}/cabinets)
+	GetDeviceCabinets(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// UpdateCabinet Toggle a cabinet's sale state
+	// (PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId})
+	UpdateCabinet(w http.ResponseWriter, r *http.Request, deviceId DeviceId, cabinetId CabinetId)
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	// (POST /api/v1/devices/{deviceId}/reset-binding)
 	ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
+	// UpdateSlot Place or remove a product and toggle a slot's sale state
+	// (PATCH /api/v1/devices/{deviceId}/slots/{slotId})
+	UpdateSlot(w http.ResponseWriter, r *http.Request, deviceId DeviceId, slotId SlotId)
 	// ClearDeviceStore Take this device out of its store
 	// (DELETE /api/v1/devices/{deviceId}/store)
 	ClearDeviceStore(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
@@ -18295,6 +19894,12 @@ func (_ Unimplemented) UnbindDevice(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListDeviceModels List built-in device models and their cabinet specifications
+// (GET /api/v1/device-models)
+func (_ Unimplemented) ListDeviceModels(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // ListDevices List devices inside the visible subtree
 // (GET /api/v1/devices)
 func (_ Unimplemented) ListDevices(w http.ResponseWriter, r *http.Request, params ListDevicesParams) {
@@ -18304,6 +19909,12 @@ func (_ Unimplemented) ListDevices(w http.ResponseWriter, r *http.Request, param
 // CreateDevice Create a device record
 // (POST /api/v1/devices)
 func (_ Unimplemented) CreateDevice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// BatchCreateDevices Create a batch of device records from a built-in model
+// (POST /api/v1/devices/batch)
+func (_ Unimplemented) BatchCreateDevices(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -18325,15 +19936,39 @@ func (_ Unimplemented) UpdateDevice(w http.ResponseWriter, r *http.Request, devi
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// GetDeviceAssortment Read the device's currently sellable assortment
+// (GET /api/v1/devices/{deviceId}/assortment)
+func (_ Unimplemented) GetDeviceAssortment(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // ListDeviceBindings Every bind and release this machine has been through
 // (GET /api/v1/devices/{deviceId}/bindings)
 func (_ Unimplemented) ListDeviceBindings(w http.ResponseWriter, r *http.Request, deviceId DeviceId, params ListDeviceBindingsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// GetDeviceCabinets Read a device's cabinets, slots, bound products and sale state
+// (GET /api/v1/devices/{deviceId}/cabinets)
+func (_ Unimplemented) GetDeviceCabinets(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateCabinet Toggle a cabinet's sale state
+// (PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId})
+func (_ Unimplemented) UpdateCabinet(w http.ResponseWriter, r *http.Request, deviceId DeviceId, cabinetId CabinetId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // ResetDeviceBinding Release the binding so the machine can claim the number again
 // (POST /api/v1/devices/{deviceId}/reset-binding)
 func (_ Unimplemented) ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateSlot Place or remove a product and toggle a slot's sale state
+// (PATCH /api/v1/devices/{deviceId}/slots/{slotId})
+func (_ Unimplemented) UpdateSlot(w http.ResponseWriter, r *http.Request, deviceId DeviceId, slotId SlotId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -19184,6 +20819,20 @@ func (siw *ServerInterfaceWrapper) UnbindDevice(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListDeviceModels operation middleware
+func (siw *ServerInterfaceWrapper) ListDeviceModels(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDeviceModels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListDevices operation middleware
 func (siw *ServerInterfaceWrapper) ListDevices(w http.ResponseWriter, r *http.Request) {
 
@@ -19322,6 +20971,20 @@ func (siw *ServerInterfaceWrapper) CreateDevice(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// BatchCreateDevices operation middleware
+func (siw *ServerInterfaceWrapper) BatchCreateDevices(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BatchCreateDevices(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // DeleteDevice operation middleware
 func (siw *ServerInterfaceWrapper) DeleteDevice(w http.ResponseWriter, r *http.Request) {
 
@@ -19400,6 +21063,32 @@ func (siw *ServerInterfaceWrapper) UpdateDevice(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetDeviceAssortment operation middleware
+func (siw *ServerInterfaceWrapper) GetDeviceAssortment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDeviceAssortment(w, r, deviceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListDeviceBindings operation middleware
 func (siw *ServerInterfaceWrapper) ListDeviceBindings(w http.ResponseWriter, r *http.Request) {
 
@@ -19442,6 +21131,67 @@ func (siw *ServerInterfaceWrapper) ListDeviceBindings(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// GetDeviceCabinets operation middleware
+func (siw *ServerInterfaceWrapper) GetDeviceCabinets(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDeviceCabinets(w, r, deviceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateCabinet operation middleware
+func (siw *ServerInterfaceWrapper) UpdateCabinet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "cabinetId" -------------
+	var cabinetId CabinetId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "cabinetId", chi.URLParam(r, "cabinetId"), &cabinetId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cabinetId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateCabinet(w, r, deviceId, cabinetId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ResetDeviceBinding operation middleware
 func (siw *ServerInterfaceWrapper) ResetDeviceBinding(w http.ResponseWriter, r *http.Request) {
 
@@ -19459,6 +21209,41 @@ func (siw *ServerInterfaceWrapper) ResetDeviceBinding(w http.ResponseWriter, r *
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ResetDeviceBinding(w, r, deviceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateSlot operation middleware
+func (siw *ServerInterfaceWrapper) UpdateSlot(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "slotId" -------------
+	var slotId SlotId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slotId", chi.URLParam(r, "slotId"), &slotId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "slotId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateSlot(w, r, deviceId, slotId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -21168,6 +22953,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/api/v1/devices/{deviceId}/store", wrapper.SetDeviceStore)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/device-models", wrapper.ListDeviceModels)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/devices/batch", wrapper.BatchCreateDevices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/devices/{deviceId}/cabinets", wrapper.GetDeviceCabinets)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/devices/{deviceId}/cabinets/{cabinetId}", wrapper.UpdateCabinet)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/devices/{deviceId}/slots/{slotId}", wrapper.UpdateSlot)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/devices/{deviceId}/assortment", wrapper.GetDeviceAssortment)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/stores", wrapper.ListStores)
