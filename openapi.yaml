@@ -164,6 +164,10 @@ tags:
       trade without touching the connection. A product's fulfillment_kind constrains
       which slot type it may occupy. Delivery execution and order taking belong to a
       later phase; this tag only manages layout, placement and sale state.
+      Cabinet templates are reusable single-cabinet specifications (kind, rows,
+      columns and slot type); device models combine templates into a full machine
+      specification. Both built-in and customer-owned templates and models are
+      available, and an existing device's layout can be reconfigured in place.
   - name: aiAccess
     description: |
       Long-lived access tokens for AI agents and the skill document they download.
@@ -879,6 +883,158 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+    post:
+      operationId: createDeviceModel
+      summary: Create a customer device model from cabinet specifications
+      description: |
+        A model stores a materialised copy of every cabinet specification it is built
+        from, so editing a cabinet template later never changes an existing model or
+        a delivered machine.
+      tags: [placement]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeviceModelRequest'
+      responses:
+        '200':
+          description: Created model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModelEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/cabinet-templates:
+    get:
+      operationId: listCabinetTemplates
+      summary: List built-in and visible customer cabinet templates
+      description: |
+        A cabinet template is one reusable shelf specification: physical or virtual,
+        rows by columns, and the drive or delivery type of every slot in it. Built-in
+        templates are read-only seeds; customer templates belong to a group and are
+        visible inside that group's subtree. Device models combine these templates
+        into a full machine layout.
+      tags: [placement]
+      responses:
+        '200':
+          description: Page of cabinet templates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CabinetTemplatePageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    post:
+      operationId: createCabinetTemplate
+      summary: Create a customer cabinet template
+      tags: [placement]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCabinetTemplateRequest'
+      responses:
+        '200':
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CabinetTemplateEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/cabinet-templates/{templateId}:
+    patch:
+      operationId: updateCabinetTemplate
+      summary: Update a customer cabinet template
+      description: |
+        Built-in templates are protected. Editing a template never rewrites a device
+        model or a delivered machine, because both keep a materialised copy of the
+        specification at the moment they were made.
+      tags: [placement]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCabinetTemplateRequest'
+      responses:
+        '200':
+          description: Updated template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CabinetTemplateEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: deleteCabinetTemplate
+      summary: Delete a customer cabinet template
+      description: |
+        A template referenced by any device model cannot be deleted. Built-in
+        templates are protected.
+      tags: [placement]
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/device-models/{modelCode}:
+    patch:
+      operationId: updateDeviceModel
+      summary: Update a customer device model
+      description: |
+        Built-in models are protected. Editing a model never rewrites delivered
+        machines; they hold their own materialised cabinets and slots.
+      tags: [placement]
+      parameters:
+        - $ref: '#/components/parameters/ModelCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDeviceModelRequest'
+      responses:
+        '200':
+          description: Updated model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModelEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      operationId: deleteDeviceModel
+      summary: Delete a customer device model
+      description: |
+        A model used by any device cannot be deleted. Built-in models are protected.
+      tags: [placement]
+      parameters:
+        - $ref: '#/components/parameters/ModelCode'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
   /api/v1/devices/batch:
     post:
       operationId: batchCreateDevices
@@ -981,6 +1137,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SlotEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/devices/{deviceId}/layout:
+    put:
+      operationId: updateDeviceLayout
+      summary: Reconfigure a delivered device's cabinets and slots in place
+      description: |
+        Replaces a device's cabinet combination from a list of cabinet specifications,
+        aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+        keep their id, product and sale state. A slot whose type changes keeps its id
+        but loses its product if the fulfillment kind no longer matches; a slot whose
+        coordinate disappears is deleted. Everything runs in one transaction. This
+        never touches the device's code, serial number, store binding, connection
+        admission or the store/device sale flags.
+      tags: [placement]
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDeviceLayoutRequest'
+      responses:
+        '200':
+          description: New layout and impact counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceLayoutEnvelope'
         default:
           $ref: '#/components/responses/ErrorResponse'
 
@@ -2494,6 +2681,12 @@ components:
       schema:
         type: string
         format: uuid
+    ModelCode:
+      name: modelCode
+      in: path
+      required: true
+      schema:
+        type: string
     CabinetId:
       name: cabinetId
       in: path
@@ -2581,6 +2774,10 @@ components:
         - AUTH_TOKEN_EXPIRED
         - AUTH_TOKEN_INVALID
         - CABINET_NOT_FOUND
+        - CABINET_TEMPLATE_BUILTIN_PROTECTED
+        - CABINET_TEMPLATE_CODE_DUPLICATED
+        - CABINET_TEMPLATE_IN_USE
+        - CABINET_TEMPLATE_NOT_FOUND
         - DEVICE_ALREADY_BOUND
         - DEVICE_AUTH_INVALID
         - DEVICE_AUTH_MALFORMED
@@ -2592,6 +2789,9 @@ components:
         - DEVICE_SN_MISSING
         - DEVICE_UNBIND_REASON_INVALID
         - DEVICE_MODEL_NOT_FOUND
+        - MODEL_BUILTIN_PROTECTED
+        - MODEL_CODE_DUPLICATED
+        - MODEL_IN_USE
         - DISPLAY_TEMPLATE_NAME_DUPLICATED
         - DISPLAY_TEMPLATE_NOT_FOUND
         - FULFILLMENT_MISMATCH
@@ -2656,6 +2856,10 @@ components:
         AUTH_TOKEN_EXPIRED: The access token is past its lifetime; sign in again.
         AUTH_TOKEN_INVALID: The token is malformed, revoked, or belongs to an account that no longer exists.
         CABINET_NOT_FOUND: No cabinet with that id on this device, or the device is outside the caller's scope.
+        CABINET_TEMPLATE_BUILTIN_PROTECTED: Built-in cabinet templates are read-only and cannot be changed or deleted.
+        CABINET_TEMPLATE_CODE_DUPLICATED: Another cabinet template already uses that code.
+        CABINET_TEMPLATE_IN_USE: A device model still references this cabinet template.
+        CABINET_TEMPLATE_NOT_FOUND: No cabinet template with that id, or it is outside the caller's scope.
         DEVICE_ALREADY_BOUND: The machine already holds a credential; release the binding before claiming again.
         DEVICE_AUTH_INVALID: The device envelope failed authentication. Deliberately does not say which check.
         DEVICE_AUTH_MALFORMED: The device envelope could not be parsed at all.
@@ -2667,6 +2871,9 @@ components:
         DEVICE_SN_MISSING: The request carries no serial number.
         DEVICE_UNBIND_REASON_INVALID: The release reason is not one of the accepted values.
         DEVICE_MODEL_NOT_FOUND: No built-in device model with that code.
+        MODEL_BUILTIN_PROTECTED: Built-in device models are read-only and cannot be changed or deleted.
+        MODEL_CODE_DUPLICATED: Another device model already uses that code.
+        MODEL_IN_USE: At least one device still uses this model and it cannot be deleted.
         DISPLAY_TEMPLATE_NAME_DUPLICATED: Another display template in this group already uses that name.
         DISPLAY_TEMPLATE_NOT_FOUND: No display template with that id in the caller's own group.
         FULFILLMENT_MISMATCH: The product's fulfillment kind does not match the slot type it is being placed on.
@@ -3427,31 +3634,255 @@ components:
         cabinetNo:
           type: integer
           minimum: 1
+          maximum: 32
         cabinetKind:
           $ref: '#/components/schemas/CabinetKind'
         rows:
           type: integer
           minimum: 1
+          maximum: 32
         cols:
           type: integer
           minimum: 1
+          maximum: 32
+        slotType:
+          $ref: '#/components/schemas/SlotType'
+        templateId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional source cabinet template, kept only for traceability.
+
+    DeviceModel:
+      type: object
+      required: [code, name, builtin, cabinets]
+      properties:
+        code:
+          type: string
+          description: Model code, for example S6 for the built-in retail machine.
+        name:
+          type: string
+          description: |
+            Pre-translated i18n key for a built-in model, customer-entered text for a
+            custom model. builtin tells the console which one it is.
+        builtin:
+          type: boolean
+          description: Built-in models are read-only seeds and cannot be edited or deleted.
+        groupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Owning group for a custom model; null for built-in seeds.
+        cabinets:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceModelCabinetSpec'
+
+    CabinetTemplate:
+      type: object
+      required: [id, code, name, builtin, cabinetKind, rows, cols, slotType]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: Stable template code, lowercase letters, digits and hyphens.
+        name:
+          type: string
+          description: |
+            Pre-translated i18n key for a built-in template, customer-entered text for
+            a custom template. builtin tells the console which one it is.
+        builtin:
+          type: boolean
+        groupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Owning group for a custom template; null for built-in seeds.
+        cabinetKind:
+          $ref: '#/components/schemas/CabinetKind'
+        rows:
+          type: integer
+        cols:
+          type: integer
         slotType:
           $ref: '#/components/schemas/SlotType'
 
-    DeviceModel:
+    CabinetTemplatePage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CabinetTemplate'
+        total:
+          type: integer
+
+    CabinetTemplatePageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/CabinetTemplatePage'
+
+    CabinetTemplateEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/CabinetTemplate'
+
+    DeviceModelEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DeviceModel'
+
+    CreateCabinetTemplateRequest:
+      type: object
+      required: [code, name, cabinetKind, rows, cols, slotType]
+      properties:
+        code:
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,63}$'
+          description: Stable code, lowercase; immutable once created.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        cabinetKind:
+          $ref: '#/components/schemas/CabinetKind'
+        rows:
+          type: integer
+          minimum: 1
+          maximum: 32
+        cols:
+          type: integer
+          minimum: 1
+          maximum: 32
+        slotType:
+          $ref: '#/components/schemas/SlotType'
+        groupId:
+          type: string
+          format: uuid
+          description: Owning group; omit to use the caller's own group.
+
+    UpdateCabinetTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        cabinetKind:
+          $ref: '#/components/schemas/CabinetKind'
+        rows:
+          type: integer
+          minimum: 1
+          maximum: 32
+        cols:
+          type: integer
+          minimum: 1
+          maximum: 32
+        slotType:
+          $ref: '#/components/schemas/SlotType'
+
+    CreateDeviceModelRequest:
       type: object
       required: [code, name, cabinets]
       properties:
         code:
           type: string
-          description: Built-in model code, for example S6.
+          pattern: '^[a-z][a-z0-9-]{1,63}$'
+          description: Stable code, lowercase; immutable once created.
         name:
           type: string
-          description: Pre-translated i18n key for the model name, not customer data.
+          minLength: 1
+          maxLength: 64
         cabinets:
           type: array
+          minItems: 1
           items:
             $ref: '#/components/schemas/DeviceModelCabinetSpec'
+        groupId:
+          type: string
+          format: uuid
+          description: Owning group; omit to use the caller's own group.
+
+    UpdateDeviceModelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        cabinets:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/DeviceModelCabinetSpec'
+
+    UpdateDeviceLayoutRequest:
+      type: object
+      required: [cabinets]
+      properties:
+        modelCode:
+          type: string
+          maxLength: 64
+          description: |
+            Optional model to record on the device when applying a whole model. Omitted
+            leaves the device's model label unchanged (custom cabinet combination).
+        cabinets:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/DeviceModelCabinetSpec'
+
+    DeviceLayoutImpact:
+      type: object
+      required: [addedSlots, removedSlots, typeChangedSlots, clearedProducts]
+      properties:
+        addedSlots:
+          type: integer
+          description: New slot rows inserted.
+        removedSlots:
+          type: integer
+          description: Slot rows deleted because their coordinate disappeared.
+        typeChangedSlots:
+          type: integer
+          description: Existing slot rows whose slotType changed.
+        clearedProducts:
+          type: integer
+          description: |
+            Slot rows whose product binding was cleared because the slot disappeared or
+            its new slot type is incompatible with the product's fulfillment kind.
+
+    DeviceLayoutResult:
+      type: object
+      required: [cabinets, impact]
+      properties:
+        cabinets:
+          $ref: '#/components/schemas/DeviceCabinets'
+        impact:
+          $ref: '#/components/schemas/DeviceLayoutImpact'
+
+    DeviceLayoutEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DeviceLayoutResult'
 
     DeviceModelPage:
       type: object

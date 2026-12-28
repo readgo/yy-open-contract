@@ -139,80 +139,87 @@ func (e DeviceLifecycle) Valid() bool {
 
 // Defines values for ErrorCode.
 const (
-	ACCOUNTDISABLED               ErrorCode = "ACCOUNT_DISABLED"
-	ACCOUNTGROUPDISABLED          ErrorCode = "ACCOUNT_GROUP_DISABLED"
-	ACCOUNTGROUPREQUIRED          ErrorCode = "ACCOUNT_GROUP_REQUIRED"
-	ACCOUNTLASTADMIN              ErrorCode = "ACCOUNT_LAST_ADMIN"
-	ACCOUNTNOTFOUND               ErrorCode = "ACCOUNT_NOT_FOUND"
-	ACCOUNTPASSWORDTOOWEAK        ErrorCode = "ACCOUNT_PASSWORD_TOO_WEAK"
-	ACCOUNTSELFDELETE             ErrorCode = "ACCOUNT_SELF_DELETE"
-	ACCOUNTSELFDISABLE            ErrorCode = "ACCOUNT_SELF_DISABLE"
-	ACCOUNTTIMEZONEINVALID        ErrorCode = "ACCOUNT_TIMEZONE_INVALID"
-	ACCOUNTUSERNAMEDUPLICATED     ErrorCode = "ACCOUNT_USERNAME_DUPLICATED"
-	AITOKENNOTFOUND               ErrorCode = "AI_TOKEN_NOT_FOUND"
-	AUTHCURRENTPASSWORDINVALID    ErrorCode = "AUTH_CURRENT_PASSWORD_INVALID"
-	AUTHINVALIDCREDENTIALS        ErrorCode = "AUTH_INVALID_CREDENTIALS"
-	AUTHREQUIRED                  ErrorCode = "AUTH_REQUIRED"
-	AUTHTOKENEXPIRED              ErrorCode = "AUTH_TOKEN_EXPIRED"
-	AUTHTOKENINVALID              ErrorCode = "AUTH_TOKEN_INVALID"
-	CABINETNOTFOUND               ErrorCode = "CABINET_NOT_FOUND"
-	DEVICEALREADYBOUND            ErrorCode = "DEVICE_ALREADY_BOUND"
-	DEVICEAUTHINVALID             ErrorCode = "DEVICE_AUTH_INVALID"
-	DEVICEAUTHMALFORMED           ErrorCode = "DEVICE_AUTH_MALFORMED"
-	DEVICEBOUNDCANNOTDELETE       ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
-	DEVICEDISABLED                ErrorCode = "DEVICE_DISABLED"
-	DEVICEMODELNOTFOUND           ErrorCode = "DEVICE_MODEL_NOT_FOUND"
-	DEVICENOTBOUND                ErrorCode = "DEVICE_NOT_BOUND"
-	DEVICENOTFOUND                ErrorCode = "DEVICE_NOT_FOUND"
-	DEVICESNINUSE                 ErrorCode = "DEVICE_SN_IN_USE"
-	DEVICESNMISSING               ErrorCode = "DEVICE_SN_MISSING"
-	DEVICEUNBINDREASONINVALID     ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
-	DISPLAYTEMPLATENAMEDUPLICATED ErrorCode = "DISPLAY_TEMPLATE_NAME_DUPLICATED"
-	DISPLAYTEMPLATENOTFOUND       ErrorCode = "DISPLAY_TEMPLATE_NOT_FOUND"
-	FULFILLMENTMISMATCH           ErrorCode = "FULFILLMENT_MISMATCH"
-	GROUPCODEALREADYUSED          ErrorCode = "GROUP_CODE_ALREADY_USED"
-	GROUPCODEINVALID              ErrorCode = "GROUP_CODE_INVALID"
-	GROUPHASACCOUNTS              ErrorCode = "GROUP_HAS_ACCOUNTS"
-	GROUPHASCHILDREN              ErrorCode = "GROUP_HAS_CHILDREN"
-	GROUPHASDEVICES               ErrorCode = "GROUP_HAS_DEVICES"
-	GROUPHASPRODUCTS              ErrorCode = "GROUP_HAS_PRODUCTS"
-	GROUPHASSTORES                ErrorCode = "GROUP_HAS_STORES"
-	GROUPMAXDEPTHEXCEEDED         ErrorCode = "GROUP_MAX_DEPTH_EXCEEDED"
-	GROUPMOVEINTODESCENDANT       ErrorCode = "GROUP_MOVE_INTO_DESCENDANT"
-	GROUPNOTFOUND                 ErrorCode = "GROUP_NOT_FOUND"
-	GROUPREORDERUNAVAILABLE       ErrorCode = "GROUP_REORDER_UNAVAILABLE"
-	GROUPROOTIMMUTABLE            ErrorCode = "GROUP_ROOT_IMMUTABLE"
-	GROUPSIBLINGLIMITEXCEEDED     ErrorCode = "GROUP_SIBLING_LIMIT_EXCEEDED"
-	GROUPSIBLINGNAMEDUPLICATED    ErrorCode = "GROUP_SIBLING_NAME_DUPLICATED"
-	GROUPTREEUNAVAILABLE          ErrorCode = "GROUP_TREE_UNAVAILABLE"
-	INTERNALERROR                 ErrorCode = "INTERNAL_ERROR"
-	METHODNOTALLOWED              ErrorCode = "METHOD_NOT_ALLOWED"
-	OBJECTINVALID                 ErrorCode = "OBJECT_INVALID"
-	OBJECTNOTFOUND                ErrorCode = "OBJECT_NOT_FOUND"
-	OBJECTSTOREUNAVAILABLE        ErrorCode = "OBJECT_STORE_UNAVAILABLE"
-	OBJECTTOKENINVALID            ErrorCode = "OBJECT_TOKEN_INVALID"
-	PERMISSIONDENIED              ErrorCode = "PERMISSION_DENIED"
-	PERMISSIONEXCEEDED            ErrorCode = "PERMISSION_EXCEEDED"
-	PERMISSIONUNKNOWN             ErrorCode = "PERMISSION_UNKNOWN"
-	PRICETEMPLATENAMEDUPLICATED   ErrorCode = "PRICE_TEMPLATE_NAME_DUPLICATED"
-	PRICETEMPLATENOTFOUND         ErrorCode = "PRICE_TEMPLATE_NOT_FOUND"
-	PRODUCTNOTFOUND               ErrorCode = "PRODUCT_NOT_FOUND"
-	PRODUCTSKUDUPLICATE           ErrorCode = "PRODUCT_SKU_DUPLICATE"
-	ROLEBUILTINPROTECTED          ErrorCode = "ROLE_BUILTIN_PROTECTED"
-	ROLECODEDUPLICATED            ErrorCode = "ROLE_CODE_DUPLICATED"
-	ROLEINUSE                     ErrorCode = "ROLE_IN_USE"
-	ROLENOTFOUND                  ErrorCode = "ROLE_NOT_FOUND"
-	ROLESYSTEMPROTECTED           ErrorCode = "ROLE_SYSTEM_PROTECTED"
-	ROUTENOTFOUND                 ErrorCode = "ROUTE_NOT_FOUND"
-	SERVICENOTREADY               ErrorCode = "SERVICE_NOT_READY"
-	SLOTNOTFOUND                  ErrorCode = "SLOT_NOT_FOUND"
-	SLOTTYPEMISMATCH              ErrorCode = "SLOT_TYPE_MISMATCH"
-	STOREDISABLED                 ErrorCode = "STORE_DISABLED"
-	STOREHASDEVICES               ErrorCode = "STORE_HAS_DEVICES"
-	STORENAMEDUPLICATED           ErrorCode = "STORE_NAME_DUPLICATED"
-	STORENOTFOUND                 ErrorCode = "STORE_NOT_FOUND"
-	UPLINKNOTREADY                ErrorCode = "UPLINK_NOT_READY"
-	VALIDATIONFAILED              ErrorCode = "VALIDATION_FAILED"
+	ACCOUNTDISABLED                 ErrorCode = "ACCOUNT_DISABLED"
+	ACCOUNTGROUPDISABLED            ErrorCode = "ACCOUNT_GROUP_DISABLED"
+	ACCOUNTGROUPREQUIRED            ErrorCode = "ACCOUNT_GROUP_REQUIRED"
+	ACCOUNTLASTADMIN                ErrorCode = "ACCOUNT_LAST_ADMIN"
+	ACCOUNTNOTFOUND                 ErrorCode = "ACCOUNT_NOT_FOUND"
+	ACCOUNTPASSWORDTOOWEAK          ErrorCode = "ACCOUNT_PASSWORD_TOO_WEAK"
+	ACCOUNTSELFDELETE               ErrorCode = "ACCOUNT_SELF_DELETE"
+	ACCOUNTSELFDISABLE              ErrorCode = "ACCOUNT_SELF_DISABLE"
+	ACCOUNTTIMEZONEINVALID          ErrorCode = "ACCOUNT_TIMEZONE_INVALID"
+	ACCOUNTUSERNAMEDUPLICATED       ErrorCode = "ACCOUNT_USERNAME_DUPLICATED"
+	AITOKENNOTFOUND                 ErrorCode = "AI_TOKEN_NOT_FOUND"
+	AUTHCURRENTPASSWORDINVALID      ErrorCode = "AUTH_CURRENT_PASSWORD_INVALID"
+	AUTHINVALIDCREDENTIALS          ErrorCode = "AUTH_INVALID_CREDENTIALS"
+	AUTHREQUIRED                    ErrorCode = "AUTH_REQUIRED"
+	AUTHTOKENEXPIRED                ErrorCode = "AUTH_TOKEN_EXPIRED"
+	AUTHTOKENINVALID                ErrorCode = "AUTH_TOKEN_INVALID"
+	CABINETNOTFOUND                 ErrorCode = "CABINET_NOT_FOUND"
+	CABINETTEMPLATEBUILTINPROTECTED ErrorCode = "CABINET_TEMPLATE_BUILTIN_PROTECTED"
+	CABINETTEMPLATECODEDUPLICATED   ErrorCode = "CABINET_TEMPLATE_CODE_DUPLICATED"
+	CABINETTEMPLATEINUSE            ErrorCode = "CABINET_TEMPLATE_IN_USE"
+	CABINETTEMPLATENOTFOUND         ErrorCode = "CABINET_TEMPLATE_NOT_FOUND"
+	DEVICEALREADYBOUND              ErrorCode = "DEVICE_ALREADY_BOUND"
+	DEVICEAUTHINVALID               ErrorCode = "DEVICE_AUTH_INVALID"
+	DEVICEAUTHMALFORMED             ErrorCode = "DEVICE_AUTH_MALFORMED"
+	DEVICEBOUNDCANNOTDELETE         ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
+	DEVICEDISABLED                  ErrorCode = "DEVICE_DISABLED"
+	DEVICEMODELNOTFOUND             ErrorCode = "DEVICE_MODEL_NOT_FOUND"
+	DEVICENOTBOUND                  ErrorCode = "DEVICE_NOT_BOUND"
+	DEVICENOTFOUND                  ErrorCode = "DEVICE_NOT_FOUND"
+	DEVICESNINUSE                   ErrorCode = "DEVICE_SN_IN_USE"
+	DEVICESNMISSING                 ErrorCode = "DEVICE_SN_MISSING"
+	DEVICEUNBINDREASONINVALID       ErrorCode = "DEVICE_UNBIND_REASON_INVALID"
+	DISPLAYTEMPLATENAMEDUPLICATED   ErrorCode = "DISPLAY_TEMPLATE_NAME_DUPLICATED"
+	DISPLAYTEMPLATENOTFOUND         ErrorCode = "DISPLAY_TEMPLATE_NOT_FOUND"
+	FULFILLMENTMISMATCH             ErrorCode = "FULFILLMENT_MISMATCH"
+	GROUPCODEALREADYUSED            ErrorCode = "GROUP_CODE_ALREADY_USED"
+	GROUPCODEINVALID                ErrorCode = "GROUP_CODE_INVALID"
+	GROUPHASACCOUNTS                ErrorCode = "GROUP_HAS_ACCOUNTS"
+	GROUPHASCHILDREN                ErrorCode = "GROUP_HAS_CHILDREN"
+	GROUPHASDEVICES                 ErrorCode = "GROUP_HAS_DEVICES"
+	GROUPHASPRODUCTS                ErrorCode = "GROUP_HAS_PRODUCTS"
+	GROUPHASSTORES                  ErrorCode = "GROUP_HAS_STORES"
+	GROUPMAXDEPTHEXCEEDED           ErrorCode = "GROUP_MAX_DEPTH_EXCEEDED"
+	GROUPMOVEINTODESCENDANT         ErrorCode = "GROUP_MOVE_INTO_DESCENDANT"
+	GROUPNOTFOUND                   ErrorCode = "GROUP_NOT_FOUND"
+	GROUPREORDERUNAVAILABLE         ErrorCode = "GROUP_REORDER_UNAVAILABLE"
+	GROUPROOTIMMUTABLE              ErrorCode = "GROUP_ROOT_IMMUTABLE"
+	GROUPSIBLINGLIMITEXCEEDED       ErrorCode = "GROUP_SIBLING_LIMIT_EXCEEDED"
+	GROUPSIBLINGNAMEDUPLICATED      ErrorCode = "GROUP_SIBLING_NAME_DUPLICATED"
+	GROUPTREEUNAVAILABLE            ErrorCode = "GROUP_TREE_UNAVAILABLE"
+	INTERNALERROR                   ErrorCode = "INTERNAL_ERROR"
+	METHODNOTALLOWED                ErrorCode = "METHOD_NOT_ALLOWED"
+	MODELBUILTINPROTECTED           ErrorCode = "MODEL_BUILTIN_PROTECTED"
+	MODELCODEDUPLICATED             ErrorCode = "MODEL_CODE_DUPLICATED"
+	MODELINUSE                      ErrorCode = "MODEL_IN_USE"
+	OBJECTINVALID                   ErrorCode = "OBJECT_INVALID"
+	OBJECTNOTFOUND                  ErrorCode = "OBJECT_NOT_FOUND"
+	OBJECTSTOREUNAVAILABLE          ErrorCode = "OBJECT_STORE_UNAVAILABLE"
+	OBJECTTOKENINVALID              ErrorCode = "OBJECT_TOKEN_INVALID"
+	PERMISSIONDENIED                ErrorCode = "PERMISSION_DENIED"
+	PERMISSIONEXCEEDED              ErrorCode = "PERMISSION_EXCEEDED"
+	PERMISSIONUNKNOWN               ErrorCode = "PERMISSION_UNKNOWN"
+	PRICETEMPLATENAMEDUPLICATED     ErrorCode = "PRICE_TEMPLATE_NAME_DUPLICATED"
+	PRICETEMPLATENOTFOUND           ErrorCode = "PRICE_TEMPLATE_NOT_FOUND"
+	PRODUCTNOTFOUND                 ErrorCode = "PRODUCT_NOT_FOUND"
+	PRODUCTSKUDUPLICATE             ErrorCode = "PRODUCT_SKU_DUPLICATE"
+	ROLEBUILTINPROTECTED            ErrorCode = "ROLE_BUILTIN_PROTECTED"
+	ROLECODEDUPLICATED              ErrorCode = "ROLE_CODE_DUPLICATED"
+	ROLEINUSE                       ErrorCode = "ROLE_IN_USE"
+	ROLENOTFOUND                    ErrorCode = "ROLE_NOT_FOUND"
+	ROLESYSTEMPROTECTED             ErrorCode = "ROLE_SYSTEM_PROTECTED"
+	ROUTENOTFOUND                   ErrorCode = "ROUTE_NOT_FOUND"
+	SERVICENOTREADY                 ErrorCode = "SERVICE_NOT_READY"
+	SLOTNOTFOUND                    ErrorCode = "SLOT_NOT_FOUND"
+	SLOTTYPEMISMATCH                ErrorCode = "SLOT_TYPE_MISMATCH"
+	STOREDISABLED                   ErrorCode = "STORE_DISABLED"
+	STOREHASDEVICES                 ErrorCode = "STORE_HAS_DEVICES"
+	STORENAMEDUPLICATED             ErrorCode = "STORE_NAME_DUPLICATED"
+	STORENOTFOUND                   ErrorCode = "STORE_NOT_FOUND"
+	UPLINKNOTREADY                  ErrorCode = "UPLINK_NOT_READY"
+	VALIDATIONFAILED                ErrorCode = "VALIDATION_FAILED"
 )
 
 // Valid indicates whether the value is a known member of the ErrorCode enum.
@@ -251,6 +258,14 @@ func (e ErrorCode) Valid() bool {
 	case AUTHTOKENINVALID:
 		return true
 	case CABINETNOTFOUND:
+		return true
+	case CABINETTEMPLATEBUILTINPROTECTED:
+		return true
+	case CABINETTEMPLATECODEDUPLICATED:
+		return true
+	case CABINETTEMPLATEINUSE:
+		return true
+	case CABINETTEMPLATENOTFOUND:
 		return true
 	case DEVICEALREADYBOUND:
 		return true
@@ -313,6 +328,12 @@ func (e ErrorCode) Valid() bool {
 	case INTERNALERROR:
 		return true
 	case METHODNOTALLOWED:
+		return true
+	case MODELBUILTINPROTECTED:
+		return true
+	case MODELCODEDUPLICATED:
+		return true
+	case MODELINUSE:
 		return true
 	case OBJECTINVALID:
 		return true
@@ -819,6 +840,54 @@ type CabinetEnvelope struct {
 // CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 type CabinetKind string
 
+// CabinetTemplate defines model for CabinetTemplate.
+type CabinetTemplate struct {
+	Builtin bool `json:"builtin"`
+
+	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
+	CabinetKind CabinetKind `json:"cabinetKind"`
+
+	// Code Stable template code, lowercase letters, digits and hyphens.
+	Code string `json:"code"`
+	Cols int    `json:"cols"`
+
+	// GroupId Owning group for a custom template; null for built-in seeds.
+	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+	Id      openapi_types.UUID  `json:"id"`
+
+	// Name Pre-translated i18n key for a built-in template, customer-entered text for
+	// a custom template. builtin tells the console which one it is.
+	Name string `json:"name"`
+	Rows int    `json:"rows"`
+
+	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+	SlotType SlotType `json:"slotType"`
+}
+
+// CabinetTemplateEnvelope defines model for CabinetTemplateEnvelope.
+type CabinetTemplateEnvelope struct {
+	Data CabinetTemplate `json:"data"`
+	Ok   bool            `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// CabinetTemplatePage defines model for CabinetTemplatePage.
+type CabinetTemplatePage struct {
+	Items []CabinetTemplate `json:"items"`
+	Total int               `json:"total"`
+}
+
+// CabinetTemplatePageEnvelope defines model for CabinetTemplatePageEnvelope.
+type CabinetTemplatePageEnvelope struct {
+	Data CabinetTemplatePage `json:"data"`
+	Ok   bool                `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
 // ChangePasswordRequest defines model for ChangePasswordRequest.
 type ChangePasswordRequest struct {
 	CurrentPassword string `json:"currentPassword"`
@@ -841,6 +910,36 @@ type CreateAccountRequest struct {
 type CreateAiTokenRequest struct {
 	// Name A label shown to operators so they can tell tokens apart.
 	Name string `json:"name"`
+}
+
+// CreateCabinetTemplateRequest defines model for CreateCabinetTemplateRequest.
+type CreateCabinetTemplateRequest struct {
+	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
+	CabinetKind CabinetKind `json:"cabinetKind"`
+
+	// Code Stable code, lowercase; immutable once created.
+	Code string `json:"code"`
+	Cols int    `json:"cols"`
+
+	// GroupId Owning group; omit to use the caller's own group.
+	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+	Name    string              `json:"name"`
+	Rows    int                 `json:"rows"`
+
+	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+	SlotType SlotType `json:"slotType"`
+}
+
+// CreateDeviceModelRequest defines model for CreateDeviceModelRequest.
+type CreateDeviceModelRequest struct {
+	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
+
+	// Code Stable code, lowercase; immutable once created.
+	Code string `json:"code"`
+
+	// GroupId Owning group; omit to use the caller's own group.
+	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+	Name    string              `json:"name"`
 }
 
 // CreateDeviceRequest defines model for CreateDeviceRequest.
@@ -1054,17 +1153,54 @@ type DeviceEnvelope struct {
 	TraceId string `json:"traceId"`
 }
 
+// DeviceLayoutEnvelope defines model for DeviceLayoutEnvelope.
+type DeviceLayoutEnvelope struct {
+	Data DeviceLayoutResult `json:"data"`
+	Ok   bool               `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// DeviceLayoutImpact defines model for DeviceLayoutImpact.
+type DeviceLayoutImpact struct {
+	// AddedSlots New slot rows inserted.
+	AddedSlots int `json:"addedSlots"`
+
+	// ClearedProducts Slot rows whose product binding was cleared because the slot disappeared or
+	// its new slot type is incompatible with the product's fulfillment kind.
+	ClearedProducts int `json:"clearedProducts"`
+
+	// RemovedSlots Slot rows deleted because their coordinate disappeared.
+	RemovedSlots int `json:"removedSlots"`
+
+	// TypeChangedSlots Existing slot rows whose slotType changed.
+	TypeChangedSlots int `json:"typeChangedSlots"`
+}
+
+// DeviceLayoutResult defines model for DeviceLayoutResult.
+type DeviceLayoutResult struct {
+	Cabinets DeviceCabinets     `json:"cabinets"`
+	Impact   DeviceLayoutImpact `json:"impact"`
+}
+
 // DeviceLifecycle ENABLED serves requests. DISABLED and RETIRED both refuse every device-side request alike; RETIRED additionally says the machine is out of service, and it is the only state a bound device can reach instead of being deleted.
 type DeviceLifecycle string
 
 // DeviceModel defines model for DeviceModel.
 type DeviceModel struct {
+	// Builtin Built-in models are read-only seeds and cannot be edited or deleted.
+	Builtin  bool                     `json:"builtin"`
 	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
 
-	// Code Built-in model code, for example S6.
+	// Code Model code, for example S6 for the built-in retail machine.
 	Code string `json:"code"`
 
-	// Name Pre-translated i18n key for the model name, not customer data.
+	// GroupId Owning group for a custom model; null for built-in seeds.
+	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+
+	// Name Pre-translated i18n key for a built-in model, customer-entered text for a
+	// custom model. builtin tells the console which one it is.
 	Name string `json:"name"`
 }
 
@@ -1078,6 +1214,18 @@ type DeviceModelCabinetSpec struct {
 
 	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
 	SlotType SlotType `json:"slotType"`
+
+	// TemplateId Optional source cabinet template, kept only for traceability.
+	TemplateId *openapi_types.UUID `json:"templateId,omitempty"`
+}
+
+// DeviceModelEnvelope defines model for DeviceModelEnvelope.
+type DeviceModelEnvelope struct {
+	Data DeviceModel `json:"data"`
+	Ok   bool        `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
 }
 
 // DeviceModelPage defines model for DeviceModelPage.
@@ -2008,6 +2156,33 @@ type UpdateCabinetRequest struct {
 	SaleEnabled bool `json:"saleEnabled"`
 }
 
+// UpdateCabinetTemplateRequest defines model for UpdateCabinetTemplateRequest.
+type UpdateCabinetTemplateRequest struct {
+	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
+	CabinetKind *CabinetKind `json:"cabinetKind,omitempty"`
+	Cols        *int         `json:"cols,omitempty"`
+	Name        *string      `json:"name,omitempty"`
+	Rows        *int         `json:"rows,omitempty"`
+
+	// SlotType The delivery action a slot performs at sale time. Physical types drive a real mechanism and must be specified explicitly; virtual types never drive a lane. DEVICE_DECIDED leaves the choice to the device based on its model or the product's attributes, which is the default for virtual slots and needs no configuration from the customer.
+	SlotType *SlotType `json:"slotType,omitempty"`
+}
+
+// UpdateDeviceLayoutRequest defines model for UpdateDeviceLayoutRequest.
+type UpdateDeviceLayoutRequest struct {
+	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
+
+	// ModelCode Optional model to record on the device when applying a whole model. Omitted
+	// leaves the device's model label unchanged (custom cabinet combination).
+	ModelCode *string `json:"modelCode,omitempty"`
+}
+
+// UpdateDeviceModelRequest defines model for UpdateDeviceModelRequest.
+type UpdateDeviceModelRequest struct {
+	Cabinets *[]DeviceModelCabinetSpec `json:"cabinets,omitempty"`
+	Name     *string                   `json:"name,omitempty"`
+}
+
 // UpdateDeviceRequest defines model for UpdateDeviceRequest.
 type UpdateDeviceRequest struct {
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
@@ -2140,6 +2315,9 @@ type DeviceId = openapi_types.UUID
 
 // GroupId defines model for GroupId.
 type GroupId = openapi_types.UUID
+
+// ModelCode defines model for ModelCode.
+type ModelCode = string
 
 // ProductId defines model for ProductId.
 type ProductId = openapi_types.UUID
@@ -2340,8 +2518,20 @@ type UpdateProfileJSONRequestBody = UpdateProfileRequest
 // ChangeOwnPasswordJSONRequestBody defines body for ChangeOwnPassword for application/json ContentType.
 type ChangeOwnPasswordJSONRequestBody = ChangePasswordRequest
 
+// CreateCabinetTemplateJSONRequestBody defines body for CreateCabinetTemplate for application/json ContentType.
+type CreateCabinetTemplateJSONRequestBody = CreateCabinetTemplateRequest
+
+// UpdateCabinetTemplateJSONRequestBody defines body for UpdateCabinetTemplate for application/json ContentType.
+type UpdateCabinetTemplateJSONRequestBody = UpdateCabinetTemplateRequest
+
 // UnbindDeviceJSONRequestBody defines body for UnbindDevice for application/json ContentType.
 type UnbindDeviceJSONRequestBody = DeviceUnbindRequest
+
+// CreateDeviceModelJSONRequestBody defines body for CreateDeviceModel for application/json ContentType.
+type CreateDeviceModelJSONRequestBody = CreateDeviceModelRequest
+
+// UpdateDeviceModelJSONRequestBody defines body for UpdateDeviceModel for application/json ContentType.
+type UpdateDeviceModelJSONRequestBody = UpdateDeviceModelRequest
 
 // CreateDeviceJSONRequestBody defines body for CreateDevice for application/json ContentType.
 type CreateDeviceJSONRequestBody = CreateDeviceRequest
@@ -2354,6 +2544,9 @@ type UpdateDeviceJSONRequestBody = UpdateDeviceRequest
 
 // UpdateCabinetJSONRequestBody defines body for UpdateCabinet for application/json ContentType.
 type UpdateCabinetJSONRequestBody = UpdateCabinetRequest
+
+// UpdateDeviceLayoutJSONRequestBody defines body for UpdateDeviceLayout for application/json ContentType.
+type UpdateDeviceLayoutJSONRequestBody = UpdateDeviceLayoutRequest
 
 // UpdateSlotJSONRequestBody defines body for UpdateSlot for application/json ContentType.
 type UpdateSlotJSONRequestBody = UpdateSlotRequest
@@ -2716,6 +2909,61 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/v1/auth/me/password (the `ChangeOwnPassword` operationId).
 	ChangeOwnPassword(ctx context.Context, body ChangeOwnPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListCabinetTemplates List built-in and visible customer cabinet templates
+	//
+	// A cabinet template is one reusable shelf specification: physical or virtual,
+	// rows by columns, and the drive or delivery type of every slot in it. Built-in
+	// templates are read-only seeds; customer templates belong to a group and are
+	// visible inside that group's subtree. Device models combine these templates
+	// into a full machine layout.
+	//
+	// Corresponds with GET /api/v1/cabinet-templates (the `ListCabinetTemplates` operationId).
+	ListCabinetTemplates(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCabinetTemplateWithBody Create a customer cabinet template
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+	CreateCabinetTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCabinetTemplate Create a customer cabinet template
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+	CreateCabinetTemplate(ctx context.Context, body CreateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteCabinetTemplate Delete a customer cabinet template
+	//
+	// A template referenced by any device model cannot be deleted. Built-in
+	// templates are protected.
+	//
+	// Corresponds with DELETE /api/v1/cabinet-templates/{templateId} (the `DeleteCabinetTemplate` operationId).
+	DeleteCabinetTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCabinetTemplateWithBody Update a customer cabinet template
+	//
+	// Built-in templates are protected. Editing a template never rewrites a device
+	// model or a delivered machine, because both keep a materialised copy of the
+	// specification at the moment they were made.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+	UpdateCabinetTemplateWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCabinetTemplate Update a customer cabinet template
+	//
+	// Built-in templates are protected. Editing a template never rewrites a device
+	// model or a delivered machine, because both keep a materialised copy of the
+	// specification at the moment they were made.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+	UpdateCabinetTemplate(ctx context.Context, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// BindDevice Claim a device number, once, and receive its credential
 	//
 	// The first thing a machine does after an operator types its number in. The
@@ -2797,6 +3045,55 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
 	ListDeviceModels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDeviceModelWithBody Create a customer device model from cabinet specifications
+	//
+	// A model stores a materialised copy of every cabinet specification it is built
+	// from, so editing a cabinet template later never changes an existing model or
+	// a delivered machine.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+	CreateDeviceModelWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDeviceModel Create a customer device model from cabinet specifications
+	//
+	// A model stores a materialised copy of every cabinet specification it is built
+	// from, so editing a cabinet template later never changes an existing model or
+	// a delivered machine.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+	CreateDeviceModel(ctx context.Context, body CreateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDeviceModel Delete a customer device model
+	//
+	// A model used by any device cannot be deleted. Built-in models are protected.
+	//
+	// Corresponds with DELETE /api/v1/device-models/{modelCode} (the `DeleteDeviceModel` operationId).
+	DeleteDeviceModel(ctx context.Context, modelCode ModelCode, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDeviceModelWithBody Update a customer device model
+	//
+	// Built-in models are protected. Editing a model never rewrites delivered
+	// machines; they hold their own materialised cabinets and slots.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+	UpdateDeviceModelWithBody(ctx context.Context, modelCode ModelCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDeviceModel Update a customer device model
+	//
+	// Built-in models are protected. Editing a model never rewrites delivered
+	// machines; they hold their own materialised cabinets and slots.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+	UpdateDeviceModel(ctx context.Context, modelCode ModelCode, body UpdateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListDevices List devices inside the visible subtree
 	//
@@ -2935,6 +3232,36 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
 	UpdateCabinet(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDeviceLayoutWithBody Reconfigure a delivered device's cabinets and slots in place
+	//
+	// Replaces a device's cabinet combination from a list of cabinet specifications,
+	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+	// keep their id, product and sale state. A slot whose type changes keeps its id
+	// but loses its product if the fulfillment kind no longer matches; a slot whose
+	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// never touches the device's code, serial number, store binding, connection
+	// admission or the store/device sale flags.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+	UpdateDeviceLayoutWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDeviceLayout Reconfigure a delivered device's cabinets and slots in place
+	//
+	// Replaces a device's cabinet combination from a list of cabinet specifications,
+	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+	// keep their id, product and sale state. A slot whose type changes keeps its id
+	// but loses its product if the fulfillment kind no longer matches; a slot whose
+	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// never touches the device's code, serial number, store binding, connection
+	// admission or the store/device sale flags.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+	UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	//
@@ -4104,6 +4431,121 @@ func (c *Client) ChangeOwnPassword(ctx context.Context, body ChangeOwnPasswordJS
 	return c.Client.Do(req)
 }
 
+// ListCabinetTemplates List built-in and visible customer cabinet templates
+//
+// A cabinet template is one reusable shelf specification: physical or virtual,
+// rows by columns, and the drive or delivery type of every slot in it. Built-in
+// templates are read-only seeds; customer templates belong to a group and are
+// visible inside that group's subtree. Device models combine these templates
+// into a full machine layout.
+//
+// Corresponds with GET /api/v1/cabinet-templates (the `ListCabinetTemplates` operationId).
+func (c *Client) ListCabinetTemplates(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCabinetTemplatesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateCabinetTemplateWithBody Create a customer cabinet template
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+func (c *Client) CreateCabinetTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateCabinetTemplateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateCabinetTemplate Create a customer cabinet template
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+func (c *Client) CreateCabinetTemplate(ctx context.Context, body CreateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateCabinetTemplateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteCabinetTemplate Delete a customer cabinet template
+//
+// A template referenced by any device model cannot be deleted. Built-in
+// templates are protected.
+//
+// Corresponds with DELETE /api/v1/cabinet-templates/{templateId} (the `DeleteCabinetTemplate` operationId).
+func (c *Client) DeleteCabinetTemplate(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteCabinetTemplateRequest(c.Server, templateId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateCabinetTemplateWithBody Update a customer cabinet template
+//
+// Built-in templates are protected. Editing a template never rewrites a device
+// model or a delivered machine, because both keep a materialised copy of the
+// specification at the moment they were made.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+func (c *Client) UpdateCabinetTemplateWithBody(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCabinetTemplateRequestWithBody(c.Server, templateId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateCabinetTemplate Update a customer cabinet template
+//
+// Built-in templates are protected. Editing a template never rewrites a device
+// model or a delivered machine, because both keep a materialised copy of the
+// specification at the moment they were made.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+func (c *Client) UpdateCabinetTemplate(ctx context.Context, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCabinetTemplateRequest(c.Server, templateId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // BindDevice Claim a device number, once, and receive its credential
 //
 // The first thing a machine does after an operator types its number in. The
@@ -4226,6 +4668,105 @@ func (c *Client) UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestB
 // Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
 func (c *Client) ListDeviceModels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListDeviceModelsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateDeviceModelWithBody Create a customer device model from cabinet specifications
+//
+// A model stores a materialised copy of every cabinet specification it is built
+// from, so editing a cabinet template later never changes an existing model or
+// a delivered machine.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+func (c *Client) CreateDeviceModelWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDeviceModelRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateDeviceModel Create a customer device model from cabinet specifications
+//
+// A model stores a materialised copy of every cabinet specification it is built
+// from, so editing a cabinet template later never changes an existing model or
+// a delivered machine.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+func (c *Client) CreateDeviceModel(ctx context.Context, body CreateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDeviceModelRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteDeviceModel Delete a customer device model
+//
+// A model used by any device cannot be deleted. Built-in models are protected.
+//
+// Corresponds with DELETE /api/v1/device-models/{modelCode} (the `DeleteDeviceModel` operationId).
+func (c *Client) DeleteDeviceModel(ctx context.Context, modelCode ModelCode, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDeviceModelRequest(c.Server, modelCode)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDeviceModelWithBody Update a customer device model
+//
+// Built-in models are protected. Editing a model never rewrites delivered
+// machines; they hold their own materialised cabinets and slots.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+func (c *Client) UpdateDeviceModelWithBody(ctx context.Context, modelCode ModelCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDeviceModelRequestWithBody(c.Server, modelCode, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDeviceModel Update a customer device model
+//
+// Built-in models are protected. Editing a model never rewrites delivered
+// machines; they hold their own materialised cabinets and slots.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+func (c *Client) UpdateDeviceModel(ctx context.Context, modelCode ModelCode, body UpdateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDeviceModelRequest(c.Server, modelCode, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4504,6 +5045,56 @@ func (c *Client) UpdateCabinetWithBody(ctx context.Context, deviceId DeviceId, c
 // Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
 func (c *Client) UpdateCabinet(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateCabinetRequest(c.Server, deviceId, cabinetId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDeviceLayoutWithBody Reconfigure a delivered device's cabinets and slots in place
+//
+// Replaces a device's cabinet combination from a list of cabinet specifications,
+// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+// keep their id, product and sale state. A slot whose type changes keeps its id
+// but loses its product if the fulfillment kind no longer matches; a slot whose
+// coordinate disappears is deleted. Everything runs in one transaction. This
+// never touches the device's code, serial number, store binding, connection
+// admission or the store/device sale flags.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+func (c *Client) UpdateDeviceLayoutWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDeviceLayoutRequestWithBody(c.Server, deviceId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDeviceLayout Reconfigure a delivered device's cabinets and slots in place
+//
+// Replaces a device's cabinet combination from a list of cabinet specifications,
+// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+// keep their id, product and sale state. A slot whose type changes keeps its id
+// but loses its product if the fulfillment kind no longer matches; a slot whose
+// coordinate disappears is deleted. Everything runs in one transaction. This
+// never touches the device's code, serial number, store binding, connection
+// admission or the store/device sale flags.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+func (c *Client) UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDeviceLayoutRequest(c.Server, deviceId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6741,6 +7332,154 @@ func NewChangeOwnPasswordRequestWithBody(server string, contentType string, body
 	return req, nil
 }
 
+// NewListCabinetTemplatesRequest constructs an http.Request for the ListCabinetTemplates method
+func NewListCabinetTemplatesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/cabinet-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateCabinetTemplateRequest calls the generic CreateCabinetTemplate builder with application/json body
+func NewCreateCabinetTemplateRequest(server string, body CreateCabinetTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateCabinetTemplateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateCabinetTemplateRequestWithBody constructs an http.Request for the CreateCabinetTemplate method, with any body, and a specified content type
+func NewCreateCabinetTemplateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/cabinet-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteCabinetTemplateRequest constructs an http.Request for the DeleteCabinetTemplate method
+func NewDeleteCabinetTemplateRequest(server string, templateId TemplateId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/cabinet-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateCabinetTemplateRequest calls the generic UpdateCabinetTemplate builder with application/json body
+func NewUpdateCabinetTemplateRequest(server string, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateCabinetTemplateRequestWithBody(server, templateId, "application/json", bodyReader)
+}
+
+// NewUpdateCabinetTemplateRequestWithBody constructs an http.Request for the UpdateCabinetTemplate method, with any body, and a specified content type
+func NewUpdateCabinetTemplateRequestWithBody(server string, templateId TemplateId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "templateId", templateId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/cabinet-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewBindDeviceRequest constructs an http.Request for the BindDevice method
 func NewBindDeviceRequest(server string) (*http.Request, error) {
 	var err error
@@ -6858,6 +7597,127 @@ func NewListDeviceModelsRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewCreateDeviceModelRequest calls the generic CreateDeviceModel builder with application/json body
+func NewCreateDeviceModelRequest(server string, body CreateDeviceModelJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateDeviceModelRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateDeviceModelRequestWithBody constructs an http.Request for the CreateDeviceModel method, with any body, and a specified content type
+func NewCreateDeviceModelRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-models")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteDeviceModelRequest constructs an http.Request for the DeleteDeviceModel method
+func NewDeleteDeviceModelRequest(server string, modelCode ModelCode) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "modelCode", modelCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-models/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateDeviceModelRequest calls the generic UpdateDeviceModel builder with application/json body
+func NewUpdateDeviceModelRequest(server string, modelCode ModelCode, body UpdateDeviceModelJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDeviceModelRequestWithBody(server, modelCode, "application/json", bodyReader)
+}
+
+// NewUpdateDeviceModelRequestWithBody constructs an http.Request for the UpdateDeviceModel method, with any body, and a specified content type
+func NewUpdateDeviceModelRequestWithBody(server string, modelCode ModelCode, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "modelCode", modelCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-models/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -7369,6 +8229,53 @@ func NewUpdateCabinetRequestWithBody(server string, deviceId DeviceId, cabinetId
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpdateDeviceLayoutRequest calls the generic UpdateDeviceLayout builder with application/json body
+func NewUpdateDeviceLayoutRequest(server string, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDeviceLayoutRequestWithBody(server, deviceId, "application/json", bodyReader)
+}
+
+// NewUpdateDeviceLayoutRequestWithBody constructs an http.Request for the UpdateDeviceLayout method, with any body, and a specified content type
+func NewUpdateDeviceLayoutRequestWithBody(server string, deviceId DeviceId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deviceId", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/devices/%s/layout", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -10034,6 +10941,65 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/auth/me/password (the `ChangeOwnPassword` operationId).
 	ChangeOwnPasswordWithResponse(ctx context.Context, body ChangeOwnPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*ChangeOwnPasswordResponse, error)
 
+	// ListCabinetTemplatesWithResponse List built-in and visible customer cabinet templates
+	//
+	// A cabinet template is one reusable shelf specification: physical or virtual,
+	// rows by columns, and the drive or delivery type of every slot in it. Built-in
+	// templates are read-only seeds; customer templates belong to a group and are
+	// visible inside that group's subtree. Device models combine these templates
+	// into a full machine layout.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/cabinet-templates (the `ListCabinetTemplates` operationId).
+	ListCabinetTemplatesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCabinetTemplatesResponse, error)
+
+	// CreateCabinetTemplateWithBodyWithResponse Create a customer cabinet template
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+	CreateCabinetTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateCabinetTemplateResponse, error)
+
+	// CreateCabinetTemplateWithResponse Create a customer cabinet template
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+	CreateCabinetTemplateWithResponse(ctx context.Context, body CreateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCabinetTemplateResponse, error)
+
+	// DeleteCabinetTemplateWithResponse Delete a customer cabinet template
+	//
+	// A template referenced by any device model cannot be deleted. Built-in
+	// templates are protected.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/cabinet-templates/{templateId} (the `DeleteCabinetTemplate` operationId).
+	DeleteCabinetTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*DeleteCabinetTemplateResponse, error)
+
+	// UpdateCabinetTemplateWithBodyWithResponse Update a customer cabinet template
+	//
+	// Built-in templates are protected. Editing a template never rewrites a device
+	// model or a delivered machine, because both keep a materialised copy of the
+	// specification at the moment they were made.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+	UpdateCabinetTemplateWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCabinetTemplateResponse, error)
+
+	// UpdateCabinetTemplateWithResponse Update a customer cabinet template
+	//
+	// Built-in templates are protected. Editing a template never rewrites a device
+	// model or a delivered machine, because both keep a materialised copy of the
+	// specification at the moment they were made.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+	UpdateCabinetTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCabinetTemplateResponse, error)
+
 	// BindDeviceWithResponse Claim a device number, once, and receive its credential
 	//
 	// The first thing a machine does after an operator types its number in. The
@@ -10121,6 +11087,57 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/device-models (the `ListDeviceModels` operationId).
 	ListDeviceModelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListDeviceModelsResponse, error)
+
+	// CreateDeviceModelWithBodyWithResponse Create a customer device model from cabinet specifications
+	//
+	// A model stores a materialised copy of every cabinet specification it is built
+	// from, so editing a cabinet template later never changes an existing model or
+	// a delivered machine.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+	CreateDeviceModelWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDeviceModelResponse, error)
+
+	// CreateDeviceModelWithResponse Create a customer device model from cabinet specifications
+	//
+	// A model stores a materialised copy of every cabinet specification it is built
+	// from, so editing a cabinet template later never changes an existing model or
+	// a delivered machine.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+	CreateDeviceModelWithResponse(ctx context.Context, body CreateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDeviceModelResponse, error)
+
+	// DeleteDeviceModelWithResponse Delete a customer device model
+	//
+	// A model used by any device cannot be deleted. Built-in models are protected.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/device-models/{modelCode} (the `DeleteDeviceModel` operationId).
+	DeleteDeviceModelWithResponse(ctx context.Context, modelCode ModelCode, reqEditors ...RequestEditorFn) (*DeleteDeviceModelResponse, error)
+
+	// UpdateDeviceModelWithBodyWithResponse Update a customer device model
+	//
+	// Built-in models are protected. Editing a model never rewrites delivered
+	// machines; they hold their own materialised cabinets and slots.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+	UpdateDeviceModelWithBodyWithResponse(ctx context.Context, modelCode ModelCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDeviceModelResponse, error)
+
+	// UpdateDeviceModelWithResponse Update a customer device model
+	//
+	// Built-in models are protected. Editing a model never rewrites delivered
+	// machines; they hold their own materialised cabinets and slots.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+	UpdateDeviceModelWithResponse(ctx context.Context, modelCode ModelCode, body UpdateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceModelResponse, error)
 
 	// ListDevicesWithResponse List devices inside the visible subtree
 	//
@@ -10271,6 +11288,36 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId} (the `UpdateCabinet` operationId).
 	UpdateCabinetWithResponse(ctx context.Context, deviceId DeviceId, cabinetId CabinetId, body UpdateCabinetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCabinetResponse, error)
+
+	// UpdateDeviceLayoutWithBodyWithResponse Reconfigure a delivered device's cabinets and slots in place
+	//
+	// Replaces a device's cabinet combination from a list of cabinet specifications,
+	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+	// keep their id, product and sale state. A slot whose type changes keeps its id
+	// but loses its product if the fulfillment kind no longer matches; a slot whose
+	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// never touches the device's code, serial number, store binding, connection
+	// admission or the store/device sale flags.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+	UpdateDeviceLayoutWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDeviceLayoutResponse, error)
+
+	// UpdateDeviceLayoutWithResponse Reconfigure a delivered device's cabinets and slots in place
+	//
+	// Replaces a device's cabinet combination from a list of cabinet specifications,
+	// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+	// keep their id, product and sale state. A slot whose type changes keeps its id
+	// but loses its product if the fulfillment kind no longer matches; a slot whose
+	// coordinate disappears is deleted. Everything runs in one transaction. This
+	// never touches the device's code, serial number, store binding, connection
+	// admission or the store/device sale flags.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+	UpdateDeviceLayoutWithResponse(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceLayoutResponse, error)
 
 	// ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
 	//
@@ -11769,6 +12816,198 @@ func (r ChangeOwnPasswordResponse) ContentType() string {
 	return ""
 }
 
+type ListCabinetTemplatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CabinetTemplatePageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListCabinetTemplatesResponse) GetJSON200() *CabinetTemplatePageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListCabinetTemplatesResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListCabinetTemplatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCabinetTemplatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCabinetTemplatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListCabinetTemplatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateCabinetTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CabinetTemplateEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateCabinetTemplateResponse) GetJSON200() *CabinetTemplateEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateCabinetTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateCabinetTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateCabinetTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateCabinetTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateCabinetTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteCabinetTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteCabinetTemplateResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteCabinetTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteCabinetTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteCabinetTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteCabinetTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteCabinetTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateCabinetTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CabinetTemplateEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateCabinetTemplateResponse) GetJSON200() *CabinetTemplateEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateCabinetTemplateResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateCabinetTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateCabinetTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateCabinetTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateCabinetTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type BindDeviceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11955,6 +13194,150 @@ func (r ListDeviceModelsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListDeviceModelsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateDeviceModelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceModelEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateDeviceModelResponse) GetJSON200() *DeviceModelEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateDeviceModelResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateDeviceModelResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateDeviceModelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateDeviceModelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateDeviceModelResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteDeviceModelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteDeviceModelResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DeleteDeviceModelResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteDeviceModelResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteDeviceModelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteDeviceModelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteDeviceModelResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDeviceModelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceModelEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateDeviceModelResponse) GetJSON200() *DeviceModelEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateDeviceModelResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateDeviceModelResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDeviceModelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDeviceModelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDeviceModelResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -12435,6 +13818,54 @@ func (r UpdateCabinetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateCabinetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDeviceLayoutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceLayoutEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateDeviceLayoutResponse) GetJSON200() *DeviceLayoutEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateDeviceLayoutResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateDeviceLayoutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDeviceLayoutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDeviceLayoutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDeviceLayoutResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -15303,6 +16734,101 @@ func (c *ClientWithResponses) ChangeOwnPasswordWithResponse(ctx context.Context,
 	return ParseChangeOwnPasswordResponse(rsp)
 }
 
+// ListCabinetTemplatesWithResponse List built-in and visible customer cabinet templates
+//
+// A cabinet template is one reusable shelf specification: physical or virtual,
+// rows by columns, and the drive or delivery type of every slot in it. Built-in
+// templates are read-only seeds; customer templates belong to a group and are
+// visible inside that group's subtree. Device models combine these templates
+// into a full machine layout.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/cabinet-templates (the `ListCabinetTemplates` operationId).
+func (c *ClientWithResponses) ListCabinetTemplatesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCabinetTemplatesResponse, error) {
+	rsp, err := c.ListCabinetTemplates(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCabinetTemplatesResponse(rsp)
+}
+
+// CreateCabinetTemplateWithBodyWithResponse Create a customer cabinet template
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+func (c *ClientWithResponses) CreateCabinetTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateCabinetTemplateResponse, error) {
+	rsp, err := c.CreateCabinetTemplateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateCabinetTemplateResponse(rsp)
+}
+
+// CreateCabinetTemplateWithResponse Create a customer cabinet template
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/cabinet-templates (the `CreateCabinetTemplate` operationId).
+func (c *ClientWithResponses) CreateCabinetTemplateWithResponse(ctx context.Context, body CreateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCabinetTemplateResponse, error) {
+	rsp, err := c.CreateCabinetTemplate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateCabinetTemplateResponse(rsp)
+}
+
+// DeleteCabinetTemplateWithResponse Delete a customer cabinet template
+//
+// A template referenced by any device model cannot be deleted. Built-in
+// templates are protected.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/cabinet-templates/{templateId} (the `DeleteCabinetTemplate` operationId).
+func (c *ClientWithResponses) DeleteCabinetTemplateWithResponse(ctx context.Context, templateId TemplateId, reqEditors ...RequestEditorFn) (*DeleteCabinetTemplateResponse, error) {
+	rsp, err := c.DeleteCabinetTemplate(ctx, templateId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteCabinetTemplateResponse(rsp)
+}
+
+// UpdateCabinetTemplateWithBodyWithResponse Update a customer cabinet template
+//
+// Built-in templates are protected. Editing a template never rewrites a device
+// model or a delivered machine, because both keep a materialised copy of the
+// specification at the moment they were made.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+func (c *ClientWithResponses) UpdateCabinetTemplateWithBodyWithResponse(ctx context.Context, templateId TemplateId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCabinetTemplateResponse, error) {
+	rsp, err := c.UpdateCabinetTemplateWithBody(ctx, templateId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateCabinetTemplateResponse(rsp)
+}
+
+// UpdateCabinetTemplateWithResponse Update a customer cabinet template
+//
+// Built-in templates are protected. Editing a template never rewrites a device
+// model or a delivered machine, because both keep a materialised copy of the
+// specification at the moment they were made.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
+func (c *ClientWithResponses) UpdateCabinetTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCabinetTemplateResponse, error) {
+	rsp, err := c.UpdateCabinetTemplate(ctx, templateId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateCabinetTemplateResponse(rsp)
+}
+
 // BindDeviceWithResponse Claim a device number, once, and receive its credential
 //
 // The first thing a machine does after an operator types its number in. The
@@ -15419,6 +16945,87 @@ func (c *ClientWithResponses) ListDeviceModelsWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseListDeviceModelsResponse(rsp)
+}
+
+// CreateDeviceModelWithBodyWithResponse Create a customer device model from cabinet specifications
+//
+// A model stores a materialised copy of every cabinet specification it is built
+// from, so editing a cabinet template later never changes an existing model or
+// a delivered machine.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+func (c *ClientWithResponses) CreateDeviceModelWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDeviceModelResponse, error) {
+	rsp, err := c.CreateDeviceModelWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDeviceModelResponse(rsp)
+}
+
+// CreateDeviceModelWithResponse Create a customer device model from cabinet specifications
+//
+// A model stores a materialised copy of every cabinet specification it is built
+// from, so editing a cabinet template later never changes an existing model or
+// a delivered machine.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-models (the `CreateDeviceModel` operationId).
+func (c *ClientWithResponses) CreateDeviceModelWithResponse(ctx context.Context, body CreateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDeviceModelResponse, error) {
+	rsp, err := c.CreateDeviceModel(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDeviceModelResponse(rsp)
+}
+
+// DeleteDeviceModelWithResponse Delete a customer device model
+//
+// A model used by any device cannot be deleted. Built-in models are protected.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/device-models/{modelCode} (the `DeleteDeviceModel` operationId).
+func (c *ClientWithResponses) DeleteDeviceModelWithResponse(ctx context.Context, modelCode ModelCode, reqEditors ...RequestEditorFn) (*DeleteDeviceModelResponse, error) {
+	rsp, err := c.DeleteDeviceModel(ctx, modelCode, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDeviceModelResponse(rsp)
+}
+
+// UpdateDeviceModelWithBodyWithResponse Update a customer device model
+//
+// Built-in models are protected. Editing a model never rewrites delivered
+// machines; they hold their own materialised cabinets and slots.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+func (c *ClientWithResponses) UpdateDeviceModelWithBodyWithResponse(ctx context.Context, modelCode ModelCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDeviceModelResponse, error) {
+	rsp, err := c.UpdateDeviceModelWithBody(ctx, modelCode, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDeviceModelResponse(rsp)
+}
+
+// UpdateDeviceModelWithResponse Update a customer device model
+//
+// Built-in models are protected. Editing a model never rewrites delivered
+// machines; they hold their own materialised cabinets and slots.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/device-models/{modelCode} (the `UpdateDeviceModel` operationId).
+func (c *ClientWithResponses) UpdateDeviceModelWithResponse(ctx context.Context, modelCode ModelCode, body UpdateDeviceModelJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceModelResponse, error) {
+	rsp, err := c.UpdateDeviceModel(ctx, modelCode, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDeviceModelResponse(rsp)
 }
 
 // ListDevicesWithResponse List devices inside the visible subtree
@@ -15653,6 +17260,48 @@ func (c *ClientWithResponses) UpdateCabinetWithResponse(ctx context.Context, dev
 		return nil, err
 	}
 	return ParseUpdateCabinetResponse(rsp)
+}
+
+// UpdateDeviceLayoutWithBodyWithResponse Reconfigure a delivered device's cabinets and slots in place
+//
+// Replaces a device's cabinet combination from a list of cabinet specifications,
+// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+// keep their id, product and sale state. A slot whose type changes keeps its id
+// but loses its product if the fulfillment kind no longer matches; a slot whose
+// coordinate disappears is deleted. Everything runs in one transaction. This
+// never touches the device's code, serial number, store binding, connection
+// admission or the store/device sale flags.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+func (c *ClientWithResponses) UpdateDeviceLayoutWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDeviceLayoutResponse, error) {
+	rsp, err := c.UpdateDeviceLayoutWithBody(ctx, deviceId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDeviceLayoutResponse(rsp)
+}
+
+// UpdateDeviceLayoutWithResponse Reconfigure a delivered device's cabinets and slots in place
+//
+// Replaces a device's cabinet combination from a list of cabinet specifications,
+// aligning old and new rows by (cabinetNo, rowNo, colNo) so that unchanged slots
+// keep their id, product and sale state. A slot whose type changes keeps its id
+// but loses its product if the fulfillment kind no longer matches; a slot whose
+// coordinate disappears is deleted. Everything runs in one transaction. This
+// never touches the device's code, serial number, store binding, connection
+// admission or the store/device sale flags.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
+func (c *ClientWithResponses) UpdateDeviceLayoutWithResponse(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceLayoutResponse, error) {
+	rsp, err := c.UpdateDeviceLayout(ctx, deviceId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDeviceLayoutResponse(rsp)
 }
 
 // ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
@@ -17364,6 +19013,138 @@ func ParseChangeOwnPasswordResponse(rsp *http.Response) (*ChangeOwnPasswordRespo
 	return response, nil
 }
 
+// ParseListCabinetTemplatesResponse parses an HTTP response from a ListCabinetTemplatesWithResponse call
+func ParseListCabinetTemplatesResponse(rsp *http.Response) (*ListCabinetTemplatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCabinetTemplatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CabinetTemplatePageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateCabinetTemplateResponse parses an HTTP response from a CreateCabinetTemplateWithResponse call
+func ParseCreateCabinetTemplateResponse(rsp *http.Response) (*CreateCabinetTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateCabinetTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CabinetTemplateEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteCabinetTemplateResponse parses an HTTP response from a DeleteCabinetTemplateWithResponse call
+func ParseDeleteCabinetTemplateResponse(rsp *http.Response) (*DeleteCabinetTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteCabinetTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateCabinetTemplateResponse parses an HTTP response from a UpdateCabinetTemplateWithResponse call
+func ParseUpdateCabinetTemplateResponse(rsp *http.Response) (*UpdateCabinetTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateCabinetTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CabinetTemplateEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseBindDeviceResponse parses an HTTP response from a BindDeviceWithResponse call
 func ParseBindDeviceResponse(rsp *http.Response) (*BindDeviceResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -17479,6 +19260,105 @@ func ParseListDeviceModelsResponse(rsp *http.Response) (*ListDeviceModelsRespons
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DeviceModelPageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateDeviceModelResponse parses an HTTP response from a CreateDeviceModelWithResponse call
+func ParseCreateDeviceModelResponse(rsp *http.Response) (*CreateDeviceModelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateDeviceModelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceModelEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteDeviceModelResponse parses an HTTP response from a DeleteDeviceModelWithResponse call
+func ParseDeleteDeviceModelResponse(rsp *http.Response) (*DeleteDeviceModelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteDeviceModelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDeviceModelResponse parses an HTTP response from a UpdateDeviceModelWithResponse call
+func ParseUpdateDeviceModelResponse(rsp *http.Response) (*UpdateDeviceModelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDeviceModelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceModelEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -17809,6 +19689,39 @@ func ParseUpdateCabinetResponse(rsp *http.Response) (*UpdateCabinetResponse, err
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest CabinetEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDeviceLayoutResponse parses an HTTP response from a UpdateDeviceLayoutWithResponse call
+func ParseUpdateDeviceLayoutResponse(rsp *http.Response) (*UpdateDeviceLayoutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDeviceLayoutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceLayoutEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -19582,6 +21495,18 @@ type ServerInterface interface {
 	// ChangeOwnPassword Change the caller's own password
 	// (PUT /api/v1/auth/me/password)
 	ChangeOwnPassword(w http.ResponseWriter, r *http.Request)
+	// ListCabinetTemplates List built-in and visible customer cabinet templates
+	// (GET /api/v1/cabinet-templates)
+	ListCabinetTemplates(w http.ResponseWriter, r *http.Request)
+	// CreateCabinetTemplate Create a customer cabinet template
+	// (POST /api/v1/cabinet-templates)
+	CreateCabinetTemplate(w http.ResponseWriter, r *http.Request)
+	// DeleteCabinetTemplate Delete a customer cabinet template
+	// (DELETE /api/v1/cabinet-templates/{templateId})
+	DeleteCabinetTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
+	// UpdateCabinetTemplate Update a customer cabinet template
+	// (PATCH /api/v1/cabinet-templates/{templateId})
+	UpdateCabinetTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
 	// BindDevice Claim a device number, once, and receive its credential
 	// (POST /api/v1/device-api/bind)
 	BindDevice(w http.ResponseWriter, r *http.Request)
@@ -19594,6 +21519,15 @@ type ServerInterface interface {
 	// ListDeviceModels List built-in device models and their cabinet specifications
 	// (GET /api/v1/device-models)
 	ListDeviceModels(w http.ResponseWriter, r *http.Request)
+	// CreateDeviceModel Create a customer device model from cabinet specifications
+	// (POST /api/v1/device-models)
+	CreateDeviceModel(w http.ResponseWriter, r *http.Request)
+	// DeleteDeviceModel Delete a customer device model
+	// (DELETE /api/v1/device-models/{modelCode})
+	DeleteDeviceModel(w http.ResponseWriter, r *http.Request, modelCode ModelCode)
+	// UpdateDeviceModel Update a customer device model
+	// (PATCH /api/v1/device-models/{modelCode})
+	UpdateDeviceModel(w http.ResponseWriter, r *http.Request, modelCode ModelCode)
 	// ListDevices List devices inside the visible subtree
 	// (GET /api/v1/devices)
 	ListDevices(w http.ResponseWriter, r *http.Request, params ListDevicesParams)
@@ -19624,6 +21558,9 @@ type ServerInterface interface {
 	// UpdateCabinet Toggle a cabinet's sale state
 	// (PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId})
 	UpdateCabinet(w http.ResponseWriter, r *http.Request, deviceId DeviceId, cabinetId CabinetId)
+	// UpdateDeviceLayout Reconfigure a delivered device's cabinets and slots in place
+	// (PUT /api/v1/devices/{deviceId}/layout)
+	UpdateDeviceLayout(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
 	// ResetDeviceBinding Release the binding so the machine can claim the number again
 	// (POST /api/v1/devices/{deviceId}/reset-binding)
 	ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
@@ -19876,6 +21813,30 @@ func (_ Unimplemented) ChangeOwnPassword(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListCabinetTemplates List built-in and visible customer cabinet templates
+// (GET /api/v1/cabinet-templates)
+func (_ Unimplemented) ListCabinetTemplates(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateCabinetTemplate Create a customer cabinet template
+// (POST /api/v1/cabinet-templates)
+func (_ Unimplemented) CreateCabinetTemplate(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteCabinetTemplate Delete a customer cabinet template
+// (DELETE /api/v1/cabinet-templates/{templateId})
+func (_ Unimplemented) DeleteCabinetTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateCabinetTemplate Update a customer cabinet template
+// (PATCH /api/v1/cabinet-templates/{templateId})
+func (_ Unimplemented) UpdateCabinetTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // BindDevice Claim a device number, once, and receive its credential
 // (POST /api/v1/device-api/bind)
 func (_ Unimplemented) BindDevice(w http.ResponseWriter, r *http.Request) {
@@ -19897,6 +21858,24 @@ func (_ Unimplemented) UnbindDevice(w http.ResponseWriter, r *http.Request) {
 // ListDeviceModels List built-in device models and their cabinet specifications
 // (GET /api/v1/device-models)
 func (_ Unimplemented) ListDeviceModels(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateDeviceModel Create a customer device model from cabinet specifications
+// (POST /api/v1/device-models)
+func (_ Unimplemented) CreateDeviceModel(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteDeviceModel Delete a customer device model
+// (DELETE /api/v1/device-models/{modelCode})
+func (_ Unimplemented) DeleteDeviceModel(w http.ResponseWriter, r *http.Request, modelCode ModelCode) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateDeviceModel Update a customer device model
+// (PATCH /api/v1/device-models/{modelCode})
+func (_ Unimplemented) UpdateDeviceModel(w http.ResponseWriter, r *http.Request, modelCode ModelCode) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -19957,6 +21936,12 @@ func (_ Unimplemented) GetDeviceCabinets(w http.ResponseWriter, r *http.Request,
 // UpdateCabinet Toggle a cabinet's sale state
 // (PATCH /api/v1/devices/{deviceId}/cabinets/{cabinetId})
 func (_ Unimplemented) UpdateCabinet(w http.ResponseWriter, r *http.Request, deviceId DeviceId, cabinetId CabinetId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateDeviceLayout Reconfigure a delivered device's cabinets and slots in place
+// (PUT /api/v1/devices/{deviceId}/layout)
+func (_ Unimplemented) UpdateDeviceLayout(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -20777,6 +22762,86 @@ func (siw *ServerInterfaceWrapper) ChangeOwnPassword(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// ListCabinetTemplates operation middleware
+func (siw *ServerInterfaceWrapper) ListCabinetTemplates(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCabinetTemplates(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateCabinetTemplate operation middleware
+func (siw *ServerInterfaceWrapper) CreateCabinetTemplate(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateCabinetTemplate(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteCabinetTemplate operation middleware
+func (siw *ServerInterfaceWrapper) DeleteCabinetTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteCabinetTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateCabinetTemplate operation middleware
+func (siw *ServerInterfaceWrapper) UpdateCabinetTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "templateId" -------------
+	var templateId TemplateId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", chi.URLParam(r, "templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "templateId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateCabinetTemplate(w, r, templateId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // BindDevice operation middleware
 func (siw *ServerInterfaceWrapper) BindDevice(w http.ResponseWriter, r *http.Request) {
 
@@ -20824,6 +22889,72 @@ func (siw *ServerInterfaceWrapper) ListDeviceModels(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListDeviceModels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateDeviceModel operation middleware
+func (siw *ServerInterfaceWrapper) CreateDeviceModel(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateDeviceModel(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteDeviceModel operation middleware
+func (siw *ServerInterfaceWrapper) DeleteDeviceModel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "modelCode" -------------
+	var modelCode ModelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "modelCode", chi.URLParam(r, "modelCode"), &modelCode, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "modelCode", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteDeviceModel(w, r, modelCode)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateDeviceModel operation middleware
+func (siw *ServerInterfaceWrapper) UpdateDeviceModel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "modelCode" -------------
+	var modelCode ModelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "modelCode", chi.URLParam(r, "modelCode"), &modelCode, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "modelCode", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateDeviceModel(w, r, modelCode)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -21183,6 +23314,32 @@ func (siw *ServerInterfaceWrapper) UpdateCabinet(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdateCabinet(w, r, deviceId, cabinetId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateDeviceLayout operation middleware
+func (siw *ServerInterfaceWrapper) UpdateDeviceLayout(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "deviceId" -------------
+	var deviceId DeviceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "deviceId", chi.URLParam(r, "deviceId"), &deviceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateDeviceLayout(w, r, deviceId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -22958,6 +25115,27 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/api/v1/device-models", wrapper.ListDeviceModels)
 	})
 	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/device-models", wrapper.CreateDeviceModel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/cabinet-templates", wrapper.ListCabinetTemplates)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/cabinet-templates", wrapper.CreateCabinetTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/cabinet-templates/{templateId}", wrapper.DeleteCabinetTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/cabinet-templates/{templateId}", wrapper.UpdateCabinetTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/v1/device-models/{modelCode}", wrapper.DeleteDeviceModel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/api/v1/device-models/{modelCode}", wrapper.UpdateDeviceModel)
+	})
+	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/devices/batch", wrapper.BatchCreateDevices)
 	})
 	r.Group(func(r chi.Router) {
@@ -22968,6 +25146,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/api/v1/devices/{deviceId}/slots/{slotId}", wrapper.UpdateSlot)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/v1/devices/{deviceId}/layout", wrapper.UpdateDeviceLayout)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/devices/{deviceId}/assortment", wrapper.GetDeviceAssortment)
