@@ -137,6 +137,24 @@ func (e DeviceLifecycle) Valid() bool {
 	}
 }
 
+// Defines values for DispenseOrder.
+const (
+	FIFO DispenseOrder = "FIFO"
+	LIFO DispenseOrder = "LIFO"
+)
+
+// Valid indicates whether the value is a known member of the DispenseOrder enum.
+func (e DispenseOrder) Valid() bool {
+	switch e {
+	case FIFO:
+		return true
+	case LIFO:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ErrorCode.
 const (
 	ACCOUNTDISABLED                 ErrorCode = "ACCOUNT_DISABLED"
@@ -851,6 +869,9 @@ type CabinetTemplate struct {
 	Code string `json:"code"`
 	Cols int    `json:"cols"`
 
+	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes.
+	DispenseOrders []DispenseOrder `json:"dispenseOrders"`
+
 	// GroupId Owning group for a custom template; null for built-in seeds.
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
 	Id      openapi_types.UUID  `json:"id"`
@@ -920,6 +941,9 @@ type CreateCabinetTemplateRequest struct {
 	// Code Stable code, letters, digits and hyphens; immutable once created.
 	Code string `json:"code"`
 	Cols int    `json:"cols"`
+
+	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes.
+	DispenseOrders []DispenseOrder `json:"dispenseOrders"`
 
 	// GroupId Owning group; omit to use the caller's own group.
 	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
@@ -1210,7 +1234,10 @@ type DeviceModelCabinetSpec struct {
 	CabinetKind CabinetKind `json:"cabinetKind"`
 	CabinetNo   int         `json:"cabinetNo"`
 	Cols        int         `json:"cols"`
-	Rows        int         `json:"rows"`
+
+	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes. Length must equal rows * cols. Only physical slots have a mechanism; virtual slots carry LIFO as a placeholder.
+	DispenseOrders []DispenseOrder `json:"dispenseOrders"`
+	Rows           int             `json:"rows"`
 
 	// SlotTypes One type per slot, row-major: row 1 left to right, then row 2, and so on. Length must equal rows * cols. This lets a single cabinet mix drive types within a layer as well as between layers.
 	SlotTypes []SlotType `json:"slotTypes"`
@@ -1299,6 +1326,9 @@ type DeviceUnbindResult struct {
 	DeviceId       openapi_types.UUID `json:"deviceId"`
 	ServerTime     time.Time          `json:"serverTime"`
 }
+
+// DispenseOrder Dispensing order of a physical slot. LIFO (last-in, first-out) is the default: the mechanism presents the front item first. FIFO dispenses the rearmost item first. Virtual slots have no mechanism and carry LIFO as a placeholder.
+type DispenseOrder string
 
 // DisplayTemplate defines model for DisplayTemplate.
 type DisplayTemplate struct {
@@ -1971,6 +2001,9 @@ type Slot struct {
 	CabinetId openapi_types.UUID `json:"cabinetId"`
 	ColNo     int                `json:"colNo"`
 
+	// DispenseOrder Dispensing order of a physical slot. LIFO (last-in, first-out) is the default: the mechanism presents the front item first. FIFO dispenses the rearmost item first. Virtual slots have no mechanism and carry LIFO as a placeholder.
+	DispenseOrder DispenseOrder `json:"dispenseOrder"`
+
 	// FulfillmentKind How a product is delivered, independent of its business category. PHYSICAL occupies a drive slot; VIRTUAL occupies a delivery slot. Stored on the product and used only to validate placement, leaving room for a future product_type with category-specific attributes.
 	FulfillmentKind *FulfillmentKind    `json:"fulfillmentKind,omitempty"`
 	Id              openapi_types.UUID  `json:"id"`
@@ -2161,8 +2194,11 @@ type UpdateCabinetTemplateRequest struct {
 	// CabinetKind Whether a cabinet holds physical drive slots or virtual delivery slots.
 	CabinetKind *CabinetKind `json:"cabinetKind,omitempty"`
 	Cols        *int         `json:"cols,omitempty"`
-	Name        *string      `json:"name,omitempty"`
-	Rows        *int         `json:"rows,omitempty"`
+
+	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes.
+	DispenseOrders *[]DispenseOrder `json:"dispenseOrders,omitempty"`
+	Name           *string          `json:"name,omitempty"`
+	Rows           *int             `json:"rows,omitempty"`
 
 	// SlotTypes One type per slot in row-major order; length equals rows * cols.
 	SlotTypes *[]SlotType `json:"slotTypes,omitempty"`

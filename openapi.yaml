@@ -3627,9 +3627,20 @@ components:
         SHOW_PICKUP_URL: Virtual slot; display a pickup URL.
         DIRECT_GRANT: Virtual slot; grant the entitlement directly.
 
+    DispenseOrder:
+      type: string
+      enum: [FIFO, LIFO]
+      description: >-
+        Dispensing order of a physical slot. LIFO (last-in, first-out) is the default:
+        the mechanism presents the front item first. FIFO dispenses the rearmost item
+        first. Virtual slots have no mechanism and carry LIFO as a placeholder.
+      x-enum-descriptions:
+        FIFO: First-in, first-out; the rearmost item is dispensed first.
+        LIFO: Last-in, first-out; the front item is dispensed first. This is the default.
+
     DeviceModelCabinetSpec:
       type: object
-      required: [cabinetNo, cabinetKind, rows, cols, slotTypes]
+      required: [cabinetNo, cabinetKind, rows, cols, slotTypes, dispenseOrders]
       properties:
         cabinetNo:
           type: integer
@@ -3655,6 +3666,16 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/SlotType'
+        dispenseOrders:
+          type: array
+          description: >-
+            One dispensing order per slot, same row-major order as slotTypes. Length
+            must equal rows * cols. Only physical slots have a mechanism; virtual slots
+            carry LIFO as a placeholder.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/DispenseOrder'
         templateId:
           type: string
           format: uuid
@@ -3688,7 +3709,7 @@ components:
 
     CabinetTemplate:
       type: object
-      required: [id, code, name, builtin, cabinetKind, rows, cols, slotTypes]
+      required: [id, code, name, builtin, cabinetKind, rows, cols, slotTypes, dispenseOrders]
       properties:
         id:
           type: string
@@ -3721,6 +3742,13 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/SlotType'
+        dispenseOrders:
+          type: array
+          description: One dispensing order per slot, same row-major order as slotTypes.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/DispenseOrder'
 
     CabinetTemplatePage:
       type: object
@@ -3762,7 +3790,7 @@ components:
 
     CreateCabinetTemplateRequest:
       type: object
-      required: [code, name, cabinetKind, rows, cols, slotTypes]
+      required: [code, name, cabinetKind, rows, cols, slotTypes, dispenseOrders]
       properties:
         code:
           type: string
@@ -3789,6 +3817,13 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/SlotType'
+        dispenseOrders:
+          type: array
+          description: One dispensing order per slot, same row-major order as slotTypes.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/DispenseOrder'
         groupId:
           type: string
           format: uuid
@@ -3818,6 +3853,13 @@ components:
           maxItems: 1024
           items:
             $ref: '#/components/schemas/SlotType'
+        dispenseOrders:
+          type: array
+          description: One dispensing order per slot, same row-major order as slotTypes.
+          minItems: 1
+          maxItems: 1024
+          items:
+            $ref: '#/components/schemas/DispenseOrder'
 
     CreateDeviceModelRequest:
       type: object
@@ -3954,7 +3996,7 @@ components:
 
     Slot:
       type: object
-      required: [id, cabinetId, rowNo, colNo, slotType, saleEnabled]
+      required: [id, cabinetId, rowNo, colNo, slotType, dispenseOrder, saleEnabled]
       properties:
         id:
           type: string
@@ -3968,6 +4010,8 @@ components:
           type: integer
         slotType:
           $ref: '#/components/schemas/SlotType'
+        dispenseOrder:
+          $ref: '#/components/schemas/DispenseOrder'
         productId:
           type: string
           format: uuid
