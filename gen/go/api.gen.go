@@ -682,7 +682,7 @@ type AiSkillEnvelope struct {
 type AiToken struct {
 	CreatedAt time.Time `json:"createdAt"`
 
-	// CreatedByName The account that created this token.
+	// CreatedByName The account whose permissions and group scope this token carries.
 	CreatedByName *string            `json:"createdByName,omitempty"`
 	Id            openapi_types.UUID `json:"id"`
 	LastUsedAt    *time.Time         `json:"lastUsedAt,omitempty"`
@@ -696,7 +696,7 @@ type AiToken struct {
 type AiTokenCreated struct {
 	CreatedAt time.Time `json:"createdAt"`
 
-	// CreatedByName The account that created this token.
+	// CreatedByName The account whose permissions and group scope this token carries.
 	CreatedByName *string            `json:"createdByName,omitempty"`
 	Id            openapi_types.UUID `json:"id"`
 	LastUsedAt    *time.Time         `json:"lastUsedAt,omitempty"`
@@ -919,6 +919,10 @@ type CreateAccountRequest struct {
 
 // CreateAiTokenRequest defines model for CreateAiTokenRequest.
 type CreateAiTokenRequest struct {
+	// AccountId The account whose permissions and group scope this token carries. Must be
+	// visible to the caller; defaults to the caller when omitted.
+	AccountId *openapi_types.UUID `json:"accountId,omitempty"`
+
 	// Name A label shown to operators so they can tell tokens apart.
 	Name string `json:"name"`
 }
@@ -2407,6 +2411,18 @@ type ListAccountsParams struct {
 type ListAiTokensParams struct {
 	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// GroupCode Restrict to this group, plus its descendants by default.
+	GroupCode *string `form:"groupCode,omitempty" json:"groupCode,omitempty"`
+
+	// WithDescendants When false, restrict to the named group only.
+	WithDescendants *bool `form:"withDescendants,omitempty" json:"withDescendants,omitempty"`
+
+	// AccountName Case-insensitive substring match on the owning account name.
+	AccountName *string `form:"accountName,omitempty" json:"accountName,omitempty"`
+
+	// Name Case-insensitive substring match on the token label.
+	Name *string `form:"name,omitempty" json:"name,omitempty"`
 }
 
 // ListAuditLogsParams defines parameters for ListAuditLogs.
@@ -2843,8 +2859,8 @@ type ClientInterface interface {
 	//
 	// The token is returned in full only in this response; only a hash and a short
 	// display prefix are stored. It does not expire and stays valid until deleted.
-	// It carries the caller's own permissions and group scope, resolved on every
-	// request like any other credential.
+	// It carries the permissions and group scope of the selected account, defaulting
+	// to the caller, resolved on every request like any other credential.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2855,8 +2871,8 @@ type ClientInterface interface {
 	//
 	// The token is returned in full only in this response; only a hash and a short
 	// display prefix are stored. It does not expire and stays valid until deleted.
-	// It carries the caller's own permissions and group scope, resolved on every
-	// request like any other credential.
+	// It carries the permissions and group scope of the selected account, defaulting
+	// to the caller, resolved on every request like any other credential.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4223,8 +4239,8 @@ func (c *Client) ListAiTokens(ctx context.Context, params *ListAiTokensParams, r
 //
 // The token is returned in full only in this response; only a hash and a short
 // display prefix are stored. It does not expire and stays valid until deleted.
-// It carries the caller's own permissions and group scope, resolved on every
-// request like any other credential.
+// It carries the permissions and group scope of the selected account, defaulting
+// to the caller, resolved on every request like any other credential.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4245,8 +4261,8 @@ func (c *Client) CreateAiTokenWithBody(ctx context.Context, contentType string, 
 //
 // The token is returned in full only in this response; only a hash and a short
 // display prefix are stored. It does not expire and stays valid until deleted.
-// It carries the caller's own permissions and group scope, resolved on every
-// request like any other credential.
+// It carries the permissions and group scope of the selected account, defaulting
+// to the caller, resolved on every request like any other credential.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6909,6 +6925,54 @@ func NewListAiTokensRequest(server string, params *ListAiTokensParams) (*http.Re
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.GroupCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupCode", *params.GroupCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.WithDescendants != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "withDescendants", *params.WithDescendants, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AccountName != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "accountName", *params.AccountName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Name != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "name", *params.Name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -10745,8 +10809,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// The token is returned in full only in this response; only a hash and a short
 	// display prefix are stored. It does not expire and stays valid until deleted.
-	// It carries the caller's own permissions and group scope, resolved on every
-	// request like any other credential.
+	// It carries the permissions and group scope of the selected account, defaulting
+	// to the caller, resolved on every request like any other credential.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10757,8 +10821,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// The token is returned in full only in this response; only a hash and a short
 	// display prefix are stored. It does not expire and stays valid until deleted.
-	// It carries the caller's own permissions and group scope, resolved on every
-	// request like any other credential.
+	// It carries the permissions and group scope of the selected account, defaulting
+	// to the caller, resolved on every request like any other credential.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -16392,8 +16456,8 @@ func (c *ClientWithResponses) ListAiTokensWithResponse(ctx context.Context, para
 //
 // The token is returned in full only in this response; only a hash and a short
 // display prefix are stored. It does not expire and stays valid until deleted.
-// It carries the caller's own permissions and group scope, resolved on every
-// request like any other credential.
+// It carries the permissions and group scope of the selected account, defaulting
+// to the caller, resolved on every request like any other credential.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -16410,8 +16474,8 @@ func (c *ClientWithResponses) CreateAiTokenWithBodyWithResponse(ctx context.Cont
 //
 // The token is returned in full only in this response; only a hash and a short
 // display prefix are stored. It does not expire and stays valid until deleted.
-// It carries the caller's own permissions and group scope, resolved on every
-// request like any other credential.
+// It carries the permissions and group scope of the selected account, defaulting
+// to the caller, resolved on every request like any other credential.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22280,6 +22344,58 @@ func (siw *ServerInterfaceWrapper) ListAiTokens(w http.ResponseWriter, r *http.R
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "groupCode" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "groupCode", r.URL.Query(), &params.GroupCode, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "groupCode"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "groupCode", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "withDescendants" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "withDescendants", r.URL.Query(), &params.WithDescendants, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "withDescendants"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "withDescendants", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "accountName" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "accountName", r.URL.Query(), &params.AccountName, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "accountName"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "accountName", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "name" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "name", r.URL.Query(), &params.Name, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "name"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
 		}
 		return
 	}
