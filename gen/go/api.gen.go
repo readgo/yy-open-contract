@@ -826,8 +826,11 @@ type Cabinet struct {
 	CabinetNo   int                `json:"cabinetNo"`
 	DeviceId    openapi_types.UUID `json:"deviceId"`
 	Id          openapi_types.UUID `json:"id"`
-	SaleEnabled bool               `json:"saleEnabled"`
-	Slots       []Slot             `json:"slots"`
+
+	// Name Optional shelf name; null falls back to the default "Shelf {{no}}".
+	Name        *string `json:"name,omitempty"`
+	SaleEnabled bool    `json:"saleEnabled"`
+	Slots       []Slot  `json:"slots"`
 }
 
 // CabinetEnvelope defines model for CabinetEnvelope.
@@ -1229,7 +1232,10 @@ type DeviceModelCabinetSpec struct {
 
 	// DispenseOrders One dispensing order per slot, same row-major order as slotTypes. Length must equal rows * cols. Only physical slots have a mechanism; virtual slots carry LIFO as a placeholder.
 	DispenseOrders []DispenseOrder `json:"dispenseOrders"`
-	Rows           int             `json:"rows"`
+
+	// Name Optional shelf name shown instead of the default "Shelf {{no}}".
+	Name *string `json:"name,omitempty"`
+	Rows int     `json:"rows"`
 
 	// SlotTypes One type per slot, row-major: row 1 left to right, then row 2, and so on. Length must equal rows * cols. This lets a single cabinet mix drive types within a layer as well as between layers.
 	SlotTypes []SlotType `json:"slotTypes"`

@@ -3655,6 +3655,10 @@ components:
             type: integer
             minimum: 0
             maximum: 999
+        name:
+          type: string
+          maxLength: 64
+          description: Optional shelf name shown instead of the default "Shelf {{no}}".
         templateId:
           type: string
           format: uuid
@@ -4014,6 +4018,10 @@ components:
       type: object
       required: [id, deviceId, cabinetNo, cabinetKind, saleEnabled, slots]
       properties:
+        name:
+          type: string
+          nullable: true
+          description: Optional shelf name; null falls back to the default "Shelf {{no}}".
         id:
           type: string
           format: uuid
