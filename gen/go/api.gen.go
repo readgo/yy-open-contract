@@ -1170,7 +1170,9 @@ type Device struct {
 	// Lifecycle ENABLED serves requests. DISABLED and RETIRED both refuse every device-side request alike; RETIRED additionally says the machine is out of service, and it is the only state a bound device can reach instead of being deleted.
 	Lifecycle DeviceLifecycle `json:"lifecycle"`
 	Model     string          `json:"model"`
-	Name      string          `json:"name"`
+
+	// Name Factory number printed on the machine label. Synced to the terminal in the device snapshot and shown in its System info screen.
+	Name string `json:"name"`
 
 	// SaleEnabled Sale state for this device, independent of connection admission.
 	SaleEnabled bool `json:"saleEnabled"`
@@ -1447,8 +1449,11 @@ type DeviceSyncProduct struct {
 // DeviceSyncSettings defines model for DeviceSyncSettings.
 type DeviceSyncSettings struct {
 	// DebounceSeconds Server-side quiet window before changes become one task.
-	DebounceSeconds  int `json:"debounceSeconds"`
-	HeartbeatSeconds int `json:"heartbeatSeconds"`
+	DebounceSeconds int `json:"debounceSeconds"`
+
+	// FactoryNumber Factory number printed on the machine label (the device record's name). The terminal shows it in System info.
+	FactoryNumber    *string `json:"factoryNumber,omitempty"`
+	HeartbeatSeconds int     `json:"heartbeatSeconds"`
 
 	// MaintenancePassword Operator password for the terminal maintenance UI. Empty means the terminal falls back to its built-in default.
 	MaintenancePassword *string `json:"maintenancePassword,omitempty"`

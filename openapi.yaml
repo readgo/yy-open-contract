@@ -3606,6 +3606,9 @@ components:
             disagrees with the order they were created.
         name:
           type: string
+          description: >
+            Factory number printed on the machine label. Synced to the terminal
+            in the device snapshot and shown in its System info screen.
         model:
           type: string
         groupId:
@@ -5996,6 +5999,9 @@ components:
         maintenancePassword:
           type: string
           description: Operator password for the terminal maintenance UI. Empty means the terminal falls back to its built-in default.
+        factoryNumber:
+          type: string
+          description: Factory number printed on the machine label (the device record's name). The terminal shows it in System info.
 
     DeviceSyncSlot:
       type: object
