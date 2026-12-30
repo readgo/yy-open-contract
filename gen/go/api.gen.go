@@ -1043,10 +1043,15 @@ type CreateDeviceModelRequest struct {
 
 // CreateDeviceRequest defines model for CreateDeviceRequest.
 type CreateDeviceRequest struct {
+	// ChassisNumber Number printed on the machine nameplate. Recorded and displayed only.
+	ChassisNumber *string `json:"chassisNumber,omitempty"`
+
 	// GroupId The group the device belongs to. Must be inside the caller's visible scope.
 	GroupId openapi_types.UUID `json:"groupId"`
 	Model   *string            `json:"model,omitempty"`
-	Name    *string            `json:"name,omitempty"`
+
+	// Name Device name describing where the machine is placed.
+	Name *string `json:"name,omitempty"`
 }
 
 // CreateDisplayTemplateRequest defines model for CreateDisplayTemplateRequest.
@@ -1155,7 +1160,10 @@ type Device struct {
 	// BoundIp Source address of the claim, kept so a disputed binding can be traced.
 	BoundIp *string `json:"boundIp,omitempty"`
 
-	// Code `YYYYMMDD` followed by a sequence number, four digits wide and widened for a day that needs a fifth. Generated once and never changed, because it is also what an operator types into the machine. Do not sort by it: a day that crossed 9999 holds codes of two widths, and their text order then disagrees with the order they were created.
+	// ChassisNumber Number printed on the machine nameplate, used for sales records and hardware after-sales. Recorded and displayed only: it does not identify the machine on the wire and is not part of authentication.
+	ChassisNumber string `json:"chassisNumber"`
+
+	// Code Communication code: the number an operator enters into the machine to register it with the server, formed by `YYYYMMDD` followed by a sequence number, four digits wide and widened for a day that needs a fifth. Generated once and never changed. Do not sort by it: a day that crossed 9999 holds codes of two widths, and their text order then disagrees with the order they were created.
 	Code        string             `json:"code"`
 	CreatedAt   time.Time          `json:"createdAt"`
 	GroupCode   string             `json:"groupCode"`
@@ -1171,7 +1179,7 @@ type Device struct {
 	Lifecycle DeviceLifecycle `json:"lifecycle"`
 	Model     string          `json:"model"`
 
-	// Name Factory number printed on the machine label. Synced to the terminal in the device snapshot and shown in its System info screen.
+	// Name Device name describing where the machine is placed, for example "2F-301" or "Ground floor, KFC entrance". Synced to the terminal in the device snapshot and shown in its System info screen.
 	Name string `json:"name"`
 
 	// SaleEnabled Sale state for this device, independent of connection admission.
@@ -1448,11 +1456,14 @@ type DeviceSyncProduct struct {
 
 // DeviceSyncSettings defines model for DeviceSyncSettings.
 type DeviceSyncSettings struct {
+	// ChassisNumber Number printed on the machine nameplate (the device record's chassis number), used for sales records and hardware after-sales. The terminal shows it in System info.
+	ChassisNumber *string `json:"chassisNumber,omitempty"`
+
 	// DebounceSeconds Server-side quiet window before changes become one task.
 	DebounceSeconds int `json:"debounceSeconds"`
 
-	// FactoryNumber Factory number printed on the machine label (the device record's name). The terminal shows it in System info.
-	FactoryNumber    *string `json:"factoryNumber,omitempty"`
+	// DeviceName Device name describing where the machine is placed (the device record's name). The terminal shows it in System info.
+	DeviceName       *string `json:"deviceName,omitempty"`
 	HeartbeatSeconds int     `json:"heartbeatSeconds"`
 
 	// MaintenancePassword Operator password for the terminal maintenance UI. Empty means the terminal falls back to its built-in default.
@@ -2528,12 +2539,16 @@ type UpdateDeviceModelRequest struct {
 
 // UpdateDeviceRequest defines model for UpdateDeviceRequest.
 type UpdateDeviceRequest struct {
-	GroupId *openapi_types.UUID `json:"groupId,omitempty"`
+	// ChassisNumber Number printed on the machine nameplate. Recorded and displayed only.
+	ChassisNumber *string             `json:"chassisNumber,omitempty"`
+	GroupId       *openapi_types.UUID `json:"groupId,omitempty"`
 
 	// Lifecycle ENABLED serves requests. DISABLED and RETIRED both refuse every device-side request alike; RETIRED additionally says the machine is out of service, and it is the only state a bound device can reach instead of being deleted.
 	Lifecycle *DeviceLifecycle `json:"lifecycle,omitempty"`
 	Model     *string          `json:"model,omitempty"`
-	Name      *string          `json:"name,omitempty"`
+
+	// Name Device name describing where the machine is placed.
+	Name *string `json:"name,omitempty"`
 
 	// SaleEnabled Sale state for this device. Does not affect connection or device commands.
 	SaleEnabled *bool `json:"saleEnabled,omitempty"`
@@ -2758,7 +2773,7 @@ type ListDevicesParams struct {
 	// WithDescendants Include groups below groupCode. Defaults to true.
 	WithDescendants *bool `form:"withDescendants,omitempty" json:"withDescendants,omitempty"`
 
-	// Keyword Case-insensitive match on code, name, model or serial number.
+	// Keyword Case-insensitive match on code (communication code), name, chassis number, model or serial number.
 	Keyword   *string          `form:"keyword,omitempty" json:"keyword,omitempty"`
 	Lifecycle *DeviceLifecycle `form:"lifecycle,omitempty" json:"lifecycle,omitempty"`
 
@@ -3340,7 +3355,7 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
 	UpdateCabinetTemplate(ctx context.Context, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// BindDevice Claim a device number, once, and receive its credential
+	// BindDevice Claim a device by communication code, once, and receive its credential
 	//
 	// The first thing a machine does after an operator types its number in. The
 	// envelope is encrypted with the program key that ships inside the device
@@ -3523,7 +3538,7 @@ type ClientInterface interface {
 
 	// CreateDeviceWithBody Create a device record
 	//
-	// The device number is generated by the server - `YYYYMMDD` plus a sequence
+	// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 	// number, four digits wide, widened for the day that needs a fifth - and it is
 	// never accepted from the caller. No credential is created here: one is minted
 	// when the device claims the number, which is the moment the machine identifies
@@ -3536,7 +3551,7 @@ type ClientInterface interface {
 
 	// CreateDevice Create a device record
 	//
-	// The device number is generated by the server - `YYYYMMDD` plus a sequence
+	// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 	// number, four digits wide, widened for the day that needs a fifth - and it is
 	// never accepted from the caller. No credential is created here: one is minted
 	// when the device claims the number, which is the moment the machine identifies
@@ -3559,18 +3574,18 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/devices/{deviceId} (the `GetDevice` operationId).
 	GetDevice(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateDeviceWithBody Update name, model, group or lifecycle
+	// UpdateDeviceWithBody Update name, chassis number, model, group or lifecycle
 	//
-	// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+	// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 	UpdateDeviceWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateDevice Update name, model, group or lifecycle
+	// UpdateDevice Update name, chassis number, model, group or lifecycle
 	//
-	// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+	// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3654,7 +3669,7 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
 	UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ResetDeviceBinding Release the binding so the machine can claim the number again
+	// ResetDeviceBinding Release the binding so the machine can claim the communication code again
 	//
 	// Clears the serial number and the credential and returns the device to the
 	// unbound state; the next claim mints a fresh credential. The old one stops
@@ -4978,7 +4993,7 @@ func (c *Client) UpdateCabinetTemplate(ctx context.Context, templateId TemplateI
 	return c.Client.Do(req)
 }
 
-// BindDevice Claim a device number, once, and receive its credential
+// BindDevice Claim a device by communication code, once, and receive its credential
 //
 // The first thing a machine does after an operator types its number in. The
 // envelope is encrypted with the program key that ships inside the device
@@ -5311,7 +5326,7 @@ func (c *Client) ListDevices(ctx context.Context, params *ListDevicesParams, req
 
 // CreateDeviceWithBody Create a device record
 //
-// The device number is generated by the server - `YYYYMMDD` plus a sequence
+// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 // number, four digits wide, widened for the day that needs a fifth - and it is
 // never accepted from the caller. No credential is created here: one is minted
 // when the device claims the number, which is the moment the machine identifies
@@ -5334,7 +5349,7 @@ func (c *Client) CreateDeviceWithBody(ctx context.Context, contentType string, b
 
 // CreateDevice Create a device record
 //
-// The device number is generated by the server - `YYYYMMDD` plus a sequence
+// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 // number, four digits wide, widened for the day that needs a fifth - and it is
 // never accepted from the caller. No credential is created here: one is minted
 // when the device claims the number, which is the moment the machine identifies
@@ -5387,9 +5402,9 @@ func (c *Client) GetDevice(ctx context.Context, deviceId DeviceId, reqEditors ..
 	return c.Client.Do(req)
 }
 
-// UpdateDeviceWithBody Update name, model, group or lifecycle
+// UpdateDeviceWithBody Update name, chassis number, model, group or lifecycle
 //
-// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5406,9 +5421,9 @@ func (c *Client) UpdateDeviceWithBody(ctx context.Context, deviceId DeviceId, co
 	return c.Client.Do(req)
 }
 
-// UpdateDevice Update name, model, group or lifecycle
+// UpdateDevice Update name, chassis number, model, group or lifecycle
 //
-// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5572,7 +5587,7 @@ func (c *Client) UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body
 	return c.Client.Do(req)
 }
 
-// ResetDeviceBinding Release the binding so the machine can claim the number again
+// ResetDeviceBinding Release the binding so the machine can claim the communication code again
 //
 // Clears the serial number and the credential and returns the device to the
 // unbound state; the next claim mints a fresh credential. The old one stops
@@ -11794,7 +11809,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api/v1/cabinet-templates/{templateId} (the `UpdateCabinetTemplate` operationId).
 	UpdateCabinetTemplateWithResponse(ctx context.Context, templateId TemplateId, body UpdateCabinetTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCabinetTemplateResponse, error)
 
-	// BindDeviceWithResponse Claim a device number, once, and receive its credential
+	// BindDeviceWithResponse Claim a device by communication code, once, and receive its credential
 	//
 	// The first thing a machine does after an operator types its number in. The
 	// envelope is encrypted with the program key that ships inside the device
@@ -11991,7 +12006,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateDeviceWithBodyWithResponse Create a device record
 	//
-	// The device number is generated by the server - `YYYYMMDD` plus a sequence
+	// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 	// number, four digits wide, widened for the day that needs a fifth - and it is
 	// never accepted from the caller. No credential is created here: one is minted
 	// when the device claims the number, which is the moment the machine identifies
@@ -12004,7 +12019,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateDeviceWithResponse Create a device record
 	//
-	// The device number is generated by the server - `YYYYMMDD` plus a sequence
+	// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 	// number, four digits wide, widened for the day that needs a fifth - and it is
 	// never accepted from the caller. No credential is created here: one is minted
 	// when the device claims the number, which is the moment the machine identifies
@@ -12031,18 +12046,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/devices/{deviceId} (the `GetDevice` operationId).
 	GetDeviceWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*GetDeviceResponse, error)
 
-	// UpdateDeviceWithBodyWithResponse Update name, model, group or lifecycle
+	// UpdateDeviceWithBodyWithResponse Update name, chassis number, model, group or lifecycle
 	//
-	// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+	// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /api/v1/devices/{deviceId} (the `UpdateDevice` operationId).
 	UpdateDeviceWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDeviceResponse, error)
 
-	// UpdateDeviceWithResponse Update name, model, group or lifecycle
+	// UpdateDeviceWithResponse Update name, chassis number, model, group or lifecycle
 	//
-	// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+	// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -12132,7 +12147,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
 	UpdateDeviceLayoutWithResponse(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceLayoutResponse, error)
 
-	// ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
+	// ResetDeviceBindingWithResponse Release the binding so the machine can claim the communication code again
 	//
 	// Clears the serial number and the credential and returns the device to the
 	// unbound state; the next claim mints a fresh credential. The old one stops
@@ -17877,7 +17892,7 @@ func (c *ClientWithResponses) UpdateCabinetTemplateWithResponse(ctx context.Cont
 	return ParseUpdateCabinetTemplateResponse(rsp)
 }
 
-// BindDeviceWithResponse Claim a device number, once, and receive its credential
+// BindDeviceWithResponse Claim a device by communication code, once, and receive its credential
 //
 // The first thing a machine does after an operator types its number in. The
 // envelope is encrypted with the program key that ships inside the device
@@ -18164,7 +18179,7 @@ func (c *ClientWithResponses) ListDevicesWithResponse(ctx context.Context, param
 
 // CreateDeviceWithBodyWithResponse Create a device record
 //
-// The device number is generated by the server - `YYYYMMDD` plus a sequence
+// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 // number, four digits wide, widened for the day that needs a fifth - and it is
 // never accepted from the caller. No credential is created here: one is minted
 // when the device claims the number, which is the moment the machine identifies
@@ -18183,7 +18198,7 @@ func (c *ClientWithResponses) CreateDeviceWithBodyWithResponse(ctx context.Conte
 
 // CreateDeviceWithResponse Create a device record
 //
-// The device number is generated by the server - `YYYYMMDD` plus a sequence
+// The communication code is generated by the server - `YYYYMMDD` plus a sequence
 // number, four digits wide, widened for the day that needs a fifth - and it is
 // never accepted from the caller. No credential is created here: one is minted
 // when the device claims the number, which is the moment the machine identifies
@@ -18228,9 +18243,9 @@ func (c *ClientWithResponses) GetDeviceWithResponse(ctx context.Context, deviceI
 	return ParseGetDeviceResponse(rsp)
 }
 
-// UpdateDeviceWithBodyWithResponse Update name, model, group or lifecycle
+// UpdateDeviceWithBodyWithResponse Update name, chassis number, model, group or lifecycle
 //
-// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18243,9 +18258,9 @@ func (c *ClientWithResponses) UpdateDeviceWithBodyWithResponse(ctx context.Conte
 	return ParseUpdateDeviceResponse(rsp)
 }
 
-// UpdateDeviceWithResponse Update name, model, group or lifecycle
+// UpdateDeviceWithResponse Update name, chassis number, model, group or lifecycle
 //
-// The serial number and the bound credential are not writable: they are facts reported by the machine. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
+// The serial number and the bound credential are not writable: they are facts reported by the machine. The chassis number is editable: it is a label a person reads off the nameplate for sales records and after-sales. Rebinding is `POST /devices/{deviceId}/reset-binding` and must be done by a person.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18383,7 +18398,7 @@ func (c *ClientWithResponses) UpdateDeviceLayoutWithResponse(ctx context.Context
 	return ParseUpdateDeviceLayoutResponse(rsp)
 }
 
-// ResetDeviceBindingWithResponse Release the binding so the machine can claim the number again
+// ResetDeviceBindingWithResponse Release the binding so the machine can claim the communication code again
 //
 // Clears the serial number and the credential and returns the device to the
 // unbound state; the next claim mints a fresh credential. The old one stops
@@ -22779,7 +22794,7 @@ type ServerInterface interface {
 	// UpdateCabinetTemplate Update a customer cabinet template
 	// (PATCH /api/v1/cabinet-templates/{templateId})
 	UpdateCabinetTemplate(w http.ResponseWriter, r *http.Request, templateId TemplateId)
-	// BindDevice Claim a device number, once, and receive its credential
+	// BindDevice Claim a device by communication code, once, and receive its credential
 	// (POST /api/v1/device-api/bind)
 	BindDevice(w http.ResponseWriter, r *http.Request)
 	// PingDevice Prove that a bound device can authenticate
@@ -22821,7 +22836,7 @@ type ServerInterface interface {
 	// GetDevice Read one device
 	// (GET /api/v1/devices/{deviceId})
 	GetDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
-	// UpdateDevice Update name, model, group or lifecycle
+	// UpdateDevice Update name, chassis number, model, group or lifecycle
 	// (PATCH /api/v1/devices/{deviceId})
 	UpdateDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
 	// GetDeviceAssortment Read the device's currently sellable assortment
@@ -22839,7 +22854,7 @@ type ServerInterface interface {
 	// UpdateDeviceLayout Reconfigure a delivered device's cabinets and slots in place
 	// (PUT /api/v1/devices/{deviceId}/layout)
 	UpdateDeviceLayout(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
-	// ResetDeviceBinding Release the binding so the machine can claim the number again
+	// ResetDeviceBinding Release the binding so the machine can claim the communication code again
 	// (POST /api/v1/devices/{deviceId}/reset-binding)
 	ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId)
 	// UpdateSlot Place or remove a product and toggle a slot's sale state
@@ -23121,7 +23136,7 @@ func (_ Unimplemented) UpdateCabinetTemplate(w http.ResponseWriter, r *http.Requ
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// BindDevice Claim a device number, once, and receive its credential
+// BindDevice Claim a device by communication code, once, and receive its credential
 // (POST /api/v1/device-api/bind)
 func (_ Unimplemented) BindDevice(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -23205,7 +23220,7 @@ func (_ Unimplemented) GetDevice(w http.ResponseWriter, r *http.Request, deviceI
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// UpdateDevice Update name, model, group or lifecycle
+// UpdateDevice Update name, chassis number, model, group or lifecycle
 // (PATCH /api/v1/devices/{deviceId})
 func (_ Unimplemented) UpdateDevice(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -23241,7 +23256,7 @@ func (_ Unimplemented) UpdateDeviceLayout(w http.ResponseWriter, r *http.Request
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// ResetDeviceBinding Release the binding so the machine can claim the number again
+// ResetDeviceBinding Release the binding so the machine can claim the communication code again
 // (POST /api/v1/devices/{deviceId}/reset-binding)
 func (_ Unimplemented) ResetDeviceBinding(w http.ResponseWriter, r *http.Request, deviceId DeviceId) {
 	w.WriteHeader(http.StatusNotImplemented)

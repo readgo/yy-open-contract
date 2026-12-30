@@ -169,10 +169,16 @@
           "description": "Operator password for the maintenance UI; empty falls back to the built-in default."
         },
         {
-          "path": "CatalogSnapshot.settings.factoryNumber",
+          "path": "CatalogSnapshot.settings.deviceName",
           "type": "string",
           "required": false,
-          "description": "Factory number printed on the machine label; shown in System info."
+          "description": "Device name describing where the machine is placed; shown in System info."
+        },
+        {
+          "path": "CatalogSnapshot.settings.chassisNumber",
+          "type": "string",
+          "required": false,
+          "description": "Chassis number printed on the machine nameplate; shown in System info."
         },
         {
           "path": "CatalogSnapshot.shelves",
