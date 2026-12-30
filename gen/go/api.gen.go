@@ -1429,8 +1429,12 @@ type DeviceSyncDisplayTemplate struct {
 
 // DeviceSyncPriceItem defines model for DeviceSyncPriceItem.
 type DeviceSyncPriceItem struct {
-	PriceCents int64              `json:"priceCents"`
+	// PriceCents Price in cents, or null when the row only overrides the tax rate.
+	PriceCents *int64             `json:"priceCents"`
 	ProductId  openapi_types.UUID `json:"productId"`
+
+	// TaxRateBp Tax rate in basis points, or null when the row only overrides the price.
+	TaxRateBp *int `json:"taxRateBp"`
 }
 
 // DeviceSyncPriceTemplate defines model for DeviceSyncPriceTemplate.
@@ -1442,6 +1446,8 @@ type DeviceSyncPriceTemplate struct {
 
 // DeviceSyncProduct defines model for DeviceSyncProduct.
 type DeviceSyncProduct struct {
+	// CostCents What the product costs us, shown in the terminal price preview.
+	CostCents int64              `json:"costCents"`
 	Id        openapi_types.UUID `json:"id"`
 	ImagePath string             `json:"imagePath"`
 
@@ -1452,6 +1458,9 @@ type DeviceSyncProduct struct {
 	ProductType string  `json:"productType"`
 	Sku         string  `json:"sku"`
 	Status      string  `json:"status"`
+
+	// TaxRateBp Base tax rate in basis points (1300 = 13%). Shown in the terminal price preview.
+	TaxRateBp int `json:"taxRateBp"`
 }
 
 // DeviceSyncSettings defines model for DeviceSyncSettings.
@@ -1511,11 +1520,20 @@ type DeviceSyncSnapshot struct {
 	ServerTime      time.Time                  `json:"serverTime"`
 	Settings        DeviceSyncSettings         `json:"settings"`
 	Shelves         []DeviceSyncShelf          `json:"shelves"`
+	Store           *DeviceSyncStore           `json:"store,omitempty"`
 	StorePrices     []DeviceSyncPriceItem      `json:"storePrices"`
 	TaskId          *openapi_types.UUID        `json:"taskId,omitempty"`
 
 	// Version Single version label shared by every part of this snapshot.
 	Version string `json:"version"`
+}
+
+// DeviceSyncStore defines model for DeviceSyncStore.
+type DeviceSyncStore struct {
+	// DeviceCount Live devices installed in this store; shown in the terminal price preview banner.
+	DeviceCount int                `json:"deviceCount"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
 }
 
 // DeviceSyncTaskSummary defines model for DeviceSyncTaskSummary.
@@ -3410,7 +3428,9 @@ type ClientInterface interface {
 	// the product catalogue, the bound display and price templates, the sellable
 	// assortment with resolved prices, and the terminal settings. The server
 	// reads all of it inside one REPEATABLE READ transaction, so shelves, prices
-	// and display can never come from different versions of the data.
+	// and display can never come from different versions of the data. The price
+	// fields keep every layer (base, template, store override) so the terminal
+	// maintenance price preview shows the same breakdown as the console.
 	//
 	// Corresponds with GET /api/v1/device-api/sync/snapshot (the `GetDeviceSyncSnapshot` operationId).
 	GetDeviceSyncSnapshot(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -5088,7 +5108,9 @@ func (c *Client) AckDeviceSync(ctx context.Context, body AckDeviceSyncJSONReques
 // the product catalogue, the bound display and price templates, the sellable
 // assortment with resolved prices, and the terminal settings. The server
 // reads all of it inside one REPEATABLE READ transaction, so shelves, prices
-// and display can never come from different versions of the data.
+// and display can never come from different versions of the data. The price
+// fields keep every layer (base, template, store override) so the terminal
+// maintenance price preview shows the same breakdown as the console.
 //
 // Corresponds with GET /api/v1/device-api/sync/snapshot (the `GetDeviceSyncSnapshot` operationId).
 func (c *Client) GetDeviceSyncSnapshot(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11868,7 +11890,9 @@ type ClientWithResponsesInterface interface {
 	// the product catalogue, the bound display and price templates, the sellable
 	// assortment with resolved prices, and the terminal settings. The server
 	// reads all of it inside one REPEATABLE READ transaction, so shelves, prices
-	// and display can never come from different versions of the data.
+	// and display can never come from different versions of the data. The price
+	// fields keep every layer (base, template, store override) so the terminal
+	// maintenance price preview shows the same breakdown as the console.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -17975,7 +17999,9 @@ func (c *ClientWithResponses) AckDeviceSyncWithResponse(ctx context.Context, bod
 // the product catalogue, the bound display and price templates, the sellable
 // assortment with resolved prices, and the terminal settings. The server
 // reads all of it inside one REPEATABLE READ transaction, so shelves, prices
-// and display can never come from different versions of the data.
+// and display can never come from different versions of the data. The price
+// fields keep every layer (base, template, store override) so the terminal
+// maintenance price preview shows the same breakdown as the console.
 //
 // Returns a wrapper object for the known response body format(s).
 //

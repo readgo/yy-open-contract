@@ -2589,7 +2589,9 @@ paths:
         the product catalogue, the bound display and price templates, the sellable
         assortment with resolved prices, and the terminal settings. The server
         reads all of it inside one REPEATABLE READ transaction, so shelves, prices
-        and display can never come from different versions of the data.
+        and display can never come from different versions of the data. The price
+        fields keep every layer (base, template, store override) so the terminal
+        maintenance price preview shows the same breakdown as the console.
       tags: [deviceApi]
       x-internal: true
       security:
@@ -6074,7 +6076,7 @@ components:
 
     DeviceSyncProduct:
       type: object
-      required: [id, sku, name, priceCents, imagePath, productType, status]
+      required: [id, sku, name, priceCents, costCents, taxRateBp, imagePath, productType, status]
       properties:
         id:
           type: string
@@ -6086,6 +6088,13 @@ components:
         priceCents:
           type: integer
           format: int64
+        costCents:
+          type: integer
+          format: int64
+          description: What the product costs us, shown in the terminal price preview.
+        taxRateBp:
+          type: integer
+          description: Base tax rate in basis points (1300 = 13%). Shown in the terminal price preview.
         imagePath:
           type: string
         imageUrl:
@@ -6098,7 +6107,7 @@ components:
 
     DeviceSyncPriceItem:
       type: object
-      required: [productId, priceCents]
+      required: [productId, priceCents, taxRateBp]
       properties:
         productId:
           type: string
@@ -6106,6 +6115,12 @@ components:
         priceCents:
           type: integer
           format: int64
+          nullable: true
+          description: Price in cents, or null when the row only overrides the tax rate.
+        taxRateBp:
+          type: integer
+          nullable: true
+          description: Tax rate in basis points, or null when the row only overrides the price.
 
     DeviceSyncPriceTemplate:
       type: object
@@ -6173,6 +6188,19 @@ components:
         saleEnabled:
           type: boolean
 
+    DeviceSyncStore:
+      type: object
+      required: [id, name, deviceCount]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        deviceCount:
+          type: integer
+          description: Live devices installed in this store; shown in the terminal price preview banner.
+
     DeviceSyncSnapshot:
       type: object
       required: [version, seq, serverTime, settings, shelves, products, storePrices, assortment]
@@ -6191,6 +6219,9 @@ components:
           format: date-time
         settings:
           $ref: '#/components/schemas/DeviceSyncSettings'
+        store:
+          $ref: '#/components/schemas/DeviceSyncStore'
+          nullable: true
         shelves:
           type: array
           items:

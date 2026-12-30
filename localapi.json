@@ -293,6 +293,18 @@
           "required": false
         },
         {
+          "path": "CatalogSnapshot.products[].costCents",
+          "type": "integer",
+          "required": false,
+          "description": "What the product costs us; shown in the maintenance price preview."
+        },
+        {
+          "path": "CatalogSnapshot.products[].taxRateBp",
+          "type": "integer",
+          "required": false,
+          "description": "Base tax rate in basis points (1300 = 13%)."
+        },
+        {
           "path": "CatalogSnapshot.products[].imagePath",
           "type": "string",
           "required": false
@@ -326,8 +338,15 @@
         },
         {
           "path": "CatalogSnapshot.storePrices[].priceCents",
-          "type": "integer",
-          "required": false
+          "type": "integer | null",
+          "required": false,
+          "description": "Price override in cents, or null when the row only overrides the tax rate."
+        },
+        {
+          "path": "CatalogSnapshot.storePrices[].taxRateBp",
+          "type": "integer | null",
+          "required": false,
+          "description": "Tax rate override in basis points, or null when the row only overrides the price."
         },
         {
           "path": "CatalogSnapshot.priceTemplate",
@@ -357,8 +376,15 @@
         },
         {
           "path": "CatalogSnapshot.priceTemplate.items[].priceCents",
-          "type": "integer",
-          "required": false
+          "type": "integer | null",
+          "required": false,
+          "description": "Price override in cents, or null when the row only overrides the tax rate."
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate.items[].taxRateBp",
+          "type": "integer | null",
+          "required": false,
+          "description": "Tax rate override in basis points, or null when the row only overrides the price."
         },
         {
           "path": "CatalogSnapshot.displayTemplate",
@@ -431,6 +457,28 @@
           "path": "CatalogSnapshot.assortment[].saleEnabled",
           "type": "boolean",
           "required": false
+        },
+        {
+          "path": "CatalogSnapshot.store",
+          "type": "object (CatalogStore) | null",
+          "required": false,
+          "description": "Store this device is installed in; shown in the maintenance price preview."
+        },
+        {
+          "path": "CatalogSnapshot.store.id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.store.name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.store.deviceCount",
+          "type": "integer",
+          "required": false,
+          "description": "Live devices installed in this store."
         },
         {
           "path": "appliedAt",
