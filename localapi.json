@@ -1,6 +1,6 @@
 {
   "transport": {
-    "link": "loopback HTTP",
+    "link": "HTTP (bind address is configurable; defaults to all interfaces)",
     "invokePath": "/invoke",
     "adminPath": "/admin/invoke",
     "eventsPath": "/events",
@@ -10,7 +10,7 @@
       "alias": "X-YY-Token",
       "scheme": "Bearer",
       "note": "Two tokens, two surfaces. The invoke token cannot rewrite configuration; the admin token cannot call a business method. Send the token as `Authorization: Bearer \u003ctoken\u003e` or, where a header is awkward, as `X-YY-Token: \u003ctoken\u003e`.",
-      "origins": "CORS answers loopback origins only (localhost, 127.0.0.1, ::1 on any port, and `null` for file://). Any other origin gets no CORS headers."
+      "origins": "CORS echoes any Origin (with Vary: Origin) so a UI on another device can connect by IP; access control rests entirely on the bearer token, and there is no TLS."
     },
     "request": {
       "shape": "{method, args?, id?}",
@@ -97,6 +97,527 @@
     "eventsProtocol": "Server-sent events. Frames carry `id:`, `event:` and `data:`; resume with the `Last-Event-ID` header. EventSource cannot send an Authorization header, so read the stream with fetch and parse the frames."
   },
   "methods": [
+    {
+      "name": "catalog.list",
+      "surface": "invoke",
+      "summary": "The last complete shelf, product, display and price snapshot plus the live device, link and sync state, so a UI loads everything in one call.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "CatalogSnapshot",
+          "type": "object (CatalogSnapshot)",
+          "required": true
+        },
+        {
+          "path": "CatalogSnapshot.version",
+          "type": "string",
+          "required": true,
+          "description": "Single version label shared by every part of the snapshot."
+        },
+        {
+          "path": "CatalogSnapshot.taskId",
+          "type": "string | null",
+          "required": false,
+          "description": "Sync task this snapshot was produced for."
+        },
+        {
+          "path": "CatalogSnapshot.seq",
+          "type": "integer",
+          "required": true,
+          "description": "Monotonic sync sequence for this device."
+        },
+        {
+          "path": "CatalogSnapshot.serverTime",
+          "type": "string",
+          "required": true,
+          "description": "Server clock when the snapshot was built."
+        },
+        {
+          "path": "CatalogSnapshot.settings",
+          "type": "object (CatalogSettings)",
+          "required": true,
+          "description": "Terminal parameters delivered by the server."
+        },
+        {
+          "path": "CatalogSnapshot.settings.syncPollSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Fallback poll interval in seconds."
+        },
+        {
+          "path": "CatalogSnapshot.settings.debounceSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Server-side quiet window in seconds."
+        },
+        {
+          "path": "CatalogSnapshot.settings.heartbeatSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Uplink heartbeat period in seconds."
+        },
+        {
+          "path": "CatalogSnapshot.settings.serverBaseUrl",
+          "type": "string | null",
+          "required": false,
+          "description": "Backend base URL; the terminal UI resolves relative image routes against it."
+        },
+        {
+          "path": "CatalogSnapshot.settings.maintenancePassword",
+          "type": "string",
+          "required": false,
+          "description": "Operator password for the maintenance UI; empty falls back to the built-in default."
+        },
+        {
+          "path": "CatalogSnapshot.shelves",
+          "type": "array\u003cCatalogShelf\u003e",
+          "required": true,
+          "description": "Every shelf and slot, including unplaced ones."
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].cabinetNo",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].cabinetKind",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].name",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].saleEnabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].rows",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].cols",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots",
+          "type": "array\u003cCatalogSlot\u003e",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].rowNo",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].colNo",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].slotType",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].dispenseOrder",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].capacity",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].productId",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.shelves[].slots[].saleEnabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products",
+          "type": "array\u003cCatalogProduct\u003e",
+          "required": true,
+          "description": "Product catalogue."
+        },
+        {
+          "path": "CatalogSnapshot.products[].id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products[].sku",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products[].name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products[].priceCents",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products[].imagePath",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products[].imageUrl",
+          "type": "string | null",
+          "required": false,
+          "description": "Signed read route for the image, relative to the backend base URL."
+        },
+        {
+          "path": "CatalogSnapshot.products[].productType",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.products[].status",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.storePrices",
+          "type": "array\u003cCatalogPriceItem\u003e",
+          "required": true,
+          "description": "Store-level price overrides."
+        },
+        {
+          "path": "CatalogSnapshot.storePrices[].productId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.storePrices[].priceCents",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate",
+          "type": "object (CatalogPriceTemplate) | null",
+          "required": false,
+          "description": "Price template bound to this device's store."
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate.id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate.name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate.items",
+          "type": "array\u003cCatalogPriceItem\u003e",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate.items[].productId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.priceTemplate.items[].priceCents",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate",
+          "type": "object (CatalogDisplayTemplate) | null",
+          "required": false,
+          "description": "Display template bound to this device's store."
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.productIds",
+          "type": "array\u003cstring\u003e",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.categories",
+          "type": "array\u003cCatalogDisplayCategory\u003e",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.categories[].id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.categories[].name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.categories[].sortOrder",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.displayTemplate.categories[].productIds",
+          "type": "array\u003cstring\u003e",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.assortment",
+          "type": "array\u003cCatalogAssortmentItem\u003e",
+          "required": true,
+          "description": "Sellable slots with resolved prices."
+        },
+        {
+          "path": "CatalogSnapshot.assortment[].slotId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.assortment[].productId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.assortment[].priceCents",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "path": "CatalogSnapshot.assortment[].saleEnabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "path": "appliedAt",
+          "type": "string",
+          "required": true,
+          "description": "When this core wrote the snapshot to disk."
+        },
+        {
+          "path": "device",
+          "type": "object (DeviceInfo)",
+          "required": true,
+          "description": "Identity, version and uptime of this machine."
+        },
+        {
+          "path": "device.code",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.sn",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.bound",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "device.version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "device.firmware",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "device.startedAt",
+          "type": "string · date-time",
+          "required": true
+        },
+        {
+          "path": "device.uptimeSeconds",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "path": "device.capabilities",
+          "type": "array\u003cstring\u003e",
+          "required": true
+        },
+        {
+          "path": "mqtt",
+          "type": "object (MQTT)",
+          "required": true,
+          "description": "Broker link state."
+        },
+        {
+          "path": "mqtt.connected",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "mqtt.lastBeat",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "mqtt.lastError",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud",
+          "type": "object (Cloud)",
+          "required": true,
+          "description": "HTTP link state."
+        },
+        {
+          "path": "cloud.lastPing",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.lastError",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.serverTime",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.deviceCode",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "cloud.downlinkLag",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "local",
+          "type": "object (Local)",
+          "required": true,
+          "description": "Local HTTP API state."
+        },
+        {
+          "path": "local.addr",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "local.ready",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "lastEventId",
+          "type": "integer",
+          "required": true,
+          "description": "Last event sequence published on /events."
+        },
+        {
+          "path": "lastError",
+          "type": "object (Issue) | null",
+          "required": false,
+          "description": "Most recent runtime problem."
+        },
+        {
+          "path": "lastError.at",
+          "type": "string · date-time",
+          "required": false
+        },
+        {
+          "path": "lastError.code",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "lastError.message",
+          "type": "string",
+          "required": false
+        },
+        {
+          "path": "sync",
+          "type": "object (SyncStatus)",
+          "required": true,
+          "description": "Catalog sync state."
+        },
+        {
+          "path": "sync.appliedSeq",
+          "type": "integer",
+          "required": true,
+          "description": "Sequence of the snapshot currently on disk."
+        },
+        {
+          "path": "sync.latestSeq",
+          "type": "integer",
+          "required": true,
+          "description": "Latest sequence the server reported."
+        },
+        {
+          "path": "sync.lastSyncAt",
+          "type": "string",
+          "required": true,
+          "description": "Last successful snapshot application, RFC 3339 UTC."
+        },
+        {
+          "path": "sync.pollSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Effective fallback poll interval in seconds."
+        },
+        {
+          "path": "sync.localOverride",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the local poll interval overrides the server value."
+        },
+        {
+          "path": "sync.lastError",
+          "type": "string",
+          "required": true,
+          "description": "Last sync failure, cleared on success."
+        },
+        {
+          "path": "sync.bound",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether this machine holds a credential."
+        }
+      ],
+      "freeFormArgs": true
+    },
     {
       "name": "device.deprovision",
       "surface": "invoke",
@@ -344,6 +865,129 @@
           "type": "integer",
           "required": true,
           "description": "Uplink heartbeat period."
+        },
+        {
+          "path": "sync",
+          "type": "object (SyncStatus)",
+          "required": true,
+          "description": "Catalog sync state."
+        },
+        {
+          "path": "sync.appliedSeq",
+          "type": "integer",
+          "required": true,
+          "description": "Sequence of the snapshot currently on disk."
+        },
+        {
+          "path": "sync.latestSeq",
+          "type": "integer",
+          "required": true,
+          "description": "Latest sequence the server reported."
+        },
+        {
+          "path": "sync.lastSyncAt",
+          "type": "string",
+          "required": true,
+          "description": "Last successful snapshot application, RFC 3339 UTC."
+        },
+        {
+          "path": "sync.pollSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Effective fallback poll interval in seconds."
+        },
+        {
+          "path": "sync.localOverride",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the local poll interval overrides the server value."
+        },
+        {
+          "path": "sync.lastError",
+          "type": "string",
+          "required": true,
+          "description": "Last sync failure, cleared on success."
+        },
+        {
+          "path": "sync.bound",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether this machine holds a credential."
+        }
+      ],
+      "freeFormArgs": true
+    },
+    {
+      "name": "sync.refresh",
+      "surface": "invoke",
+      "summary": "Pull the catalog snapshot immediately, regardless of the poll timer.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "appliedSeq",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "path": "updated",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "path": "lastError",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "freeFormArgs": true
+    },
+    {
+      "name": "sync.status",
+      "surface": "invoke",
+      "summary": "Applied and latest sync sequence, poll interval and last sync error.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "appliedSeq",
+          "type": "integer",
+          "required": true,
+          "description": "Sequence of the snapshot currently on disk."
+        },
+        {
+          "path": "latestSeq",
+          "type": "integer",
+          "required": true,
+          "description": "Latest sequence the server reported."
+        },
+        {
+          "path": "lastSyncAt",
+          "type": "string",
+          "required": true,
+          "description": "Last successful snapshot application, RFC 3339 UTC."
+        },
+        {
+          "path": "pollSeconds",
+          "type": "integer",
+          "required": true,
+          "description": "Effective fallback poll interval in seconds."
+        },
+        {
+          "path": "localOverride",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the local poll interval overrides the server value."
+        },
+        {
+          "path": "lastError",
+          "type": "string",
+          "required": true,
+          "description": "Last sync failure, cleared on success."
+        },
+        {
+          "path": "bound",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether this machine holds a credential."
         }
       ],
       "freeFormArgs": true
@@ -445,6 +1089,16 @@
           "required": true
         },
         {
+          "path": "runtime.syncPollSeconds",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "path": "runtime.syncLocalOverride",
+          "type": "boolean",
+          "required": true
+        },
+        {
           "path": "log",
           "type": "object (configLogView)",
           "required": true
@@ -531,6 +1185,16 @@
         {
           "path": "runtime.firmware",
           "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "runtime.syncPollSeconds",
+          "type": "integer | null",
+          "required": false
+        },
+        {
+          "path": "runtime.syncLocalOverride",
+          "type": "boolean | null",
           "required": false
         },
         {

@@ -40,6 +40,11 @@
       "type": "string",
       "format": "date-time",
       "description": "Server clock in RFC 3339 UTC. The machine uses it to correct drift; device clocks are never trusted for ordering. Store it and send it back verbatim as lastServerTime on the next heartbeat; the server treats an echo older than three heartbeat intervals as a broken downlink."
+    },
+    "taskId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Optional id of the newest catalog sync task. When present the machine pulls the full snapshot from GET /api/v1/device-api/sync/snapshot and acknowledges it with POST /api/v1/device-api/sync/ack. Absent on older servers and on plain probes; a machine that misses a doorbell learns the same thing from its periodic task poll."
     }
   }
 }

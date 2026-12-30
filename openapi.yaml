@@ -2553,6 +2553,174 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/device-api/sync/tasks:
+    get:
+      operationId: listDeviceSyncTasks
+      summary: Poll the newest catalog sync task
+      description: |
+        The fallback for a lost MQTT doorbell. Returns the newest task sequence
+        issued for this machine so it can tell whether the snapshot it holds is
+        stale. The machine compares `latestSeq` with the sequence it last applied,
+        pulls the snapshot only when it is behind, and acknowledges the task once
+        the snapshot is safely on disk.
+      tags: [deviceApi]
+      x-internal: true
+      security:
+        - deviceAuth: []
+          deviceSN: []
+      responses:
+        '200':
+          description: Current sync state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSyncTasksResult'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/device-api/sync/snapshot:
+    get:
+      operationId: getDeviceSyncSnapshot
+      summary: Pull the full, single-transaction catalog snapshot
+      description: |
+        One call gives the machine everything it needs to render the home layout
+        and the maintenance grid: every shelf and slot including unplaced ones,
+        the product catalogue, the bound display and price templates, the sellable
+        assortment with resolved prices, and the terminal settings. The server
+        reads all of it inside one REPEATABLE READ transaction, so shelves, prices
+        and display can never come from different versions of the data.
+      tags: [deviceApi]
+      x-internal: true
+      security:
+        - deviceAuth: []
+          deviceSN: []
+      responses:
+        '200':
+          description: Consistent catalog snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSyncSnapshot'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/device-api/sync/ack:
+    post:
+      operationId: ackDeviceSync
+      summary: Report the outcome of a full configuration sync task
+      description: |
+        Called after the machine has written the snapshot atomically to disk (ACKED),
+        or when it could not complete the sync (FAILED with a short reason).
+        Idempotent: reporting the same task twice answers 200 both times.
+      tags: [deviceApi]
+      x-internal: true
+      security:
+        - deviceAuth: []
+          deviceSN: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceSyncAckRequest'
+      responses:
+        '200':
+          description: Acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/sync-tasks:
+    get:
+      operationId: listSyncTasks
+      summary: Page through full configuration sync tasks
+      description: |
+        Operator view of the tasks generated when shelf, placement, assortment,
+        price or terminal configuration changes. Newest first; filtered by device
+        code, sync type, trigger type or status.
+      tags: [devices]
+      x-internal: true
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: deviceCode
+          in: query
+          description: Exact device code, or a substring match when short.
+          schema:
+            type: string
+            maxLength: 64
+        - name: syncType
+          in: query
+          schema:
+            $ref: '#/components/schemas/SyncType'
+        - name: triggerType
+          in: query
+          schema:
+            $ref: '#/components/schemas/SyncTriggerType'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/SyncTaskStatus'
+      responses:
+        '200':
+          description: Sync task page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncTaskPageEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/v1/sync-tasks/trigger:
+    post:
+      operationId: triggerSyncTask
+      summary: Queue a catalog sync for one or more devices
+      description: |
+        Queues a MANUAL sync task for each given device using the same debounce
+        window as automatic changes. When a device already has a queued PENDING
+        task, this resets its due time instead of creating a new one, so there is
+        at most one pending task per device regardless of trigger source. The
+        MQTT doorbell is sent only after the quiet window elapses. Unlike a
+        business write, a device with no pending changes still gets a task, so
+        historical machines can be synced without editing their details first.
+        `triggered` counts the devices queued; `taskId` and `seq` are set when
+        exactly one device was requested.
+      tags: [devices]
+      x-internal: true
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerSyncRequest'
+      responses:
+        '200':
+          description: Settled, with or without a new task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriggerSyncEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
 components:
 
   securitySchemes:
@@ -5640,3 +5808,381 @@ components:
           properties:
             data:
               $ref: '#/components/schemas/UploadedObject'
+
+    SyncType:
+      type: string
+      enum: [OPERATIONAL_DATA]
+      description: What kind of data a sync task delivers. OPERATIONAL_DATA is one consistent snapshot of the machine's operational data, covering shelves, slots, product catalogue, store prices, price templates, display templates, sellable assortment and terminal settings; more types may be added later.
+
+    SyncTriggerType:
+      type: string
+      enum: [AUTO, MANUAL]
+      description: AUTO covers configuration-change debounce and first binding sync, MANUAL is an operator trigger.
+
+    SyncAckOutcome:
+      type: string
+      enum: [ACKED, FAILED]
+      description: Result the device reports for a sync task. ACKED means the snapshot was stored, FAILED means sync could not complete.
+
+    SyncTaskStatus:
+      type: string
+      enum: [PENDING, DELIVERED, ACKED, TERMINATED, FAILED]
+      description: PENDING is queued inside the debounce window, DELIVERED had its MQTT doorbell sent, ACKED was confirmed by the device, TERMINATED ended without delivery because the device lifecycle released its binding (unbound), FAILED was reported by the device after a sync error.
+
+    SyncTaskItem:
+      type: object
+      required: [id, deviceId, deviceCode, seq, syncType, triggerType, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        deviceId:
+          type: string
+          format: uuid
+        deviceCode:
+          type: string
+        seq:
+          type: integer
+          format: int64
+        syncType:
+          $ref: '#/components/schemas/SyncType'
+        triggerType:
+          $ref: '#/components/schemas/SyncTriggerType'
+        status:
+          $ref: '#/components/schemas/SyncTaskStatus'
+        createdAt:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+          description: When the quiet window elapses and the task is delivered; only set on PENDING tasks.
+        deliveredAt:
+          type: string
+          format: date-time
+        ackedAt:
+          type: string
+          format: date-time
+        failReason:
+          type: string
+          description: Short reason reported by the device when the sync failed; only set on FAILED tasks.
+
+    SyncTaskPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncTaskItem'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    SyncTaskPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/SyncTaskPage'
+
+    TriggerSyncRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        deviceIds:
+          type: array
+          maxItems: 500
+          items:
+            type: string
+            format: uuid
+
+    TriggerSyncResult:
+      type: object
+      required: [created, triggered]
+      properties:
+        created:
+          type: boolean
+        triggered:
+          type: integer
+          description: Number of devices for which a task was created.
+        taskId:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+          format: int64
+
+    TriggerSyncEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/TriggerSyncResult'
+
+    DeviceSyncTaskSummary:
+      type: object
+      required: [id, seq, triggerType, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+          format: int64
+        triggerType:
+          $ref: '#/components/schemas/SyncTriggerType'
+        createdAt:
+          type: string
+          format: date-time
+
+    DeviceSyncTasksResult:
+      type: object
+      required: [latestSeq, tasks, serverTime]
+      properties:
+        latestSeq:
+          type: integer
+          format: int64
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncTaskSummary'
+        serverTime:
+          type: string
+          format: date-time
+
+    DeviceSyncAckRequest:
+      type: object
+      required: [taskId]
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        outcome:
+          $ref: '#/components/schemas/SyncAckOutcome'
+          description: Defaults to ACKED when omitted, so older machines stay compatible.
+        reason:
+          type: string
+          maxLength: 256
+          description: Short failure reason, set when outcome is FAILED.
+
+    DeviceSyncSettings:
+      type: object
+      required: [syncPollSeconds, debounceSeconds, heartbeatSeconds]
+      properties:
+        syncPollSeconds:
+          type: integer
+          minimum: 30
+          description: Fallback task poll interval in seconds.
+        serverBaseUrl:
+          type: string
+          description: Base URL of this backend, used by the terminal UI to resolve relative image routes in the snapshot. Empty when the server cannot determine it.
+        debounceSeconds:
+          type: integer
+          minimum: 1
+          description: Server-side quiet window before changes become one task.
+        heartbeatSeconds:
+          type: integer
+          minimum: 5
+        maintenancePassword:
+          type: string
+          description: Operator password for the terminal maintenance UI. Empty means the terminal falls back to its built-in default.
+
+    DeviceSyncSlot:
+      type: object
+      required: [id, rowNo, colNo, slotType, dispenseOrder, capacity, saleEnabled]
+      properties:
+        id:
+          type: string
+          format: uuid
+        rowNo:
+          type: integer
+        colNo:
+          type: integer
+        slotType:
+          type: string
+        dispenseOrder:
+          type: string
+        capacity:
+          type: integer
+          description: Zero means unlimited.
+        productId:
+          type: string
+          format: uuid
+        saleEnabled:
+          type: boolean
+
+    DeviceSyncShelf:
+      type: object
+      required: [id, cabinetNo, cabinetKind, saleEnabled, rows, cols, slots]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cabinetNo:
+          type: integer
+        cabinetKind:
+          type: string
+        name:
+          type: string
+        saleEnabled:
+          type: boolean
+        rows:
+          type: integer
+        cols:
+          type: integer
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncSlot'
+
+    DeviceSyncProduct:
+      type: object
+      required: [id, sku, name, priceCents, imagePath, productType, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        name:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+        imagePath:
+          type: string
+        imageUrl:
+          type: string
+          description: Signed read route for the image, relative to the backend base URL. Empty when the product has no image.
+        productType:
+          type: string
+        status:
+          type: string
+
+    DeviceSyncPriceItem:
+      type: object
+      required: [productId, priceCents]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        priceCents:
+          type: integer
+          format: int64
+
+    DeviceSyncPriceTemplate:
+      type: object
+      required: [id, name, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncPriceItem'
+
+    DeviceSyncDisplayCategory:
+      type: object
+      required: [id, name, sortOrder, productIds]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sortOrder:
+          type: integer
+        productIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    DeviceSyncDisplayTemplate:
+      type: object
+      required: [id, name, productIds, categories]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        productIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncDisplayCategory'
+
+    DeviceSyncAssortmentItem:
+      type: object
+      required: [slotId, productId, priceCents, saleEnabled]
+      properties:
+        slotId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        priceCents:
+          type: integer
+          format: int64
+        saleEnabled:
+          type: boolean
+
+    DeviceSyncSnapshot:
+      type: object
+      required: [version, seq, serverTime, settings, shelves, products, storePrices, assortment]
+      properties:
+        version:
+          type: string
+          description: Single version label shared by every part of this snapshot.
+        taskId:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+          format: int64
+        serverTime:
+          type: string
+          format: date-time
+        settings:
+          $ref: '#/components/schemas/DeviceSyncSettings'
+        shelves:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncShelf'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncProduct'
+        storePrices:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncPriceItem'
+        priceTemplate:
+          $ref: '#/components/schemas/DeviceSyncPriceTemplate'
+          nullable: true
+        displayTemplate:
+          $ref: '#/components/schemas/DeviceSyncDisplayTemplate'
+          nullable: true
+        assortment:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSyncAssortmentItem'

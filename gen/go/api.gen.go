@@ -587,6 +587,84 @@ func (e StoreStatus) Valid() bool {
 	}
 }
 
+// Defines values for SyncAckOutcome.
+const (
+	SyncAckOutcomeACKED  SyncAckOutcome = "ACKED"
+	SyncAckOutcomeFAILED SyncAckOutcome = "FAILED"
+)
+
+// Valid indicates whether the value is a known member of the SyncAckOutcome enum.
+func (e SyncAckOutcome) Valid() bool {
+	switch e {
+	case SyncAckOutcomeACKED:
+		return true
+	case SyncAckOutcomeFAILED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SyncTaskStatus.
+const (
+	SyncTaskStatusACKED      SyncTaskStatus = "ACKED"
+	SyncTaskStatusDELIVERED  SyncTaskStatus = "DELIVERED"
+	SyncTaskStatusFAILED     SyncTaskStatus = "FAILED"
+	SyncTaskStatusPENDING    SyncTaskStatus = "PENDING"
+	SyncTaskStatusTERMINATED SyncTaskStatus = "TERMINATED"
+)
+
+// Valid indicates whether the value is a known member of the SyncTaskStatus enum.
+func (e SyncTaskStatus) Valid() bool {
+	switch e {
+	case SyncTaskStatusACKED:
+		return true
+	case SyncTaskStatusDELIVERED:
+		return true
+	case SyncTaskStatusFAILED:
+		return true
+	case SyncTaskStatusPENDING:
+		return true
+	case SyncTaskStatusTERMINATED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SyncTriggerType.
+const (
+	AUTO   SyncTriggerType = "AUTO"
+	MANUAL SyncTriggerType = "MANUAL"
+)
+
+// Valid indicates whether the value is a known member of the SyncTriggerType enum.
+func (e SyncTriggerType) Valid() bool {
+	switch e {
+	case AUTO:
+		return true
+	case MANUAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SyncType.
+const (
+	OPERATIONALDATA SyncType = "OPERATIONAL_DATA"
+)
+
+// Valid indicates whether the value is a known member of the SyncType enum.
+func (e SyncType) Valid() bool {
+	switch e {
+	case OPERATIONALDATA:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListAuditLogsParamsSource.
 const (
 	ListAuditLogsParamsSourceAI        ListAuditLogsParamsSource = "AI"
@@ -1303,6 +1381,142 @@ type DevicePingResult struct {
 	Code       string             `json:"code"`
 	DeviceId   openapi_types.UUID `json:"deviceId"`
 	ServerTime time.Time          `json:"serverTime"`
+}
+
+// DeviceSyncAckRequest defines model for DeviceSyncAckRequest.
+type DeviceSyncAckRequest struct {
+	// Outcome Result the device reports for a sync task. ACKED means the snapshot was stored, FAILED means sync could not complete.
+	Outcome *SyncAckOutcome `json:"outcome,omitempty"`
+
+	// Reason Short failure reason, set when outcome is FAILED.
+	Reason *string            `json:"reason,omitempty"`
+	TaskId openapi_types.UUID `json:"taskId"`
+}
+
+// DeviceSyncAssortmentItem defines model for DeviceSyncAssortmentItem.
+type DeviceSyncAssortmentItem struct {
+	PriceCents  int64              `json:"priceCents"`
+	ProductId   openapi_types.UUID `json:"productId"`
+	SaleEnabled bool               `json:"saleEnabled"`
+	SlotId      openapi_types.UUID `json:"slotId"`
+}
+
+// DeviceSyncDisplayCategory defines model for DeviceSyncDisplayCategory.
+type DeviceSyncDisplayCategory struct {
+	Id         openapi_types.UUID   `json:"id"`
+	Name       string               `json:"name"`
+	ProductIds []openapi_types.UUID `json:"productIds"`
+	SortOrder  int                  `json:"sortOrder"`
+}
+
+// DeviceSyncDisplayTemplate defines model for DeviceSyncDisplayTemplate.
+type DeviceSyncDisplayTemplate struct {
+	Categories []DeviceSyncDisplayCategory `json:"categories"`
+	Id         openapi_types.UUID          `json:"id"`
+	Name       string                      `json:"name"`
+	ProductIds []openapi_types.UUID        `json:"productIds"`
+}
+
+// DeviceSyncPriceItem defines model for DeviceSyncPriceItem.
+type DeviceSyncPriceItem struct {
+	PriceCents int64              `json:"priceCents"`
+	ProductId  openapi_types.UUID `json:"productId"`
+}
+
+// DeviceSyncPriceTemplate defines model for DeviceSyncPriceTemplate.
+type DeviceSyncPriceTemplate struct {
+	Id    openapi_types.UUID    `json:"id"`
+	Items []DeviceSyncPriceItem `json:"items"`
+	Name  string                `json:"name"`
+}
+
+// DeviceSyncProduct defines model for DeviceSyncProduct.
+type DeviceSyncProduct struct {
+	Id        openapi_types.UUID `json:"id"`
+	ImagePath string             `json:"imagePath"`
+
+	// ImageUrl Signed read route for the image, relative to the backend base URL. Empty when the product has no image.
+	ImageUrl    *string `json:"imageUrl,omitempty"`
+	Name        string  `json:"name"`
+	PriceCents  int64   `json:"priceCents"`
+	ProductType string  `json:"productType"`
+	Sku         string  `json:"sku"`
+	Status      string  `json:"status"`
+}
+
+// DeviceSyncSettings defines model for DeviceSyncSettings.
+type DeviceSyncSettings struct {
+	// DebounceSeconds Server-side quiet window before changes become one task.
+	DebounceSeconds  int `json:"debounceSeconds"`
+	HeartbeatSeconds int `json:"heartbeatSeconds"`
+
+	// MaintenancePassword Operator password for the terminal maintenance UI. Empty means the terminal falls back to its built-in default.
+	MaintenancePassword *string `json:"maintenancePassword,omitempty"`
+
+	// ServerBaseUrl Base URL of this backend, used by the terminal UI to resolve relative image routes in the snapshot. Empty when the server cannot determine it.
+	ServerBaseUrl *string `json:"serverBaseUrl,omitempty"`
+
+	// SyncPollSeconds Fallback task poll interval in seconds.
+	SyncPollSeconds int `json:"syncPollSeconds"`
+}
+
+// DeviceSyncShelf defines model for DeviceSyncShelf.
+type DeviceSyncShelf struct {
+	CabinetKind string             `json:"cabinetKind"`
+	CabinetNo   int                `json:"cabinetNo"`
+	Cols        int                `json:"cols"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        *string            `json:"name,omitempty"`
+	Rows        int                `json:"rows"`
+	SaleEnabled bool               `json:"saleEnabled"`
+	Slots       []DeviceSyncSlot   `json:"slots"`
+}
+
+// DeviceSyncSlot defines model for DeviceSyncSlot.
+type DeviceSyncSlot struct {
+	// Capacity Zero means unlimited.
+	Capacity      int                 `json:"capacity"`
+	ColNo         int                 `json:"colNo"`
+	DispenseOrder string              `json:"dispenseOrder"`
+	Id            openapi_types.UUID  `json:"id"`
+	ProductId     *openapi_types.UUID `json:"productId,omitempty"`
+	RowNo         int                 `json:"rowNo"`
+	SaleEnabled   bool                `json:"saleEnabled"`
+	SlotType      string              `json:"slotType"`
+}
+
+// DeviceSyncSnapshot defines model for DeviceSyncSnapshot.
+type DeviceSyncSnapshot struct {
+	Assortment      []DeviceSyncAssortmentItem `json:"assortment"`
+	DisplayTemplate *DeviceSyncDisplayTemplate `json:"displayTemplate,omitempty"`
+	PriceTemplate   *DeviceSyncPriceTemplate   `json:"priceTemplate,omitempty"`
+	Products        []DeviceSyncProduct        `json:"products"`
+	Seq             int64                      `json:"seq"`
+	ServerTime      time.Time                  `json:"serverTime"`
+	Settings        DeviceSyncSettings         `json:"settings"`
+	Shelves         []DeviceSyncShelf          `json:"shelves"`
+	StorePrices     []DeviceSyncPriceItem      `json:"storePrices"`
+	TaskId          *openapi_types.UUID        `json:"taskId,omitempty"`
+
+	// Version Single version label shared by every part of this snapshot.
+	Version string `json:"version"`
+}
+
+// DeviceSyncTaskSummary defines model for DeviceSyncTaskSummary.
+type DeviceSyncTaskSummary struct {
+	CreatedAt time.Time          `json:"createdAt"`
+	Id        openapi_types.UUID `json:"id"`
+	Seq       int64              `json:"seq"`
+
+	// TriggerType AUTO covers configuration-change debounce and first binding sync, MANUAL is an operator trigger.
+	TriggerType SyncTriggerType `json:"triggerType"`
+}
+
+// DeviceSyncTasksResult defines model for DeviceSyncTasksResult.
+type DeviceSyncTasksResult struct {
+	LatestSeq  int64                   `json:"latestSeq"`
+	ServerTime time.Time               `json:"serverTime"`
+	Tasks      []DeviceSyncTaskSummary `json:"tasks"`
 }
 
 // DeviceUnbindEnvelope defines model for DeviceUnbindEnvelope.
@@ -2181,6 +2395,86 @@ type StorePricePageEnvelope struct {
 // StoreStatus DISABLED keeps the store and its price overrides, and takes it out of the pickers, the same way a disabled group does.
 type StoreStatus string
 
+// SyncAckOutcome Result the device reports for a sync task. ACKED means the snapshot was stored, FAILED means sync could not complete.
+type SyncAckOutcome string
+
+// SyncTaskItem defines model for SyncTaskItem.
+type SyncTaskItem struct {
+	AckedAt     *time.Time         `json:"ackedAt,omitempty"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	DeliveredAt *time.Time         `json:"deliveredAt,omitempty"`
+	DeviceCode  string             `json:"deviceCode"`
+	DeviceId    openapi_types.UUID `json:"deviceId"`
+
+	// DueAt When the quiet window elapses and the task is delivered; only set on PENDING tasks.
+	DueAt *time.Time `json:"dueAt,omitempty"`
+
+	// FailReason Short reason reported by the device when the sync failed; only set on FAILED tasks.
+	FailReason *string            `json:"failReason,omitempty"`
+	Id         openapi_types.UUID `json:"id"`
+	Seq        int64              `json:"seq"`
+
+	// Status PENDING is queued inside the debounce window, DELIVERED had its MQTT doorbell sent, ACKED was confirmed by the device, TERMINATED ended without delivery because the device lifecycle released its binding (unbound), FAILED was reported by the device after a sync error.
+	Status SyncTaskStatus `json:"status"`
+
+	// SyncType What kind of data a sync task delivers. OPERATIONAL_DATA is one consistent snapshot of the machine's operational data, covering shelves, slots, product catalogue, store prices, price templates, display templates, sellable assortment and terminal settings; more types may be added later.
+	SyncType SyncType `json:"syncType"`
+
+	// TriggerType AUTO covers configuration-change debounce and first binding sync, MANUAL is an operator trigger.
+	TriggerType SyncTriggerType `json:"triggerType"`
+}
+
+// SyncTaskPage defines model for SyncTaskPage.
+type SyncTaskPage struct {
+	Items    []SyncTaskItem `json:"items"`
+	Page     int            `json:"page"`
+	PageSize int            `json:"pageSize"`
+	Total    int            `json:"total"`
+}
+
+// SyncTaskPageEnvelope defines model for SyncTaskPageEnvelope.
+type SyncTaskPageEnvelope struct {
+	Data SyncTaskPage `json:"data"`
+	Ok   bool         `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// SyncTaskStatus PENDING is queued inside the debounce window, DELIVERED had its MQTT doorbell sent, ACKED was confirmed by the device, TERMINATED ended without delivery because the device lifecycle released its binding (unbound), FAILED was reported by the device after a sync error.
+type SyncTaskStatus string
+
+// SyncTriggerType AUTO covers configuration-change debounce and first binding sync, MANUAL is an operator trigger.
+type SyncTriggerType string
+
+// SyncType What kind of data a sync task delivers. OPERATIONAL_DATA is one consistent snapshot of the machine's operational data, covering shelves, slots, product catalogue, store prices, price templates, display templates, sellable assortment and terminal settings; more types may be added later.
+type SyncType string
+
+// TriggerSyncEnvelope defines model for TriggerSyncEnvelope.
+type TriggerSyncEnvelope struct {
+	Data TriggerSyncResult `json:"data"`
+	Ok   bool              `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// TriggerSyncRequest defines model for TriggerSyncRequest.
+type TriggerSyncRequest struct {
+	DeviceId  *openapi_types.UUID   `json:"deviceId,omitempty"`
+	DeviceIds *[]openapi_types.UUID `json:"deviceIds,omitempty"`
+}
+
+// TriggerSyncResult defines model for TriggerSyncResult.
+type TriggerSyncResult struct {
+	Created bool                `json:"created"`
+	Seq     *int64              `json:"seq,omitempty"`
+	TaskId  *openapi_types.UUID `json:"taskId,omitempty"`
+
+	// Triggered Number of devices for which a task was created.
+	Triggered int `json:"triggered"`
+}
+
 // UpdateAccountRequest defines model for UpdateAccountRequest.
 type UpdateAccountRequest struct {
 	DisplayName *string             `json:"displayName,omitempty"`
@@ -2556,6 +2850,18 @@ type ListStorePricesParams struct {
 	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListSyncTasksParams defines parameters for ListSyncTasks.
+type ListSyncTasksParams struct {
+	Page     *int `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *int `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// DeviceCode Exact device code, or a substring match when short.
+	DeviceCode  *string          `form:"deviceCode,omitempty" json:"deviceCode,omitempty"`
+	SyncType    *SyncType        `form:"syncType,omitempty" json:"syncType,omitempty"`
+	TriggerType *SyncTriggerType `form:"triggerType,omitempty" json:"triggerType,omitempty"`
+	Status      *SyncTaskStatus  `form:"status,omitempty" json:"status,omitempty"`
+}
+
 // CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
 type CreateAccountJSONRequestBody = CreateAccountRequest
 
@@ -2585,6 +2891,9 @@ type CreateCabinetTemplateJSONRequestBody = CreateCabinetTemplateRequest
 
 // UpdateCabinetTemplateJSONRequestBody defines body for UpdateCabinetTemplate for application/json ContentType.
 type UpdateCabinetTemplateJSONRequestBody = UpdateCabinetTemplateRequest
+
+// AckDeviceSyncJSONRequestBody defines body for AckDeviceSync for application/json ContentType.
+type AckDeviceSyncJSONRequestBody = DeviceSyncAckRequest
 
 // UnbindDeviceJSONRequestBody defines body for UnbindDevice for application/json ContentType.
 type UnbindDeviceJSONRequestBody = DeviceUnbindRequest
@@ -2672,6 +2981,9 @@ type SetStorePriceTemplateJSONRequestBody = SetStorePriceTemplateRequest
 
 // SetStorePriceJSONRequestBody defines body for SetStorePrice for application/json ContentType.
 type SetStorePriceJSONRequestBody = SetStorePriceRequest
+
+// TriggerSyncTaskJSONRequestBody defines body for TriggerSyncTask for application/json ContentType.
+type TriggerSyncTaskJSONRequestBody = TriggerSyncRequest
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -3048,6 +3360,51 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/device-api/ping (the `PingDevice` operationId).
 	PingDevice(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AckDeviceSyncWithBody Report the outcome of a full configuration sync task
+	//
+	// Called after the machine has written the snapshot atomically to disk (ACKED),
+	// or when it could not complete the sync (FAILED with a short reason).
+	// Idempotent: reporting the same task twice answers 200 both times.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+	AckDeviceSyncWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AckDeviceSync Report the outcome of a full configuration sync task
+	//
+	// Called after the machine has written the snapshot atomically to disk (ACKED),
+	// or when it could not complete the sync (FAILED with a short reason).
+	// Idempotent: reporting the same task twice answers 200 both times.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+	AckDeviceSync(ctx context.Context, body AckDeviceSyncJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDeviceSyncSnapshot Pull the full, single-transaction catalog snapshot
+	//
+	// One call gives the machine everything it needs to render the home layout
+	// and the maintenance grid: every shelf and slot including unplaced ones,
+	// the product catalogue, the bound display and price templates, the sellable
+	// assortment with resolved prices, and the terminal settings. The server
+	// reads all of it inside one REPEATABLE READ transaction, so shelves, prices
+	// and display can never come from different versions of the data.
+	//
+	// Corresponds with GET /api/v1/device-api/sync/snapshot (the `GetDeviceSyncSnapshot` operationId).
+	GetDeviceSyncSnapshot(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDeviceSyncTasks Poll the newest catalog sync task
+	//
+	// The fallback for a lost MQTT doorbell. Returns the newest task sequence
+	// issued for this machine so it can tell whether the snapshot it holds is
+	// stale. The machine compares `latestSeq` with the sequence it last applied,
+	// pulls the snapshot only when it is behind, and acknowledges the task once
+	// the snapshot is safely on disk.
+	//
+	// Corresponds with GET /api/v1/device-api/sync/tasks (the `ListDeviceSyncTasks` operationId).
+	ListDeviceSyncTasks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UnbindDeviceWithBody Release this machine's own binding
 	//
@@ -4005,6 +4362,49 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
 	SetStorePrice(ctx context.Context, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSyncTasks Page through full configuration sync tasks
+	//
+	// Operator view of the tasks generated when shelf, placement, assortment,
+	// price or terminal configuration changes. Newest first; filtered by device
+	// code, sync type, trigger type or status.
+	//
+	// Corresponds with GET /api/v1/sync-tasks (the `ListSyncTasks` operationId).
+	ListSyncTasks(ctx context.Context, params *ListSyncTasksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TriggerSyncTaskWithBody Queue a catalog sync for one or more devices
+	//
+	// Queues a MANUAL sync task for each given device using the same debounce
+	// window as automatic changes. When a device already has a queued PENDING
+	// task, this resets its due time instead of creating a new one, so there is
+	// at most one pending task per device regardless of trigger source. The
+	// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+	// business write, a device with no pending changes still gets a task, so
+	// historical machines can be synced without editing their details first.
+	// `triggered` counts the devices queued; `taskId` and `seq` are set when
+	// exactly one device was requested.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+	TriggerSyncTaskWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TriggerSyncTask Queue a catalog sync for one or more devices
+	//
+	// Queues a MANUAL sync task for each given device using the same debounce
+	// window as automatic changes. When a device already has a queued PENDING
+	// task, this resets its due time instead of creating a new one, so there is
+	// at most one pending task per device regardless of trigger source. The
+	// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+	// business write, a device with no pending changes still gets a task, so
+	// historical machines can be synced without editing their details first.
+	// `triggered` counts the devices queued; `taskId` and `seq` are set when
+	// exactly one device was requested.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+	TriggerSyncTask(ctx context.Context, body TriggerSyncTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 // ListAccounts List accounts inside the visible subtree
@@ -4609,6 +5009,91 @@ func (c *Client) BindDevice(ctx context.Context, reqEditors ...RequestEditorFn) 
 // Corresponds with GET /api/v1/device-api/ping (the `PingDevice` operationId).
 func (c *Client) PingDevice(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPingDeviceRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AckDeviceSyncWithBody Report the outcome of a full configuration sync task
+//
+// Called after the machine has written the snapshot atomically to disk (ACKED),
+// or when it could not complete the sync (FAILED with a short reason).
+// Idempotent: reporting the same task twice answers 200 both times.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+func (c *Client) AckDeviceSyncWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAckDeviceSyncRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AckDeviceSync Report the outcome of a full configuration sync task
+//
+// Called after the machine has written the snapshot atomically to disk (ACKED),
+// or when it could not complete the sync (FAILED with a short reason).
+// Idempotent: reporting the same task twice answers 200 both times.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+func (c *Client) AckDeviceSync(ctx context.Context, body AckDeviceSyncJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAckDeviceSyncRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDeviceSyncSnapshot Pull the full, single-transaction catalog snapshot
+//
+// One call gives the machine everything it needs to render the home layout
+// and the maintenance grid: every shelf and slot including unplaced ones,
+// the product catalogue, the bound display and price templates, the sellable
+// assortment with resolved prices, and the terminal settings. The server
+// reads all of it inside one REPEATABLE READ transaction, so shelves, prices
+// and display can never come from different versions of the data.
+//
+// Corresponds with GET /api/v1/device-api/sync/snapshot (the `GetDeviceSyncSnapshot` operationId).
+func (c *Client) GetDeviceSyncSnapshot(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDeviceSyncSnapshotRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListDeviceSyncTasks Poll the newest catalog sync task
+//
+// The fallback for a lost MQTT doorbell. Returns the newest task sequence
+// issued for this machine so it can tell whether the snapshot it holds is
+// stale. The machine compares `latestSeq` with the sequence it last applied,
+// pulls the snapshot only when it is behind, and acknowledges the task once
+// the snapshot is safely on disk.
+//
+// Corresponds with GET /api/v1/device-api/sync/tasks (the `ListDeviceSyncTasks` operationId).
+func (c *Client) ListDeviceSyncTasks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDeviceSyncTasksRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -6526,6 +7011,79 @@ func (c *Client) SetStorePrice(ctx context.Context, storeId StoreId, productId P
 	return c.Client.Do(req)
 }
 
+// ListSyncTasks Page through full configuration sync tasks
+//
+// Operator view of the tasks generated when shelf, placement, assortment,
+// price or terminal configuration changes. Newest first; filtered by device
+// code, sync type, trigger type or status.
+//
+// Corresponds with GET /api/v1/sync-tasks (the `ListSyncTasks` operationId).
+func (c *Client) ListSyncTasks(ctx context.Context, params *ListSyncTasksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSyncTasksRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TriggerSyncTaskWithBody Queue a catalog sync for one or more devices
+//
+// Queues a MANUAL sync task for each given device using the same debounce
+// window as automatic changes. When a device already has a queued PENDING
+// task, this resets its due time instead of creating a new one, so there is
+// at most one pending task per device regardless of trigger source. The
+// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+// business write, a device with no pending changes still gets a task, so
+// historical machines can be synced without editing their details first.
+// `triggered` counts the devices queued; `taskId` and `seq` are set when
+// exactly one device was requested.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+func (c *Client) TriggerSyncTaskWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTriggerSyncTaskRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TriggerSyncTask Queue a catalog sync for one or more devices
+//
+// Queues a MANUAL sync task for each given device using the same debounce
+// window as automatic changes. When a device already has a queued PENDING
+// task, this resets its due time instead of creating a new one, so there is
+// at most one pending task per device regardless of trigger source. The
+// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+// business write, a device with no pending changes still gets a task, so
+// historical machines can be synced without editing their details first.
+// `triggered` counts the devices queued; `taskId` and `seq` are set when
+// exactly one device was requested.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+func (c *Client) TriggerSyncTask(ctx context.Context, body TriggerSyncTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTriggerSyncTaskRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // NewListAccountsRequest constructs an http.Request for the ListAccounts method
 func NewListAccountsRequest(server string, params *ListAccountsParams) (*http.Request, error) {
 	var err error
@@ -7540,6 +8098,100 @@ func NewPingDeviceRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/device-api/ping")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAckDeviceSyncRequest calls the generic AckDeviceSync builder with application/json body
+func NewAckDeviceSyncRequest(server string, body AckDeviceSyncJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAckDeviceSyncRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewAckDeviceSyncRequestWithBody constructs an http.Request for the AckDeviceSync method, with any body, and a specified content type
+func NewAckDeviceSyncRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-api/sync/ack")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetDeviceSyncSnapshotRequest constructs an http.Request for the GetDeviceSyncSnapshot method
+func NewGetDeviceSyncSnapshotRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-api/sync/snapshot")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListDeviceSyncTasksRequest constructs an http.Request for the ListDeviceSyncTasks method
+func NewListDeviceSyncTasksRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-api/sync/tasks")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -10645,6 +11297,160 @@ func NewSetStorePriceRequestWithBody(server string, storeId StoreId, productId P
 	return req, nil
 }
 
+// NewListSyncTasksRequest constructs an http.Request for the ListSyncTasks method
+func NewListSyncTasksRequest(server string, params *ListSyncTasksParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sync-tasks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.DeviceCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "deviceCode", *params.DeviceCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SyncType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "syncType", *params.SyncType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TriggerType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "triggerType", *params.TriggerType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewTriggerSyncTaskRequest calls the generic TriggerSyncTask builder with application/json body
+func NewTriggerSyncTaskRequest(server string, body TriggerSyncTaskJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewTriggerSyncTaskRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewTriggerSyncTaskRequestWithBody constructs an http.Request for the TriggerSyncTask method, with any body, and a specified content type
+func NewTriggerSyncTaskRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sync-tasks/trigger")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 func (c *Client) applyEditors(ctx context.Context, req *http.Request, additionalEditors []RequestEditorFn) error {
 	for _, r := range c.RequestEditors {
 		if err := r(ctx, req); err != nil {
@@ -11012,6 +11818,55 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/device-api/ping (the `PingDevice` operationId).
 	PingDeviceWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PingDeviceResponse, error)
+
+	// AckDeviceSyncWithBodyWithResponse Report the outcome of a full configuration sync task
+	//
+	// Called after the machine has written the snapshot atomically to disk (ACKED),
+	// or when it could not complete the sync (FAILED with a short reason).
+	// Idempotent: reporting the same task twice answers 200 both times.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+	AckDeviceSyncWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AckDeviceSyncResponse, error)
+
+	// AckDeviceSyncWithResponse Report the outcome of a full configuration sync task
+	//
+	// Called after the machine has written the snapshot atomically to disk (ACKED),
+	// or when it could not complete the sync (FAILED with a short reason).
+	// Idempotent: reporting the same task twice answers 200 both times.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+	AckDeviceSyncWithResponse(ctx context.Context, body AckDeviceSyncJSONRequestBody, reqEditors ...RequestEditorFn) (*AckDeviceSyncResponse, error)
+
+	// GetDeviceSyncSnapshotWithResponse Pull the full, single-transaction catalog snapshot
+	//
+	// One call gives the machine everything it needs to render the home layout
+	// and the maintenance grid: every shelf and slot including unplaced ones,
+	// the product catalogue, the bound display and price templates, the sellable
+	// assortment with resolved prices, and the terminal settings. The server
+	// reads all of it inside one REPEATABLE READ transaction, so shelves, prices
+	// and display can never come from different versions of the data.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/device-api/sync/snapshot (the `GetDeviceSyncSnapshot` operationId).
+	GetDeviceSyncSnapshotWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetDeviceSyncSnapshotResponse, error)
+
+	// ListDeviceSyncTasksWithResponse Poll the newest catalog sync task
+	//
+	// The fallback for a lost MQTT doorbell. Returns the newest task sequence
+	// issued for this machine so it can tell whether the snapshot it holds is
+	// stale. The machine compares `latestSeq` with the sequence it last applied,
+	// pulls the snapshot only when it is behind, and acknowledges the task once
+	// the snapshot is safely on disk.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/device-api/sync/tasks (the `ListDeviceSyncTasks` operationId).
+	ListDeviceSyncTasksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListDeviceSyncTasksResponse, error)
 
 	// UnbindDeviceWithBodyWithResponse Release this machine's own binding
 	//
@@ -12045,6 +12900,51 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/stores/{storeId}/prices/{productId} (the `SetStorePrice` operationId).
 	SetStorePriceWithResponse(ctx context.Context, storeId StoreId, productId ProductId, body SetStorePriceJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStorePriceResponse, error)
+
+	// ListSyncTasksWithResponse Page through full configuration sync tasks
+	//
+	// Operator view of the tasks generated when shelf, placement, assortment,
+	// price or terminal configuration changes. Newest first; filtered by device
+	// code, sync type, trigger type or status.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/sync-tasks (the `ListSyncTasks` operationId).
+	ListSyncTasksWithResponse(ctx context.Context, params *ListSyncTasksParams, reqEditors ...RequestEditorFn) (*ListSyncTasksResponse, error)
+
+	// TriggerSyncTaskWithBodyWithResponse Queue a catalog sync for one or more devices
+	//
+	// Queues a MANUAL sync task for each given device using the same debounce
+	// window as automatic changes. When a device already has a queued PENDING
+	// task, this resets its due time instead of creating a new one, so there is
+	// at most one pending task per device regardless of trigger source. The
+	// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+	// business write, a device with no pending changes still gets a task, so
+	// historical machines can be synced without editing their details first.
+	// `triggered` counts the devices queued; `taskId` and `seq` are set when
+	// exactly one device was requested.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+	TriggerSyncTaskWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TriggerSyncTaskResponse, error)
+
+	// TriggerSyncTaskWithResponse Queue a catalog sync for one or more devices
+	//
+	// Queues a MANUAL sync task for each given device using the same debounce
+	// window as automatic changes. When a device already has a queued PENDING
+	// task, this resets its due time instead of creating a new one, so there is
+	// at most one pending task per device regardless of trigger source. The
+	// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+	// business write, a device with no pending changes still gets a task, so
+	// historical machines can be synced without editing their details first.
+	// `triggered` counts the devices queued; `taskId` and `seq` are set when
+	// exactly one device was requested.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+	TriggerSyncTaskWithResponse(ctx context.Context, body TriggerSyncTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*TriggerSyncTaskResponse, error)
 }
 
 type ListAccountsResponse struct {
@@ -13049,6 +13949,150 @@ func (r PingDeviceResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PingDeviceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AckDeviceSyncResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EmptyEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AckDeviceSyncResponse) GetJSON200() *EmptyEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AckDeviceSyncResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AckDeviceSyncResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AckDeviceSyncResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AckDeviceSyncResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AckDeviceSyncResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDeviceSyncSnapshotResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceSyncSnapshot
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDeviceSyncSnapshotResponse) GetJSON200() *DeviceSyncSnapshot {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDeviceSyncSnapshotResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDeviceSyncSnapshotResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDeviceSyncSnapshotResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDeviceSyncSnapshotResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDeviceSyncSnapshotResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListDeviceSyncTasksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceSyncTasksResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDeviceSyncTasksResponse) GetJSON200() *DeviceSyncTasksResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListDeviceSyncTasksResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDeviceSyncTasksResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDeviceSyncTasksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDeviceSyncTasksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDeviceSyncTasksResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -16264,6 +17308,102 @@ func (r SetStorePriceResponse) ContentType() string {
 	return ""
 }
 
+type ListSyncTasksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SyncTaskPageEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListSyncTasksResponse) GetJSON200() *SyncTaskPageEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListSyncTasksResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListSyncTasksResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSyncTasksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSyncTasksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSyncTasksResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TriggerSyncTaskResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TriggerSyncEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r TriggerSyncTaskResponse) GetJSON200() *TriggerSyncEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r TriggerSyncTaskResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r TriggerSyncTaskResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TriggerSyncTaskResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TriggerSyncTaskResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TriggerSyncTaskResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListAccountsWithResponse List accounts inside the visible subtree
 //
 // Returns a wrapper object for the known response body format(s).
@@ -16772,6 +17912,79 @@ func (c *ClientWithResponses) PingDeviceWithResponse(ctx context.Context, reqEdi
 		return nil, err
 	}
 	return ParsePingDeviceResponse(rsp)
+}
+
+// AckDeviceSyncWithBodyWithResponse Report the outcome of a full configuration sync task
+//
+// Called after the machine has written the snapshot atomically to disk (ACKED),
+// or when it could not complete the sync (FAILED with a short reason).
+// Idempotent: reporting the same task twice answers 200 both times.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+func (c *ClientWithResponses) AckDeviceSyncWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AckDeviceSyncResponse, error) {
+	rsp, err := c.AckDeviceSyncWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAckDeviceSyncResponse(rsp)
+}
+
+// AckDeviceSyncWithResponse Report the outcome of a full configuration sync task
+//
+// Called after the machine has written the snapshot atomically to disk (ACKED),
+// or when it could not complete the sync (FAILED with a short reason).
+// Idempotent: reporting the same task twice answers 200 both times.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-api/sync/ack (the `AckDeviceSync` operationId).
+func (c *ClientWithResponses) AckDeviceSyncWithResponse(ctx context.Context, body AckDeviceSyncJSONRequestBody, reqEditors ...RequestEditorFn) (*AckDeviceSyncResponse, error) {
+	rsp, err := c.AckDeviceSync(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAckDeviceSyncResponse(rsp)
+}
+
+// GetDeviceSyncSnapshotWithResponse Pull the full, single-transaction catalog snapshot
+//
+// One call gives the machine everything it needs to render the home layout
+// and the maintenance grid: every shelf and slot including unplaced ones,
+// the product catalogue, the bound display and price templates, the sellable
+// assortment with resolved prices, and the terminal settings. The server
+// reads all of it inside one REPEATABLE READ transaction, so shelves, prices
+// and display can never come from different versions of the data.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/device-api/sync/snapshot (the `GetDeviceSyncSnapshot` operationId).
+func (c *ClientWithResponses) GetDeviceSyncSnapshotWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetDeviceSyncSnapshotResponse, error) {
+	rsp, err := c.GetDeviceSyncSnapshot(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDeviceSyncSnapshotResponse(rsp)
+}
+
+// ListDeviceSyncTasksWithResponse Poll the newest catalog sync task
+//
+// The fallback for a lost MQTT doorbell. Returns the newest task sequence
+// issued for this machine so it can tell whether the snapshot it holds is
+// stale. The machine compares `latestSeq` with the sequence it last applied,
+// pulls the snapshot only when it is behind, and acknowledges the task once
+// the snapshot is safely on disk.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/device-api/sync/tasks (the `ListDeviceSyncTasks` operationId).
+func (c *ClientWithResponses) ListDeviceSyncTasksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListDeviceSyncTasksResponse, error) {
+	rsp, err := c.ListDeviceSyncTasks(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDeviceSyncTasksResponse(rsp)
 }
 
 // UnbindDeviceWithBodyWithResponse Release this machine's own binding
@@ -18377,6 +19590,69 @@ func (c *ClientWithResponses) SetStorePriceWithResponse(ctx context.Context, sto
 	return ParseSetStorePriceResponse(rsp)
 }
 
+// ListSyncTasksWithResponse Page through full configuration sync tasks
+//
+// Operator view of the tasks generated when shelf, placement, assortment,
+// price or terminal configuration changes. Newest first; filtered by device
+// code, sync type, trigger type or status.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/sync-tasks (the `ListSyncTasks` operationId).
+func (c *ClientWithResponses) ListSyncTasksWithResponse(ctx context.Context, params *ListSyncTasksParams, reqEditors ...RequestEditorFn) (*ListSyncTasksResponse, error) {
+	rsp, err := c.ListSyncTasks(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSyncTasksResponse(rsp)
+}
+
+// TriggerSyncTaskWithBodyWithResponse Queue a catalog sync for one or more devices
+//
+// Queues a MANUAL sync task for each given device using the same debounce
+// window as automatic changes. When a device already has a queued PENDING
+// task, this resets its due time instead of creating a new one, so there is
+// at most one pending task per device regardless of trigger source. The
+// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+// business write, a device with no pending changes still gets a task, so
+// historical machines can be synced without editing their details first.
+// `triggered` counts the devices queued; `taskId` and `seq` are set when
+// exactly one device was requested.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+func (c *ClientWithResponses) TriggerSyncTaskWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TriggerSyncTaskResponse, error) {
+	rsp, err := c.TriggerSyncTaskWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTriggerSyncTaskResponse(rsp)
+}
+
+// TriggerSyncTaskWithResponse Queue a catalog sync for one or more devices
+//
+// Queues a MANUAL sync task for each given device using the same debounce
+// window as automatic changes. When a device already has a queued PENDING
+// task, this resets its due time instead of creating a new one, so there is
+// at most one pending task per device regardless of trigger source. The
+// MQTT doorbell is sent only after the quiet window elapses. Unlike a
+// business write, a device with no pending changes still gets a task, so
+// historical machines can be synced without editing their details first.
+// `triggered` counts the devices queued; `taskId` and `seq` are set when
+// exactly one device was requested.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/sync-tasks/trigger (the `TriggerSyncTask` operationId).
+func (c *ClientWithResponses) TriggerSyncTaskWithResponse(ctx context.Context, body TriggerSyncTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*TriggerSyncTaskResponse, error) {
+	rsp, err := c.TriggerSyncTask(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTriggerSyncTaskResponse(rsp)
+}
+
 // ParseListAccountsResponse parses an HTTP response from a ListAccountsWithResponse call
 func ParseListAccountsResponse(rsp *http.Response) (*ListAccountsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -19053,6 +20329,105 @@ func ParsePingDeviceResponse(rsp *http.Response) (*PingDeviceResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DevicePingEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAckDeviceSyncResponse parses an HTTP response from a AckDeviceSyncWithResponse call
+func ParseAckDeviceSyncResponse(rsp *http.Response) (*AckDeviceSyncResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AckDeviceSyncResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmptyEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDeviceSyncSnapshotResponse parses an HTTP response from a GetDeviceSyncSnapshotWithResponse call
+func ParseGetDeviceSyncSnapshotResponse(rsp *http.Response) (*GetDeviceSyncSnapshotResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDeviceSyncSnapshotResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceSyncSnapshot
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListDeviceSyncTasksResponse parses an HTTP response from a ListDeviceSyncTasksWithResponse call
+func ParseListDeviceSyncTasksResponse(rsp *http.Response) (*ListDeviceSyncTasksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDeviceSyncTasksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceSyncTasksResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -21274,6 +22649,72 @@ func ParseSetStorePriceResponse(rsp *http.Response) (*SetStorePriceResponse, err
 	return response, nil
 }
 
+// ParseListSyncTasksResponse parses an HTTP response from a ListSyncTasksWithResponse call
+func ParseListSyncTasksResponse(rsp *http.Response) (*ListSyncTasksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSyncTasksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SyncTaskPageEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTriggerSyncTaskResponse parses an HTTP response from a TriggerSyncTaskWithResponse call
+func ParseTriggerSyncTaskResponse(rsp *http.Response) (*TriggerSyncTaskResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TriggerSyncTaskResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TriggerSyncEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// ListAccounts List accounts inside the visible subtree
@@ -21339,6 +22780,15 @@ type ServerInterface interface {
 	// PingDevice Prove that a bound device can authenticate
 	// (GET /api/v1/device-api/ping)
 	PingDevice(w http.ResponseWriter, r *http.Request)
+	// AckDeviceSync Report the outcome of a full configuration sync task
+	// (POST /api/v1/device-api/sync/ack)
+	AckDeviceSync(w http.ResponseWriter, r *http.Request)
+	// GetDeviceSyncSnapshot Pull the full, single-transaction catalog snapshot
+	// (GET /api/v1/device-api/sync/snapshot)
+	GetDeviceSyncSnapshot(w http.ResponseWriter, r *http.Request)
+	// ListDeviceSyncTasks Poll the newest catalog sync task
+	// (GET /api/v1/device-api/sync/tasks)
+	ListDeviceSyncTasks(w http.ResponseWriter, r *http.Request)
 	// UnbindDevice Release this machine's own binding
 	// (POST /api/v1/device-api/unbind)
 	UnbindDevice(w http.ResponseWriter, r *http.Request)
@@ -21540,6 +22990,12 @@ type ServerInterface interface {
 	// SetStorePrice Override this store's price for one product
 	// (PUT /api/v1/stores/{storeId}/prices/{productId})
 	SetStorePrice(w http.ResponseWriter, r *http.Request, storeId StoreId, productId ProductId)
+	// ListSyncTasks Page through full configuration sync tasks
+	// (GET /api/v1/sync-tasks)
+	ListSyncTasks(w http.ResponseWriter, r *http.Request, params ListSyncTasksParams)
+	// TriggerSyncTask Queue a catalog sync for one or more devices
+	// (POST /api/v1/sync-tasks/trigger)
+	TriggerSyncTask(w http.ResponseWriter, r *http.Request)
 }
 
 // Unimplemented server implementation that returns http.StatusNotImplemented for each endpoint.
@@ -21669,6 +23125,24 @@ func (_ Unimplemented) BindDevice(w http.ResponseWriter, r *http.Request) {
 // PingDevice Prove that a bound device can authenticate
 // (GET /api/v1/device-api/ping)
 func (_ Unimplemented) PingDevice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AckDeviceSync Report the outcome of a full configuration sync task
+// (POST /api/v1/device-api/sync/ack)
+func (_ Unimplemented) AckDeviceSync(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetDeviceSyncSnapshot Pull the full, single-transaction catalog snapshot
+// (GET /api/v1/device-api/sync/snapshot)
+func (_ Unimplemented) GetDeviceSyncSnapshot(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListDeviceSyncTasks Poll the newest catalog sync task
+// (GET /api/v1/device-api/sync/tasks)
+func (_ Unimplemented) ListDeviceSyncTasks(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -22071,6 +23545,18 @@ func (_ Unimplemented) ClearStorePrice(w http.ResponseWriter, r *http.Request, s
 // SetStorePrice Override this store's price for one product
 // (PUT /api/v1/stores/{storeId}/prices/{productId})
 func (_ Unimplemented) SetStorePrice(w http.ResponseWriter, r *http.Request, storeId StoreId, productId ProductId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListSyncTasks Page through full configuration sync tasks
+// (GET /api/v1/sync-tasks)
+func (_ Unimplemented) ListSyncTasks(w http.ResponseWriter, r *http.Request, params ListSyncTasksParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// TriggerSyncTask Queue a catalog sync for one or more devices
+// (POST /api/v1/sync-tasks/trigger)
+func (_ Unimplemented) TriggerSyncTask(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -22730,6 +24216,48 @@ func (siw *ServerInterfaceWrapper) PingDevice(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.PingDevice(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AckDeviceSync operation middleware
+func (siw *ServerInterfaceWrapper) AckDeviceSync(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AckDeviceSync(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDeviceSyncSnapshot operation middleware
+func (siw *ServerInterfaceWrapper) GetDeviceSyncSnapshot(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDeviceSyncSnapshot(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDeviceSyncTasks operation middleware
+func (siw *ServerInterfaceWrapper) ListDeviceSyncTasks(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDeviceSyncTasks(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -24778,6 +26306,118 @@ func (siw *ServerInterfaceWrapper) SetStorePrice(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListSyncTasks operation middleware
+func (siw *ServerInterfaceWrapper) ListSyncTasks(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListSyncTasksParams
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "page"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pageSize", r.URL.Query(), &params.PageSize, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pageSize"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pageSize", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "deviceCode" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "deviceCode", r.URL.Query(), &params.DeviceCode, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "deviceCode"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "deviceCode", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "syncType" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "syncType", r.URL.Query(), &params.SyncType, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "syncType"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "syncType", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "triggerType" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "triggerType", r.URL.Query(), &params.TriggerType, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "triggerType"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "triggerType", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSyncTasks(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TriggerSyncTask operation middleware
+func (siw *ServerInterfaceWrapper) TriggerSyncTask(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TriggerSyncTask(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -25154,6 +26794,21 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/objects", wrapper.UploadObject)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/device-api/sync/tasks", wrapper.ListDeviceSyncTasks)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/device-api/sync/snapshot", wrapper.GetDeviceSyncSnapshot)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/device-api/sync/ack", wrapper.AckDeviceSync)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/sync-tasks", wrapper.ListSyncTasks)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/sync-tasks/trigger", wrapper.TriggerSyncTask)
 	})
 
 	return r
