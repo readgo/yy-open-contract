@@ -798,10 +798,17 @@ paths:
         working at once.
 
         This is the only way to re-issue a credential, so it is its own permission
-        point and it is recorded: who released it and when.
+        point and it is recorded: who released it and when. The caller must re-enter
+        their own account password, so a borrowed session cannot release a binding.
       tags: [devices]
       parameters:
         - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetDeviceBindingRequest'
       responses:
         '200':
           description: Released
@@ -3825,6 +3832,16 @@ components:
         saleEnabled:
           type: boolean
           description: Sale state for this device. Does not affect connection or device commands.
+
+    ResetDeviceBindingRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: The caller's current account password, re-entered to confirm the release.
 
     # --- placement -------------------------------------------------------
     ProductType:

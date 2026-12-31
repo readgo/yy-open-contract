@@ -2177,6 +2177,12 @@ type ReorderGroupRequest struct {
 	Direction GroupDirection `json:"direction"`
 }
 
+// ResetDeviceBindingRequest defines model for ResetDeviceBindingRequest.
+type ResetDeviceBindingRequest struct {
+	// Password The caller's current account password, re-entered to confirm the release.
+	Password string `json:"password"`
+}
+
 // ResetPasswordRequest defines model for ResetPasswordRequest.
 type ResetPasswordRequest struct {
 	NewPassword string `json:"newPassword"`
@@ -3006,6 +3012,9 @@ type UpdateCabinetJSONRequestBody = UpdateCabinetRequest
 // UpdateDeviceLayoutJSONRequestBody defines body for UpdateDeviceLayout for application/json ContentType.
 type UpdateDeviceLayoutJSONRequestBody = UpdateDeviceLayoutRequest
 
+// ResetDeviceBindingJSONRequestBody defines body for ResetDeviceBinding for application/json ContentType.
+type ResetDeviceBindingJSONRequestBody = ResetDeviceBindingRequest
+
 // UpdateSlotJSONRequestBody defines body for UpdateSlot for application/json ContentType.
 type UpdateSlotJSONRequestBody = UpdateSlotRequest
 
@@ -3766,6 +3775,21 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
 	UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ResetDeviceBindingWithBody Release the binding so the machine can claim the communication code again
+	//
+	// Clears the serial number and the credential and returns the device to the
+	// unbound state; the next claim mints a fresh credential. The old one stops
+	// working at once.
+	//
+	// This is the only way to re-issue a credential, so it is its own permission
+	// point and it is recorded: who released it and when. The caller must re-enter
+	// their own account password, so a borrowed session cannot release a binding.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
+	ResetDeviceBindingWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ResetDeviceBinding Release the binding so the machine can claim the communication code again
 	//
 	// Clears the serial number and the credential and returns the device to the
@@ -3773,10 +3797,13 @@ type ClientInterface interface {
 	// working at once.
 	//
 	// This is the only way to re-issue a credential, so it is its own permission
-	// point and it is recorded: who released it and when.
+	// point and it is recorded: who released it and when. The caller must re-enter
+	// their own account password, so a borrowed session cannot release a binding.
+	//
+	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
-	ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ResetDeviceBinding(ctx context.Context, deviceId DeviceId, body ResetDeviceBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateSlotWithBody Place or remove a product and toggle a slot's sale state
 	//
@@ -5741,6 +5768,31 @@ func (c *Client) UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body
 	return c.Client.Do(req)
 }
 
+// ResetDeviceBindingWithBody Release the binding so the machine can claim the communication code again
+//
+// Clears the serial number and the credential and returns the device to the
+// unbound state; the next claim mints a fresh credential. The old one stops
+// working at once.
+//
+// This is the only way to re-issue a credential, so it is its own permission
+// point and it is recorded: who released it and when. The caller must re-enter
+// their own account password, so a borrowed session cannot release a binding.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
+func (c *Client) ResetDeviceBindingWithBody(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResetDeviceBindingRequestWithBody(c.Server, deviceId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ResetDeviceBinding Release the binding so the machine can claim the communication code again
 //
 // Clears the serial number and the credential and returns the device to the
@@ -5748,11 +5800,14 @@ func (c *Client) UpdateDeviceLayout(ctx context.Context, deviceId DeviceId, body
 // working at once.
 //
 // This is the only way to re-issue a credential, so it is its own permission
-// point and it is recorded: who released it and when.
+// point and it is recorded: who released it and when. The caller must re-enter
+// their own account password, so a borrowed session cannot release a binding.
+//
+// Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
-func (c *Client) ResetDeviceBinding(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewResetDeviceBindingRequest(c.Server, deviceId)
+func (c *Client) ResetDeviceBinding(ctx context.Context, deviceId DeviceId, body ResetDeviceBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResetDeviceBindingRequest(c.Server, deviceId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9161,8 +9216,19 @@ func NewUpdateDeviceLayoutRequestWithBody(server string, deviceId DeviceId, cont
 	return req, nil
 }
 
-// NewResetDeviceBindingRequest constructs an http.Request for the ResetDeviceBinding method
-func NewResetDeviceBindingRequest(server string, deviceId DeviceId) (*http.Request, error) {
+// NewResetDeviceBindingRequest calls the generic ResetDeviceBinding builder with application/json body
+func NewResetDeviceBindingRequest(server string, deviceId DeviceId, body ResetDeviceBindingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewResetDeviceBindingRequestWithBody(server, deviceId, "application/json", bodyReader)
+}
+
+// NewResetDeviceBindingRequestWithBody constructs an http.Request for the ResetDeviceBinding method, with any body, and a specified content type
+func NewResetDeviceBindingRequestWithBody(server string, deviceId DeviceId, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9187,10 +9253,12 @@ func NewResetDeviceBindingRequest(server string, deviceId DeviceId) (*http.Reque
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -12397,6 +12465,21 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/devices/{deviceId}/layout (the `UpdateDeviceLayout` operationId).
 	UpdateDeviceLayoutWithResponse(ctx context.Context, deviceId DeviceId, body UpdateDeviceLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDeviceLayoutResponse, error)
 
+	// ResetDeviceBindingWithBodyWithResponse Release the binding so the machine can claim the communication code again
+	//
+	// Clears the serial number and the credential and returns the device to the
+	// unbound state; the next claim mints a fresh credential. The old one stops
+	// working at once.
+	//
+	// This is the only way to re-issue a credential, so it is its own permission
+	// point and it is recorded: who released it and when. The caller must re-enter
+	// their own account password, so a borrowed session cannot release a binding.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
+	ResetDeviceBindingWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error)
+
 	// ResetDeviceBindingWithResponse Release the binding so the machine can claim the communication code again
 	//
 	// Clears the serial number and the credential and returns the device to the
@@ -12404,12 +12487,13 @@ type ClientWithResponsesInterface interface {
 	// working at once.
 	//
 	// This is the only way to re-issue a credential, so it is its own permission
-	// point and it is recorded: who released it and when.
+	// point and it is recorded: who released it and when. The caller must re-enter
+	// their own account password, so a borrowed session cannot release a binding.
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
-	ResetDeviceBindingWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error)
+	ResetDeviceBindingWithResponse(ctx context.Context, deviceId DeviceId, body ResetDeviceBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error)
 
 	// UpdateSlotWithBodyWithResponse Place or remove a product and toggle a slot's sale state
 	//
@@ -18791,6 +18875,27 @@ func (c *ClientWithResponses) UpdateDeviceLayoutWithResponse(ctx context.Context
 	return ParseUpdateDeviceLayoutResponse(rsp)
 }
 
+// ResetDeviceBindingWithBodyWithResponse Release the binding so the machine can claim the communication code again
+//
+// Clears the serial number and the credential and returns the device to the
+// unbound state; the next claim mints a fresh credential. The old one stops
+// working at once.
+//
+// This is the only way to re-issue a credential, so it is its own permission
+// point and it is recorded: who released it and when. The caller must re-enter
+// their own account password, so a borrowed session cannot release a binding.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
+func (c *ClientWithResponses) ResetDeviceBindingWithBodyWithResponse(ctx context.Context, deviceId DeviceId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error) {
+	rsp, err := c.ResetDeviceBindingWithBody(ctx, deviceId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseResetDeviceBindingResponse(rsp)
+}
+
 // ResetDeviceBindingWithResponse Release the binding so the machine can claim the communication code again
 //
 // Clears the serial number and the credential and returns the device to the
@@ -18798,13 +18903,14 @@ func (c *ClientWithResponses) UpdateDeviceLayoutWithResponse(ctx context.Context
 // working at once.
 //
 // This is the only way to re-issue a credential, so it is its own permission
-// point and it is recorded: who released it and when.
+// point and it is recorded: who released it and when. The caller must re-enter
+// their own account password, so a borrowed session cannot release a binding.
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /api/v1/devices/{deviceId}/reset-binding (the `ResetDeviceBinding` operationId).
-func (c *ClientWithResponses) ResetDeviceBindingWithResponse(ctx context.Context, deviceId DeviceId, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error) {
-	rsp, err := c.ResetDeviceBinding(ctx, deviceId, reqEditors...)
+func (c *ClientWithResponses) ResetDeviceBindingWithResponse(ctx context.Context, deviceId DeviceId, body ResetDeviceBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*ResetDeviceBindingResponse, error) {
+	rsp, err := c.ResetDeviceBinding(ctx, deviceId, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
