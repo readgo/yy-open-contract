@@ -674,6 +674,36 @@
           "type": "boolean",
           "required": true,
           "description": "Whether this machine holds a credential."
+        },
+        {
+          "path": "ui",
+          "type": "object (UIPrefs)",
+          "required": true,
+          "description": "UI display preferences shared by the device screen and remote views."
+        },
+        {
+          "path": "ui.language",
+          "type": "string",
+          "required": true,
+          "description": "Active UI language code; empty until a person picks one, so a first boot may follow the browser language."
+        },
+        {
+          "path": "ui.enabledLanguages",
+          "type": "array\u003cstring\u003e",
+          "required": true,
+          "description": "Languages offered by the top-bar switch, in display order."
+        },
+        {
+          "path": "ui.kiosk",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the device stays locked to the fullscreen store screen."
+        },
+        {
+          "path": "ui.shelfLayout",
+          "type": "string",
+          "required": true,
+          "description": "Store home structure: stack (categories above the grid) or row (categories to the left)."
         }
       ],
       "freeFormArgs": true
@@ -1051,6 +1081,97 @@
         }
       ],
       "freeFormArgs": true
+    },
+    {
+      "name": "ui.prefs.get",
+      "surface": "invoke",
+      "summary": "UI display preferences shared by the device screen and every remote view of this machine.",
+      "idempotency": "optional",
+      "result": [
+        {
+          "path": "language",
+          "type": "string",
+          "required": true,
+          "description": "Active UI language code; empty until a person picks one, so a first boot may follow the browser language."
+        },
+        {
+          "path": "enabledLanguages",
+          "type": "array\u003cstring\u003e",
+          "required": true,
+          "description": "Languages offered by the top-bar switch, in display order."
+        },
+        {
+          "path": "kiosk",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the device stays locked to the fullscreen store screen."
+        },
+        {
+          "path": "shelfLayout",
+          "type": "string",
+          "required": true,
+          "description": "Store home structure: stack (categories above the grid) or row (categories to the left)."
+        }
+      ],
+      "freeFormArgs": true
+    },
+    {
+      "name": "ui.prefs.set",
+      "surface": "invoke",
+      "summary": "Update the shared UI display preferences: active language, enabled languages, kiosk lock and store home layout.",
+      "idempotency": "optional",
+      "args": [
+        {
+          "path": "language",
+          "type": "string | null",
+          "required": false,
+          "description": "New active language code."
+        },
+        {
+          "path": "enabledLanguages",
+          "type": "array\u003cstring\u003e | null",
+          "required": false,
+          "description": "New list of enabled language codes; at least one is required."
+        },
+        {
+          "path": "kiosk",
+          "type": "boolean | null",
+          "required": false,
+          "description": "Turn the fullscreen kiosk lock on or off."
+        },
+        {
+          "path": "shelfLayout",
+          "type": "string | null",
+          "required": false,
+          "description": "New store home structure: stack or row."
+        }
+      ],
+      "result": [
+        {
+          "path": "language",
+          "type": "string",
+          "required": true,
+          "description": "Active UI language code; empty until a person picks one, so a first boot may follow the browser language."
+        },
+        {
+          "path": "enabledLanguages",
+          "type": "array\u003cstring\u003e",
+          "required": true,
+          "description": "Languages offered by the top-bar switch, in display order."
+        },
+        {
+          "path": "kiosk",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the device stays locked to the fullscreen store screen."
+        },
+        {
+          "path": "shelfLayout",
+          "type": "string",
+          "required": true,
+          "description": "Store home structure: stack (categories above the grid) or row (categories to the left)."
+        }
+      ]
     },
     {
       "name": "admin.config.get",
