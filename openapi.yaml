@@ -812,6 +812,34 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/device-app-view/sessions:
+    post:
+      operationId: createDeviceAppViewSession
+      summary: Create a short-lived browser session for a device's terminal UI
+      description: >
+        Returns a one-time URL that opens the device's own terminal UI through the
+        outbound tunnel. The caller needs `device:read` and the device must be in
+        the caller's visible group subtree. The session is scoped to this device
+        and this operator; the URL carries a short-lived ticket that the gateway
+        exchanges for an HttpOnly cookie. Admin and connection-changing actions
+        remain unavailable through the remote view.
+      tags: [devices]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeviceAppViewSessionRequest'
+      responses:
+        '200':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceAppViewSessionEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
   /api/v1/devices/{deviceId}/store:
     put:
       operationId: setDeviceStore
@@ -2068,6 +2096,30 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
+  /api/v1/device-api/tunnel-ticket:
+    get:
+      operationId: getDeviceTunnelTicket
+      summary: Request a short-lived ticket for the device tunnel
+      description: >
+        The machine opens an outbound WebSocket tunnel to the remote view gateway
+        and authenticates the upgrade with the ticket returned here. The ticket is
+        signed by the server, bound to this device and expires after a few minutes;
+        it grants no business API access on its own. Only a bound, serviceable
+        machine can obtain one.
+      tags: [deviceApi]
+      security:
+        - deviceAuth: []
+          deviceSN: []
+      responses:
+        '200':
+          description: Ticket issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceTunnelTicketEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
   /api/v1/device-api/unbind:
     post:
       operationId: unbindDevice
@@ -2945,6 +2997,7 @@ components:
         - DEVICE_AUTH_MALFORMED
         - DEVICE_BOUND_CANNOT_DELETE
         - DEVICE_DISABLED
+        - DEVICE_NOT_AVAILABLE
         - DEVICE_NOT_BOUND
         - DEVICE_NOT_FOUND
         - DEVICE_SN_IN_USE
@@ -2984,6 +3037,7 @@ components:
         - PRICE_TEMPLATE_NOT_FOUND
         - PRODUCT_NOT_FOUND
         - PRODUCT_SKU_DUPLICATE
+        - REMOTE_VIEW_NOT_CONFIGURED
         - ROLE_BUILTIN_PROTECTED
         - ROLE_CODE_DUPLICATED
         - ROLE_IN_USE
@@ -2996,6 +3050,7 @@ components:
         - STORE_HAS_DEVICES
         - STORE_NAME_DUPLICATED
         - STORE_NOT_FOUND
+        - TUNNEL_UNAVAILABLE
         - UPLINK_NOT_READY
         - VALIDATION_FAILED
       x-enum-descriptions:
@@ -3025,6 +3080,7 @@ components:
         DEVICE_AUTH_MALFORMED: The device envelope could not be parsed at all.
         DEVICE_BOUND_CANNOT_DELETE: A bound machine must be released before it can be deleted.
         DEVICE_DISABLED: The machine is disabled or retired.
+        DEVICE_NOT_AVAILABLE: The machine is no longer bound or serviceable, so an existing remote view session cannot continue.
         DEVICE_NOT_BOUND: The machine holds no binding.
         DEVICE_NOT_FOUND: No machine with that id or number, or it is outside the caller's scope.
         DEVICE_SN_IN_USE: Another live machine already uses that serial number.
@@ -3064,6 +3120,7 @@ components:
         PRICE_TEMPLATE_NOT_FOUND: No template with that id in the caller's own group.
         PRODUCT_NOT_FOUND: No product with that id, or it is outside the caller's scope.
         PRODUCT_SKU_DUPLICATE: Another live product in the same group already uses that SKU.
+        REMOTE_VIEW_NOT_CONFIGURED: The remote view entry or tunnel gateway is not configured on this server.
         ROLE_BUILTIN_PROTECTED: A built-in role's name or code cannot be changed.
         ROLE_CODE_DUPLICATED: Another role in the same group already uses that code.
         ROLE_IN_USE: The role is still assigned to at least one account.
@@ -3077,6 +3134,7 @@ components:
         STORE_HAS_DEVICES: The store still has machines installed and cannot be deleted.
         STORE_NAME_DUPLICATED: Another live store in the same group already uses that name.
         STORE_NOT_FOUND: No store with that id, or it is outside the caller's scope.
+        TUNNEL_UNAVAILABLE: The device tunnel gateway could not be reached or the device is not connected.
         UPLINK_NOT_READY: The process is up but its heartbeat subscription is not active.
         VALIDATION_FAILED: A field is missing, malformed, or outside its allowed range.
 
@@ -4446,6 +4504,57 @@ components:
           properties:
             data:
               $ref: '#/components/schemas/DeviceUnbindResult'
+
+    DeviceTunnelTicketResult:
+      type: object
+      required: [ticket, expiresAt, serverTime]
+      properties:
+        ticket:
+          type: string
+          description: Signed short-lived ticket presented on the tunnel WebSocket upgrade
+        expiresAt:
+          type: string
+          format: date-time
+        serverTime:
+          type: string
+          format: date-time
+
+    DeviceTunnelTicketEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DeviceTunnelTicketResult'
+
+    CreateDeviceAppViewSessionRequest:
+      type: object
+      required: [deviceId]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+
+    DeviceAppViewSessionResult:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url:
+          type: string
+          description: One-time URL of the remote device view
+        expiresAt:
+          type: string
+          format: date-time
+
+    DeviceAppViewSessionEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/DeviceAppViewSessionResult'
 
     DeviceBindingEvent:
       type: object

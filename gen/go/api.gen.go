@@ -184,6 +184,7 @@ const (
 	DEVICEBOUNDCANNOTDELETE         ErrorCode = "DEVICE_BOUND_CANNOT_DELETE"
 	DEVICEDISABLED                  ErrorCode = "DEVICE_DISABLED"
 	DEVICEMODELNOTFOUND             ErrorCode = "DEVICE_MODEL_NOT_FOUND"
+	DEVICENOTAVAILABLE              ErrorCode = "DEVICE_NOT_AVAILABLE"
 	DEVICENOTBOUND                  ErrorCode = "DEVICE_NOT_BOUND"
 	DEVICENOTFOUND                  ErrorCode = "DEVICE_NOT_FOUND"
 	DEVICESNINUSE                   ErrorCode = "DEVICE_SN_IN_USE"
@@ -222,6 +223,7 @@ const (
 	PRICETEMPLATENOTFOUND           ErrorCode = "PRICE_TEMPLATE_NOT_FOUND"
 	PRODUCTNOTFOUND                 ErrorCode = "PRODUCT_NOT_FOUND"
 	PRODUCTSKUDUPLICATE             ErrorCode = "PRODUCT_SKU_DUPLICATE"
+	REMOTEVIEWNOTCONFIGURED         ErrorCode = "REMOTE_VIEW_NOT_CONFIGURED"
 	ROLEBUILTINPROTECTED            ErrorCode = "ROLE_BUILTIN_PROTECTED"
 	ROLECODEDUPLICATED              ErrorCode = "ROLE_CODE_DUPLICATED"
 	ROLEINUSE                       ErrorCode = "ROLE_IN_USE"
@@ -234,6 +236,7 @@ const (
 	STOREHASDEVICES                 ErrorCode = "STORE_HAS_DEVICES"
 	STORENAMEDUPLICATED             ErrorCode = "STORE_NAME_DUPLICATED"
 	STORENOTFOUND                   ErrorCode = "STORE_NOT_FOUND"
+	TUNNELUNAVAILABLE               ErrorCode = "TUNNEL_UNAVAILABLE"
 	UPLINKNOTREADY                  ErrorCode = "UPLINK_NOT_READY"
 	VALIDATIONFAILED                ErrorCode = "VALIDATION_FAILED"
 )
@@ -294,6 +297,8 @@ func (e ErrorCode) Valid() bool {
 	case DEVICEDISABLED:
 		return true
 	case DEVICEMODELNOTFOUND:
+		return true
+	case DEVICENOTAVAILABLE:
 		return true
 	case DEVICENOTBOUND:
 		return true
@@ -371,6 +376,8 @@ func (e ErrorCode) Valid() bool {
 		return true
 	case PRODUCTSKUDUPLICATE:
 		return true
+	case REMOTEVIEWNOTCONFIGURED:
+		return true
 	case ROLEBUILTINPROTECTED:
 		return true
 	case ROLECODEDUPLICATED:
@@ -394,6 +401,8 @@ func (e ErrorCode) Valid() bool {
 	case STORENAMEDUPLICATED:
 		return true
 	case STORENOTFOUND:
+		return true
+	case TUNNELUNAVAILABLE:
 		return true
 	case UPLINKNOTREADY:
 		return true
@@ -1029,6 +1038,11 @@ type CreateCabinetTemplateRequest struct {
 	SlotTypes []SlotType `json:"slotTypes"`
 }
 
+// CreateDeviceAppViewSessionRequest defines model for CreateDeviceAppViewSessionRequest.
+type CreateDeviceAppViewSessionRequest struct {
+	DeviceId openapi_types.UUID `json:"deviceId"`
+}
+
 // CreateDeviceModelRequest defines model for CreateDeviceModelRequest.
 type CreateDeviceModelRequest struct {
 	Cabinets []DeviceModelCabinetSpec `json:"cabinets"`
@@ -1195,6 +1209,23 @@ type Device struct {
 	StoreId   *openapi_types.UUID `json:"storeId,omitempty"`
 	StoreName *string             `json:"storeName,omitempty"`
 	UpdatedAt time.Time           `json:"updatedAt"`
+}
+
+// DeviceAppViewSessionEnvelope defines model for DeviceAppViewSessionEnvelope.
+type DeviceAppViewSessionEnvelope struct {
+	Data DeviceAppViewSessionResult `json:"data"`
+	Ok   bool                       `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// DeviceAppViewSessionResult defines model for DeviceAppViewSessionResult.
+type DeviceAppViewSessionResult struct {
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// Url One-time URL of the remote device view
+	Url string `json:"url"`
 }
 
 // DeviceBindingEvent defines model for DeviceBindingEvent.
@@ -1551,6 +1582,24 @@ type DeviceSyncTasksResult struct {
 	LatestSeq  int64                   `json:"latestSeq"`
 	ServerTime time.Time               `json:"serverTime"`
 	Tasks      []DeviceSyncTaskSummary `json:"tasks"`
+}
+
+// DeviceTunnelTicketEnvelope defines model for DeviceTunnelTicketEnvelope.
+type DeviceTunnelTicketEnvelope struct {
+	Data DeviceTunnelTicketResult `json:"data"`
+	Ok   bool                     `json:"ok"`
+
+	// TraceId Chain id, always present, echoed from the X-Trace-Id header when supplied and minted by the server otherwise. Correlates every step of one business flow; never an idempotency key - that is the `id` the caller generates.
+	TraceId string `json:"traceId"`
+}
+
+// DeviceTunnelTicketResult defines model for DeviceTunnelTicketResult.
+type DeviceTunnelTicketResult struct {
+	ExpiresAt  time.Time `json:"expiresAt"`
+	ServerTime time.Time `json:"serverTime"`
+
+	// Ticket Signed short-lived ticket presented on the tunnel WebSocket upgrade
+	Ticket string `json:"ticket"`
 }
 
 // DeviceUnbindEnvelope defines model for DeviceUnbindEnvelope.
@@ -2936,6 +2985,9 @@ type AckDeviceSyncJSONRequestBody = DeviceSyncAckRequest
 // UnbindDeviceJSONRequestBody defines body for UnbindDevice for application/json ContentType.
 type UnbindDeviceJSONRequestBody = DeviceUnbindRequest
 
+// CreateDeviceAppViewSessionJSONRequestBody defines body for CreateDeviceAppViewSession for application/json ContentType.
+type CreateDeviceAppViewSessionJSONRequestBody = CreateDeviceAppViewSessionRequest
+
 // CreateDeviceModelJSONRequestBody defines body for CreateDeviceModel for application/json ContentType.
 type CreateDeviceModelJSONRequestBody = CreateDeviceModelRequest
 
@@ -3446,6 +3498,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/device-api/sync/tasks (the `ListDeviceSyncTasks` operationId).
 	ListDeviceSyncTasks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetDeviceTunnelTicket Request a short-lived ticket for the device tunnel
+	//
+	// The machine opens an outbound WebSocket tunnel to the remote view gateway and authenticates the upgrade with the ticket returned here. The ticket is signed by the server, bound to this device and expires after a few minutes; it grants no business API access on its own. Only a bound, serviceable machine can obtain one.
+	//
+	// Corresponds with GET /api/v1/device-api/tunnel-ticket (the `GetDeviceTunnelTicket` operationId).
+	GetDeviceTunnelTicket(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// UnbindDeviceWithBody Release this machine's own binding
 	//
 	// A machine releasing the number it holds so it can be claimed somewhere else.
@@ -3489,6 +3548,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 	UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDeviceAppViewSessionWithBody Create a short-lived browser session for a device's terminal UI
+	//
+	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+	CreateDeviceAppViewSessionWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+	//
+	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+	CreateDeviceAppViewSession(ctx context.Context, body CreateDeviceAppViewSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListDeviceModels List built-in device models and their cabinet specifications
 	//
@@ -5146,6 +5223,23 @@ func (c *Client) ListDeviceSyncTasks(ctx context.Context, reqEditors ...RequestE
 	return c.Client.Do(req)
 }
 
+// GetDeviceTunnelTicket Request a short-lived ticket for the device tunnel
+//
+// The machine opens an outbound WebSocket tunnel to the remote view gateway and authenticates the upgrade with the ticket returned here. The ticket is signed by the server, bound to this device and expires after a few minutes; it grants no business API access on its own. Only a bound, serviceable machine can obtain one.
+//
+// Corresponds with GET /api/v1/device-api/tunnel-ticket (the `GetDeviceTunnelTicket` operationId).
+func (c *Client) GetDeviceTunnelTicket(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDeviceTunnelTicketRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // UnbindDeviceWithBody Release this machine's own binding
 //
 // A machine releasing the number it holds so it can be claimed somewhere else.
@@ -5200,6 +5294,44 @@ func (c *Client) UnbindDeviceWithBody(ctx context.Context, contentType string, b
 // Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 func (c *Client) UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUnbindDeviceRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateDeviceAppViewSessionWithBody Create a short-lived browser session for a device's terminal UI
+//
+// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+func (c *Client) CreateDeviceAppViewSessionWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDeviceAppViewSessionRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+//
+// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+func (c *Client) CreateDeviceAppViewSession(ctx context.Context, body CreateDeviceAppViewSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDeviceAppViewSessionRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8251,6 +8383,33 @@ func NewListDeviceSyncTasksRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetDeviceTunnelTicketRequest constructs an http.Request for the GetDeviceTunnelTicket method
+func NewGetDeviceTunnelTicketRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-api/tunnel-ticket")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewUnbindDeviceRequest calls the generic UnbindDevice builder with application/json body
 func NewUnbindDeviceRequest(server string, body UnbindDeviceJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -8272,6 +8431,46 @@ func NewUnbindDeviceRequestWithBody(server string, contentType string, body io.R
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/device-api/unbind")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCreateDeviceAppViewSessionRequest calls the generic CreateDeviceAppViewSession builder with application/json body
+func NewCreateDeviceAppViewSessionRequest(server string, body CreateDeviceAppViewSessionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateDeviceAppViewSessionRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateDeviceAppViewSessionRequestWithBody constructs an http.Request for the CreateDeviceAppViewSession method, with any body, and a specified content type
+func NewCreateDeviceAppViewSessionRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/device-app-view/sessions")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -11912,6 +12111,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/device-api/sync/tasks (the `ListDeviceSyncTasks` operationId).
 	ListDeviceSyncTasksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListDeviceSyncTasksResponse, error)
 
+	// GetDeviceTunnelTicketWithResponse Request a short-lived ticket for the device tunnel
+	//
+	// The machine opens an outbound WebSocket tunnel to the remote view gateway and authenticates the upgrade with the ticket returned here. The ticket is signed by the server, bound to this device and expires after a few minutes; it grants no business API access on its own. Only a bound, serviceable machine can obtain one.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/device-api/tunnel-ticket (the `GetDeviceTunnelTicket` operationId).
+	GetDeviceTunnelTicketWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetDeviceTunnelTicketResponse, error)
+
 	// UnbindDeviceWithBodyWithResponse Release this machine's own binding
 	//
 	// A machine releasing the number it holds so it can be claimed somewhere else.
@@ -11955,6 +12163,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 	UnbindDeviceWithResponse(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error)
+
+	// CreateDeviceAppViewSessionWithBodyWithResponse Create a short-lived browser session for a device's terminal UI
+	//
+	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+	CreateDeviceAppViewSessionWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDeviceAppViewSessionResponse, error)
+
+	// CreateDeviceAppViewSessionWithResponse Create a short-lived browser session for a device's terminal UI
+	//
+	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+	CreateDeviceAppViewSessionWithResponse(ctx context.Context, body CreateDeviceAppViewSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDeviceAppViewSessionResponse, error)
 
 	// ListDeviceModelsWithResponse List built-in device models and their cabinet specifications
 	//
@@ -14143,6 +14369,54 @@ func (r ListDeviceSyncTasksResponse) ContentType() string {
 	return ""
 }
 
+type GetDeviceTunnelTicketResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceTunnelTicketEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDeviceTunnelTicketResponse) GetJSON200() *DeviceTunnelTicketEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDeviceTunnelTicketResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDeviceTunnelTicketResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDeviceTunnelTicketResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDeviceTunnelTicketResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDeviceTunnelTicketResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UnbindDeviceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -14185,6 +14459,54 @@ func (r UnbindDeviceResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UnbindDeviceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateDeviceAppViewSessionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeviceAppViewSessionEnvelope
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateDeviceAppViewSessionResponse) GetJSON200() *DeviceAppViewSessionEnvelope {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateDeviceAppViewSessionResponse) GetJSONDefault() *ErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateDeviceAppViewSessionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateDeviceAppViewSessionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateDeviceAppViewSessionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateDeviceAppViewSessionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -18033,6 +18355,21 @@ func (c *ClientWithResponses) ListDeviceSyncTasksWithResponse(ctx context.Contex
 	return ParseListDeviceSyncTasksResponse(rsp)
 }
 
+// GetDeviceTunnelTicketWithResponse Request a short-lived ticket for the device tunnel
+//
+// The machine opens an outbound WebSocket tunnel to the remote view gateway and authenticates the upgrade with the ticket returned here. The ticket is signed by the server, bound to this device and expires after a few minutes; it grants no business API access on its own. Only a bound, serviceable machine can obtain one.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/device-api/tunnel-ticket (the `GetDeviceTunnelTicket` operationId).
+func (c *ClientWithResponses) GetDeviceTunnelTicketWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetDeviceTunnelTicketResponse, error) {
+	rsp, err := c.GetDeviceTunnelTicket(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDeviceTunnelTicketResponse(rsp)
+}
+
 // UnbindDeviceWithBodyWithResponse Release this machine's own binding
 //
 // A machine releasing the number it holds so it can be claimed somewhere else.
@@ -18087,6 +18424,36 @@ func (c *ClientWithResponses) UnbindDeviceWithResponse(ctx context.Context, body
 		return nil, err
 	}
 	return ParseUnbindDeviceResponse(rsp)
+}
+
+// CreateDeviceAppViewSessionWithBodyWithResponse Create a short-lived browser session for a device's terminal UI
+//
+// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+func (c *ClientWithResponses) CreateDeviceAppViewSessionWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDeviceAppViewSessionResponse, error) {
+	rsp, err := c.CreateDeviceAppViewSessionWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDeviceAppViewSessionResponse(rsp)
+}
+
+// CreateDeviceAppViewSessionWithResponse Create a short-lived browser session for a device's terminal UI
+//
+// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
+func (c *ClientWithResponses) CreateDeviceAppViewSessionWithResponse(ctx context.Context, body CreateDeviceAppViewSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDeviceAppViewSessionResponse, error) {
+	rsp, err := c.CreateDeviceAppViewSession(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDeviceAppViewSessionResponse(rsp)
 }
 
 // ListDeviceModelsWithResponse List built-in device models and their cabinet specifications
@@ -20491,6 +20858,39 @@ func ParseListDeviceSyncTasksResponse(rsp *http.Response) (*ListDeviceSyncTasksR
 	return response, nil
 }
 
+// ParseGetDeviceTunnelTicketResponse parses an HTTP response from a GetDeviceTunnelTicketWithResponse call
+func ParseGetDeviceTunnelTicketResponse(rsp *http.Response) (*GetDeviceTunnelTicketResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDeviceTunnelTicketResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceTunnelTicketEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseUnbindDeviceResponse parses an HTTP response from a UnbindDeviceWithResponse call
 func ParseUnbindDeviceResponse(rsp *http.Response) (*UnbindDeviceResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -20507,6 +20907,39 @@ func ParseUnbindDeviceResponse(rsp *http.Response) (*UnbindDeviceResponse, error
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DeviceUnbindEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateDeviceAppViewSessionResponse parses an HTTP response from a CreateDeviceAppViewSessionWithResponse call
+func ParseCreateDeviceAppViewSessionResponse(rsp *http.Response) (*CreateDeviceAppViewSessionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateDeviceAppViewSessionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeviceAppViewSessionEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -22835,9 +23268,15 @@ type ServerInterface interface {
 	// ListDeviceSyncTasks Poll the newest catalog sync task
 	// (GET /api/v1/device-api/sync/tasks)
 	ListDeviceSyncTasks(w http.ResponseWriter, r *http.Request)
+	// GetDeviceTunnelTicket Request a short-lived ticket for the device tunnel
+	// (GET /api/v1/device-api/tunnel-ticket)
+	GetDeviceTunnelTicket(w http.ResponseWriter, r *http.Request)
 	// UnbindDevice Release this machine's own binding
 	// (POST /api/v1/device-api/unbind)
 	UnbindDevice(w http.ResponseWriter, r *http.Request)
+	// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+	// (POST /api/v1/device-app-view/sessions)
+	CreateDeviceAppViewSession(w http.ResponseWriter, r *http.Request)
 	// ListDeviceModels List built-in device models and their cabinet specifications
 	// (GET /api/v1/device-models)
 	ListDeviceModels(w http.ResponseWriter, r *http.Request)
@@ -23192,9 +23631,21 @@ func (_ Unimplemented) ListDeviceSyncTasks(w http.ResponseWriter, r *http.Reques
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// GetDeviceTunnelTicket Request a short-lived ticket for the device tunnel
+// (GET /api/v1/device-api/tunnel-ticket)
+func (_ Unimplemented) GetDeviceTunnelTicket(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // UnbindDevice Release this machine's own binding
 // (POST /api/v1/device-api/unbind)
 func (_ Unimplemented) UnbindDevice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+// (POST /api/v1/device-app-view/sessions)
+func (_ Unimplemented) CreateDeviceAppViewSession(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -24313,11 +24764,39 @@ func (siw *ServerInterfaceWrapper) ListDeviceSyncTasks(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// GetDeviceTunnelTicket operation middleware
+func (siw *ServerInterfaceWrapper) GetDeviceTunnelTicket(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDeviceTunnelTicket(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UnbindDevice operation middleware
 func (siw *ServerInterfaceWrapper) UnbindDevice(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UnbindDevice(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateDeviceAppViewSession operation middleware
+func (siw *ServerInterfaceWrapper) CreateDeviceAppViewSession(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateDeviceAppViewSession(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -26647,6 +27126,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Post(options.BaseURL+"/api/v1/devices/{deviceId}/reset-binding", wrapper.ResetDeviceBinding)
 	})
 	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/v1/device-app-view/sessions", wrapper.CreateDeviceAppViewSession)
+	})
+	r.Group(func(r chi.Router) {
 		r.Delete(options.BaseURL+"/api/v1/devices/{deviceId}/store", wrapper.ClearDeviceStore)
 	})
 	r.Group(func(r chi.Router) {
@@ -26795,6 +27277,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/v1/device-api/ping", wrapper.PingDevice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/v1/device-api/tunnel-ticket", wrapper.GetDeviceTunnelTicket)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/v1/device-api/unbind", wrapper.UnbindDevice)
