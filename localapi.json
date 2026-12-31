@@ -634,6 +634,12 @@
           "description": "Catalog sync state."
         },
         {
+          "path": "sync.serverBaseUrl",
+          "type": "string",
+          "required": true,
+          "description": "Backend base URL this machine syncs against; shown in System info."
+        },
+        {
           "path": "sync.appliedSeq",
           "type": "integer",
           "required": true,
@@ -823,6 +829,73 @@
       ]
     },
     {
+      "name": "server.switch",
+      "surface": "invoke",
+      "summary": "Point this machine at another backend deployment: releases the binding, applies the new base/broker/tunnel URLs and clears the stored catalog.",
+      "idempotency": "optional",
+      "args": [
+        {
+          "path": "baseUrl",
+          "type": "string",
+          "required": true,
+          "description": "New backend base URL, http(s), no trailing slash."
+        },
+        {
+          "path": "mqttUrl",
+          "type": "string | null",
+          "required": false,
+          "description": "New broker URL; applied at the next uplink start."
+        },
+        {
+          "path": "mqttUsername",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "mqttPassword",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "mqttCaFile",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "path": "tunnelUrl",
+          "type": "string | null",
+          "required": false,
+          "description": "New remote-view tunnel gateway, ws(s); applied at the next uplink start."
+        },
+        {
+          "path": "programKey",
+          "type": "string | null",
+          "required": false,
+          "description": "Claim key of the target deployment; read at the next device.provision."
+        }
+      ],
+      "result": [
+        {
+          "path": "releasedBinding",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether a held credential was cleared."
+        },
+        {
+          "path": "serverConfirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the old server confirmed the release; false means it was unreachable and the credential was cleared locally."
+        },
+        {
+          "path": "applied",
+          "type": "array\u003cstring\u003e",
+          "required": true,
+          "description": "Config keys that changed."
+        }
+      ]
+    },
+    {
       "name": "state.get",
       "surface": "invoke",
       "summary": "Full state a UI takes before subscribing to /events.",
@@ -963,6 +1036,12 @@
           "description": "Catalog sync state."
         },
         {
+          "path": "sync.serverBaseUrl",
+          "type": "string",
+          "required": true,
+          "description": "Backend base URL this machine syncs against; shown in System info."
+        },
+        {
           "path": "sync.appliedSeq",
           "type": "integer",
           "required": true,
@@ -1037,6 +1116,12 @@
       "summary": "Applied and latest sync sequence, poll interval and last sync error.",
       "idempotency": "optional",
       "result": [
+        {
+          "path": "serverBaseUrl",
+          "type": "string",
+          "required": true,
+          "description": "Backend base URL this machine syncs against; shown in System info."
+        },
         {
           "path": "appliedSeq",
           "type": "integer",
@@ -1448,6 +1533,11 @@
       "name": "ui.prefs.changed",
       "summary": "Shared UI display preferences changed; every screen applies the new values.",
       "payloadKeys": "language, enabledLanguages, kiosk, shelfLayout"
+    },
+    {
+      "name": "server.switched",
+      "summary": "The machine now points at another backend deployment; the binding was released and the catalog cleared.",
+      "payloadKeys": "baseUrl, releasedBinding, at"
     }
   ],
   "errors": [
