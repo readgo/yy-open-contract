@@ -1443,6 +1443,11 @@
       "name": "command.pending",
       "summary": "A command is waiting to be executed.",
       "payloadKeys": "seq, kind"
+    },
+    {
+      "name": "ui.prefs.changed",
+      "summary": "Shared UI display preferences changed; every screen applies the new values.",
+      "payloadKeys": "language, enabledLanguages, kiosk, shelfLayout"
     }
   ],
   "errors": [
