@@ -640,6 +640,12 @@
           "description": "Backend base URL this machine syncs against; shown in System info."
         },
         {
+          "path": "sync.mqttUrl",
+          "type": "string",
+          "required": true,
+          "description": "MQTT broker URL this machine uses; shown in System info next to the HTTP address."
+        },
+        {
           "path": "sync.appliedSeq",
           "type": "integer",
           "required": true,
@@ -1042,6 +1048,12 @@
           "description": "Backend base URL this machine syncs against; shown in System info."
         },
         {
+          "path": "sync.mqttUrl",
+          "type": "string",
+          "required": true,
+          "description": "MQTT broker URL this machine uses; shown in System info next to the HTTP address."
+        },
+        {
           "path": "sync.appliedSeq",
           "type": "integer",
           "required": true,
@@ -1121,6 +1133,12 @@
           "type": "string",
           "required": true,
           "description": "Backend base URL this machine syncs against; shown in System info."
+        },
+        {
+          "path": "mqttUrl",
+          "type": "string",
+          "required": true,
+          "description": "MQTT broker URL this machine uses; shown in System info next to the HTTP address."
         },
         {
           "path": "appliedSeq",
