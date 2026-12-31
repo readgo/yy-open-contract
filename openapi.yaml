@@ -822,14 +822,16 @@ paths:
   /api/v1/device-app-view/sessions:
     post:
       operationId: createDeviceAppViewSession
-      summary: Create a short-lived browser session for a device's terminal UI
+      summary: Create a temporary shared link for a device's terminal UI
       description: >
-        Returns a one-time URL that opens the device's own terminal UI through the
+        Returns a temporary URL that opens the device's own terminal UI through the
         outbound tunnel. The caller needs `device:read` and the device must be in
-        the caller's visible group subtree. The session is scoped to this device
-        and this operator; the URL carries a short-lived ticket that the gateway
-        exchanges for an HttpOnly cookie. Admin and connection-changing actions
-        remain unavailable through the remote view.
+        the caller's visible group subtree. The URL carries a short-lived ticket
+        that the browser exchanges for an HttpOnly cookie scoped to this device and
+        this operator; the link stays valid until expiresAt and can be copied,
+        shared, or opened from more than one browser (for example on a phone) until
+        then, so anyone holding it can operate the device's terminal UI. Admin and
+        connection-changing actions remain unavailable through the remote view.
       tags: [devices]
       requestBody:
         required: true
@@ -4559,7 +4561,7 @@ components:
       properties:
         url:
           type: string
-          description: One-time URL of the remote device view
+          description: Temporary shared URL of the remote device view, valid until expiresAt
         expiresAt:
           type: string
           format: date-time

@@ -1224,7 +1224,7 @@ type DeviceAppViewSessionEnvelope struct {
 type DeviceAppViewSessionResult struct {
 	ExpiresAt time.Time `json:"expiresAt"`
 
-	// Url One-time URL of the remote device view
+	// Url Temporary shared URL of the remote device view, valid until expiresAt
 	Url string `json:"url"`
 }
 
@@ -3558,18 +3558,18 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 	UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateDeviceAppViewSessionWithBody Create a short-lived browser session for a device's terminal UI
+	// CreateDeviceAppViewSessionWithBody Create a temporary shared link for a device's terminal UI
 	//
-	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
 	CreateDeviceAppViewSessionWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+	// CreateDeviceAppViewSession Create a temporary shared link for a device's terminal UI
 	//
-	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -5331,9 +5331,9 @@ func (c *Client) UnbindDevice(ctx context.Context, body UnbindDeviceJSONRequestB
 	return c.Client.Do(req)
 }
 
-// CreateDeviceAppViewSessionWithBody Create a short-lived browser session for a device's terminal UI
+// CreateDeviceAppViewSessionWithBody Create a temporary shared link for a device's terminal UI
 //
-// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5350,9 +5350,9 @@ func (c *Client) CreateDeviceAppViewSessionWithBody(ctx context.Context, content
 	return c.Client.Do(req)
 }
 
-// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+// CreateDeviceAppViewSession Create a temporary shared link for a device's terminal UI
 //
-// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -12232,18 +12232,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/device-api/unbind (the `UnbindDevice` operationId).
 	UnbindDeviceWithResponse(ctx context.Context, body UnbindDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UnbindDeviceResponse, error)
 
-	// CreateDeviceAppViewSessionWithBodyWithResponse Create a short-lived browser session for a device's terminal UI
+	// CreateDeviceAppViewSessionWithBodyWithResponse Create a temporary shared link for a device's terminal UI
 	//
-	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/device-app-view/sessions (the `CreateDeviceAppViewSession` operationId).
 	CreateDeviceAppViewSessionWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDeviceAppViewSessionResponse, error)
 
-	// CreateDeviceAppViewSessionWithResponse Create a short-lived browser session for a device's terminal UI
+	// CreateDeviceAppViewSessionWithResponse Create a temporary shared link for a device's terminal UI
 	//
-	// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+	// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18510,9 +18510,9 @@ func (c *ClientWithResponses) UnbindDeviceWithResponse(ctx context.Context, body
 	return ParseUnbindDeviceResponse(rsp)
 }
 
-// CreateDeviceAppViewSessionWithBodyWithResponse Create a short-lived browser session for a device's terminal UI
+// CreateDeviceAppViewSessionWithBodyWithResponse Create a temporary shared link for a device's terminal UI
 //
-// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18525,9 +18525,9 @@ func (c *ClientWithResponses) CreateDeviceAppViewSessionWithBodyWithResponse(ctx
 	return ParseCreateDeviceAppViewSessionResponse(rsp)
 }
 
-// CreateDeviceAppViewSessionWithResponse Create a short-lived browser session for a device's terminal UI
+// CreateDeviceAppViewSessionWithResponse Create a temporary shared link for a device's terminal UI
 //
-// Returns a one-time URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The session is scoped to this device and this operator; the URL carries a short-lived ticket that the gateway exchanges for an HttpOnly cookie. Admin and connection-changing actions remain unavailable through the remote view.
+// Returns a temporary URL that opens the device's own terminal UI through the outbound tunnel. The caller needs `device:read` and the device must be in the caller's visible group subtree. The URL carries a short-lived ticket that the browser exchanges for an HttpOnly cookie scoped to this device and this operator; the link stays valid until expiresAt and can be copied, shared, or opened from more than one browser (for example on a phone) until then, so anyone holding it can operate the device's terminal UI. Admin and connection-changing actions remain unavailable through the remote view.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23380,7 +23380,7 @@ type ServerInterface interface {
 	// UnbindDevice Release this machine's own binding
 	// (POST /api/v1/device-api/unbind)
 	UnbindDevice(w http.ResponseWriter, r *http.Request)
-	// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+	// CreateDeviceAppViewSession Create a temporary shared link for a device's terminal UI
 	// (POST /api/v1/device-app-view/sessions)
 	CreateDeviceAppViewSession(w http.ResponseWriter, r *http.Request)
 	// ListDeviceModels List built-in device models and their cabinet specifications
@@ -23749,7 +23749,7 @@ func (_ Unimplemented) UnbindDevice(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// CreateDeviceAppViewSession Create a short-lived browser session for a device's terminal UI
+// CreateDeviceAppViewSession Create a temporary shared link for a device's terminal UI
 // (POST /api/v1/device-app-view/sessions)
 func (_ Unimplemented) CreateDeviceAppViewSession(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
